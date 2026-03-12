@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Engagement API Documentation - HRMS</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 950px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #fff;
+        }
+        h1 { color: #2c3e50; border-bottom: 3px solid #9b59b6; padding-bottom: 10px; margin-bottom: 20px; }
+        h2 { color: #8e44ad; margin-top: 30px; margin-bottom: 15px; border-left: 4px solid #9b59b6; padding-left: 10px; }
+        h3 { color: #27ae60; margin-top: 20px; margin-bottom: 10px; }
+        h4 { color: #2980b9; margin-top: 15px; margin-bottom: 8px; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background: #9b59b6; color: white; }
+        tr:nth-child(even) { background: #f9f9f9; }
+        code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-family: 'Consolas', monospace; font-size: 13px; }
+        pre { background: #2c3e50; color: #ecf0f1; padding: 15px; border-radius: 5px; overflow-x: auto; margin: 10px 0; font-size: 12px; }
+        .endpoint-box { background: #f5eef8; border: 1px solid #9b59b6; border-radius: 5px; padding: 15px; margin: 10px 0; }
+        .method-get { color: #27ae60; font-weight: bold; }
+        .method-post { color: #f39c12; font-weight: bold; }
+        .method-put { color: #3498db; font-weight: bold; }
+        .method-delete { color: #e74c3c; font-weight: bold; }
+        .info { background: #d1ecf1; border: 1px solid #17a2b8; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .warning { background: #fff3cd; border: 1px solid #ffc107; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .flow-diagram { background: #f8f9fa; border: 1px solid #dee2e6; padding: 20px; border-radius: 5px; margin: 15px 0; text-align: center; }
+        .flow-step { display: inline-block; padding: 10px 15px; background: #9b59b6; color: white; border-radius: 5px; margin: 5px; }
+        .flow-arrow { font-size: 20px; color: #9b59b6; margin: 0 10px; }
+    </style>
+</head>
+<body>
+
+<h1>📊 Employee Engagement API Documentation</h1>
+<p><strong>Module for employee surveys and anonymous feedback</strong></p>
+
+<h2>1. Module Overview</h2>
+
+<h3>1.1 What is the Engagement Module?</h3>
+<p>The Engagement Module enables organizations to measure and improve employee satisfaction through:</p>
+<ul style="margin: 10px 0 10px 30px;">
+    <li><strong>Surveys</strong> - Create and distribute questionnaires to gather employee opinions</li>
+    <li><strong>Feedback</strong> - Allow employees to submit anonymous or identified feedback</li>
+    <li><strong>Statistics</strong> - Track participation and sentiment trends</li>
+</ul>
+
+<h3>1.2 Key Features</h3>
+<table>
+    <tr><th>Feature</th><th>Description</th></tr>
+    <tr><td>Survey Creation</td><td>HR/Admin can create surveys with multiple question types</td></tr>
+    <tr><td>Survey Distribution</td><td>Active surveys are visible to all employees</td></tr>
+    <tr><td>Response Collection</td><td>Employees submit responses (one per survey)</td></tr>
+    <tr><td>Anonymous Feedback</td><td>Employees can submit feedback without identification</td></tr>
+    <tr><td>Feedback Categories</td><td>Organize feedback by type (Suggestion, Complaint, etc.)</td></tr>
+    <tr><td>Statistics Dashboard</td><td>View participation rates and feedback distribution</td></tr>
+</table>
+
+<h3>1.3 Workflow Diagram</h3>
+<div class="flow-diagram">
+    <div class="flow-step">Admin Creates Survey</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">Employee Views Survey</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">Employee Submits Response</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">Admin Views Stats</div>
+</div>
+
+<h2>2. Database Schema</h2>
+
+<h3>2.1 Tables</h3>
+<pre>
+┌─────────────────────┐       ┌─────────────────────┐       ┌─────────────────────┐
+│      surveys        │       │  survey_questions   │       │  survey_responses   │
+├─────────────────────┤       ├─────────────────────┤       ├─────────────────────┤
+│ id (PK)             │──┐    │ id (PK)             │       │ id (PK)             │
+│ title               │  │    │ survey_id (FK)      │───────│ survey_id (FK)      │
+│ description         │  │    │ question_text       │       │ employee_id (FK)    │
+│ is_active           │  └────│ type                │       │ answers (JSON)      │
+│ created_by (FK)     │       │ created_at          │       │ submitted_at        │
+│ created_at          │       └─────────────────────┘       └─────────────────────┘
+│ updated_at          │
+└─────────────────────┘
+
+┌─────────────────────┐
+│  employee_feedback  │
+├─────────────────────┤
+│ id (PK)             │
+│ employee_id (FK)    │  ← NULL if anonymous
+│ category            │
+│ message             │
+│ is_anonymous        │
+│ status              │
+│ created_at          │
+└─────────────────────┘
+</pre>
+
+<h2>3. API Endpoints</h2>
+
+<h3>3.1 Survey Management (Admin/HR)</h3>
+
+<div class="endpoint-box">
+    <p><span class="method-post">POST</span> <code>/api/engagement/surveys</code></p>
+    <p><strong>Purpose:</strong> Create a new survey with questions</p>
+    <p><strong>Access:</strong> surveys:create (Admin/HR)</p>
+    <p><strong>Request Body:</strong></p>
+    <pre>{
+  "title": "Q4 2025 Employee Satisfaction Survey",
+  "description": "Please share your feedback about workplace culture",
+  "questions": [
+    {
+      "question_text": "How satisfied are you with your work-life balance?",
+      "type": "rating"
+    },
+    {
+      "question_text": "How would you rate team collaboration?",
+      "type": "rating"
+    },
+    {
+      "question_text": "What improvements would you suggest?",
+      "type": "text"
+    }
+  ]
+}</pre>
+    <p><strong>Response:</strong></p>
+    <pre>{
+  "message": "Survey created successfully",
+  "survey": {
+    "id": 1,
+    "title": "Q4 2025 Employee Satisfaction Survey",
+    "description": "Please share your feedback about workplace culture",
+    "is_active": true,
+    "created_by": 1,
+    "created_at": "2025-12-22T10:00:00.000Z",
+    "questions": [
+      {
+        "id": 1,
+        "survey_id": 1,
+        "question_text": "How satisfied are you with your work-life balance?",
+        "type": "rating"
+      },
+      {
+        "id": 2,
+        "survey_id": 1,
+        "question_text": "How would you rate team collaboration?",
+        "type": "rating"
+      },
+      {
+        "id": 3,
+        "survey_id": 1,
+        "question_text": "What improvements would you suggest?",
+        "type": "text"
+      }
+    ]
+  }
+}</pre>
+</div>
+
+<h4>Question Types</h4>
+<table>
+    <tr><th>Type</th><th>Description</th><th>Expected Answer Format</th></tr>
+    <tr><td><code>rating</code></td><td>Numeric scale (1-5 or 1-10)</td><td>Integer: 1-5</td></tr>
+    <tr><td><code>text</code></td><td>Free-form text response</td><td>String</td></tr>
+    <tr><td><code>multiple_choice</code></td><td>Select from options</td><td>String (selected option)</td></tr>
+    <tr><td><code>yes_no</code></td><td>Yes/No question</td><td>Boolean or "Yes"/"No"</td></tr>
+</table>
+
+<h3>3.2 Survey Viewing (Employee)</h3>
+
+<div class="endpoint-box">
+    <p><span class="method-get">GET</span> <code>/api/engagement/surveys/active</code></p>
+    <p><strong>Purpose:</strong> Get all active surveys for employee to respond</p>
+    <p><strong>Access:</strong> surveys:read (All authenticated users)</p>
+    <p><strong>Response:</strong></p>
+    <pre>{
+  "surveys": [
+    {
+      "id": 1,
+      "title": "Q4 2025 Employee Satisfaction Survey",
+      "description": "Please share your feedback about workplace culture",
+      "is_active": true,
+      "created_at": "2025-12-22T10:00:00.000Z",
+      "questions": [
+        {
+          "id": 1,
+          "question_text": "How satisfied are you with your work-life balance?",
+          "type": "rating"
+        },
+        {
+          "id": 2,
+          "question_text": "How would you rate team collaboration?",
+          "type": "rating"
+        },
+        {
+          "id": 3,
+          "question_text": "What improvements would you suggest?",
+          "type": "text"
+        }
+      ],
+      "has_responded": false
+    }
+  ]
+}</pre>
+</div>
+
+<h3>3.3 Survey Response (Employee)</h3>
+
+<div class="endpoint-box">
+    <p><span class="method-post">POST</span> <code>/api/engagement/surveys/respond</code></p>
+    <p><strong>Purpose:</strong> Submit survey response</p>
+    <p><strong>Access:</strong> surveys:read (All authenticated users)</p>
+    <p><strong>Request Body:</strong></p>
+    <pre>{
+  "survey_id": 1,
+  "answers": {
+    "1": 4,
+    "2": 5,
+    "3": "Better communication tools would help our team collaborate more effectively."
+  }
+}</pre>
+    <p><strong>Note:</strong> The <code>answers</code> object keys are question IDs, values are the responses.</p>
+    <p><strong>Response:</strong></p>
+    <pre>{
+  "message": "Response submitted successfully",
+  "response": {
+    "id": 1,
+    "survey_id": 1,
+    "employee_id": 5,
+    "answers": {
+      "1": 4,
+      "2": 5,
+      "3": "Better communication tools would help our team collaborate more effectively."
+    },
+    "submitted_at": "2025-12-22T11:30:00.000Z"
+  }
+}</pre>
+    <p><strong>Error (Already Responded):</strong></p>
+    <pre>{
+  "error": "You have already responded to this survey"
+}</pre>
+</div>
+
+<h3>3.4 Feedback Submission (Employee)</h3>
+
+<div class="endpoint-box">
+    <p><span class="method-post">POST</span> <code>/api/engagement/feedback</code></p>
+    <p><strong>Purpose:</strong> Submit feedback (anonymous or identified)</p>
+    <p><strong>Access:</strong> feedback:create (All authenticated users)</p>
+    <p><strong>Request Body:</strong></p>
+    <pre>{
+  "category": "Suggestion",
+  "message": "We should have more team building activities to improve collaboration.",
+  "is_anonymous": false
+}</pre>
+    <p><strong>Categories:</strong></p>
+    <ul style="margin: 10px 0 10px 30px;">
+        <li><code>Suggestion</code> - Ideas for improvement</li>
+        <li><code>Complaint</code> - Issues to be addressed</li>
+        <li><code>Appreciation</code> - Positive feedback</li>
+        <li><code>Question</code> - General inquiries</li>
+        <li><code>Other</code> - Miscellaneous</li>
+    </ul>
+    <p><strong>Response:</strong></p>
+    <pre>{
+  "message": "Feedback submitted successfully"
+}</pre>
+</div>
+
+<div class="info">
+    <strong>Anonymous Feedback:</strong> When <code>is_anonymous: true</code>, the <code>employee_id</code> is not stored, 
+    making it impossible to trace the feedback back to the employee.
+</div>
+
+<h3>3.5 Engagement Statistics (Admin/HR)</h3>
+
+<div class="endpoint-box">
+    <p><span class="method-get">GET</span> <code>/api/engagement/stats</code></p>
+    <p><strong>Purpose:</strong> Get engagement statistics and recent feedback</p>
+    <p><strong>Access:</strong> surveys:manage (Admin/HR)</p>
+    <p><strong>Response:</strong></p>
+    <pre>{
+  "stats": {
+    "active_surveys": 3,
+    "total_responses": 45,
+    "feedback_distribution": [
+      { "category": "Suggestion", "_count": { "id": 12 } },
+      { "category": "Appreciation", "_count": { "id": 8 } },
+      { "category": "Complaint", "_count": { "id": 5 } },
+      { "category": "Question", "_count": { "id": 3 } }
+    ]
+  },
+  "recent_feedback": [
+    {
+      "id": 10,
+      "category": "Suggestion",
+      "message": "We should have more team building activities...",
+      "is_anonymous": false,
+      "status": "Pending",
+      "created_at": "2025-12-22T11:30:00.000Z",
+      "employees": {
+        "first_name": "John",
+        "last_name": "Doe"
+      }
+    },
+    {
+      "id": 9,
+      "category": "Appreciation",
+      "message": "Great leadership during the project...",
+      "is_anonymous": true,
+      "status": "Reviewed",
+      "created_at": "2025-12-21T15:00:00.000Z",
+      "employees": null
+    }
+  ]
+}</pre>
+</div>
+
+<h3>3.6 Get All Feedback (Admin/HR)</h3>
+
+<div class="endpoint-box">
+    <p><span class="method-get">GET</span> <code>/api/engagement/feedback/all</code></p>
+    <p><strong>Purpose:</strong> Get all feedback submissions</p>
+    <p><strong>Access:</strong> feedback:manage (Admin/HR)</p>
+    <p><strong>Response:</strong></p>
+    <pre>{
+  "feedback": [
+    {
+      "id": 10,
+      "employee_id": 5,
+      "category": "Suggestion",
+      "message": "We should have more team building activities...",
+      "is_anonymous": false,
+      "status": "Pending",
+      "created_at": "2025-12-22T11:30:00.000Z",
+      "employees": {
+        "first_name": "John",
+        "last_name": "Doe",
+        "employee_code": "EMP00005"
+      }
+    },
+    {
+      "id": 9,
+      "employee_id": null,
+      "category": "Complaint",
+      "message": "The office temperature is always too cold...",
+      "is_anonymous": true,
+      "status": "Reviewed",
+      "created_at": "2025-12-21T15:00:00.000Z",
+      "employees": null
+    }
+  ]
+}</pre>
+</div>
+
+<h2>4. Workflow Examples</h2>
+
+<h3>4.1 Complete Survey Workflow</h3>
+
+<div class="flow-diagram" style="text-align: left;">
+<strong>Step 1: Admin Creates Survey</strong>
+<pre>
+POST /api/engagement/surveys
+{
+  "title": "Monthly Pulse Check",
+  "description": "Quick feedback on current work situation",
+  "questions": [
+    { "question_text": "Rate your current workload", "type": "rating" },
+    { "question_text": "Any blockers?", "type": "text" }
+  ]
+}
+</pre>
+
+<strong>Step 2: Employee Views Active Surveys</strong>
+<pre>
+GET /api/engagement/surveys/active
+→ Returns list of surveys with has_responded: false
+</pre>
+
+<strong>Step 3: Employee Submits Response</strong>
+<pre>
+POST /api/engagement/surveys/respond
+{
+  "survey_id": 1,
+  "answers": { "1": 4, "2": "No blockers currently" }
+}
+</pre>
+
+<strong>Step 4: Admin Reviews Stats</strong>
+<pre>
+GET /api/engagement/stats
+→ Returns participation rates and feedback summary
+</pre>
+</div>
+
+<h3>4.2 Anonymous Feedback Workflow</h3>
+
+<div class="flow-diagram" style="text-align: left;">
+<strong>Employee Submits Anonymous Feedback:</strong>
+<pre>
+POST /api/engagement/feedback
+{
+  "category": "Complaint",
+  "message": "The new policy is affecting team morale...",
+  "is_anonymous": true
+}
+</pre>
+
+<strong>HR Reviews Feedback:</strong>
+<pre>
+GET /api/engagement/feedback/all
+→ Anonymous feedback shows employees: null
+→ HR cannot identify who submitted it
+</pre>
+</div>
+
+<h2>5. RBAC Permissions</h2>
+
+<table>
+    <tr><th>Role</th><th>surveys</th><th>feedback</th></tr>
+    <tr><td><strong>Admin</strong></td><td>create, read, update, delete, manage</td><td>create, read, update, delete, manage</td></tr>
+    <tr><td><strong>HR</strong></td><td>create, read, update, delete, manage</td><td>read, update, manage</td></tr>
+    <tr><td><strong>Employee</strong></td><td>read (view & respond)</td><td>create, read (own)</td></tr>
+</table>
+
+<h2>6. Error Responses</h2>
+
+<table>
+    <tr><th>Status</th><th>Error</th><th>Description</th></tr>
+    <tr><td>400</td><td>You have already responded to this survey</td><td>Duplicate response attempt</td></tr>
+    <tr><td>401</td><td>No token provided</td><td>Authentication required</td></tr>
+    <tr><td>403</td><td>Access denied</td><td>Insufficient permissions</td></tr>
+    <tr><td>404</td><td>Survey not found</td><td>Invalid survey ID</td></tr>
+    <tr><td>500</td><td>Error creating survey</td><td>Server error</td></tr>
+</table>
+
+<hr>
+
+<div style="text-align: center; margin-top: 40px; color: #666;">
+    <p><strong>HRMS Employee Engagement Module</strong></p>
+    <p>Version 1.0 | December 2025</p>
+</div>
+
+</body>
+</html>
+

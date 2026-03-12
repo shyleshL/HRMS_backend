@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leave Management API Documentation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+        h2 {
+            color: #34495e;
+            margin-top: 40px;
+            margin-bottom: 20px;
+            padding-left: 10px;
+            border-left: 4px solid #3498db;
+        }
+        h3 {
+            color: #555;
+            margin-top: 25px;
+            margin-bottom: 15px;
+        }
+        .endpoint {
+            background: #f8f9fa;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .method {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-weight: bold;
+            margin-right: 10px;
+            font-size: 0.9em;
+        }
+        .get { background: #28a745; color: white; }
+        .post { background: #007bff; color: white; }
+        .put { background: #ffc107; color: #333; }
+        .delete { background: #dc3545; color: white; }
+        .route {
+            font-family: 'Courier New', monospace;
+            font-size: 1.1em;
+            color: #2c3e50;
+            font-weight: bold;
+        }
+        .description {
+            margin: 10px 0;
+            color: #666;
+        }
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+        .code-block code {
+            color: #f8f8f2;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        th {
+            background: #3498db;
+            color: white;
+            font-weight: bold;
+        }
+        tr:hover {
+            background: #f5f5f5;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.8em;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+        .badge-required { background: #dc3545; color: white; }
+        .badge-optional { background: #6c757d; color: white; }
+        .badge-private { background: #ffc107; color: #333; }
+        .note {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .warning {
+            background: #f8d7da;
+            border-left: 4px solid #dc3545;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .success {
+            background: #d4edda;
+            border-left: 4px solid #28a745;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        .section {
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Leave Management API Documentation</h1>
+        
+        <div class="section">
+            <h2>Overview</h2>
+            <p>This API provides comprehensive leave management functionality including:</p>
+            <ul>
+                <li>Leave application and approval workflow (Manager-only approval)</li>
+                <li>Leave balance tracking based on joining date and leave policies</li>
+                <li>Half-day leave support (First Half/Second Half) with 0.5 day balance deduction</li>
+                <li>Gender-based leave type filtering</li>
+                <li>Email notifications to multiple recipients (Manager + CC)</li>
+                <li>Single-level approval system (Manager approval only)</li>
+                <li>Configurable leave accrual timing (start/end of month)</li>
+                <li>Special leave types: Marriage Leave (one-time) and Sabbatical Leave</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>🔐 Authentication</h2>
+            <p>All endpoints require authentication via JWT token in the Authorization header:</p>
+            <div class="code-block">
+                Authorization: Bearer &lt;your_jwt_token&gt;
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>📊 Leave Balance Calculation Rules</h2>
+            <h3>Joining Date Logic</h3>
+            <ul>
+                <li><strong>Joining Date 1-15:</strong> Employee is eligible for that month's leave accrual</li>
+                <li><strong>Joining Date 16-31:</strong> Employee is NOT eligible for that month, accrual starts from next month</li>
+            </ul>
+            <h3>Accrual Timing</h3>
+            <ul>
+                <li><strong>start_of_month:</strong> Leave credits at the beginning of the month (default)</li>
+                <li><strong>end_of_month:</strong> Leave credits at the end of the month</li>
+            </ul>
+            <h3>Example</h3>
+            <ul>
+                <li>Employee joins on <strong>March 1, 2026</strong> → Gets March leave (if monthly accrual with start_of_month)</li>
+                <li>Employee joins on <strong>March 16, 2026</strong> → Does NOT get March leave, starts from April</li>
+                <li>With <strong>end_of_month</strong> timing: Credits happen at month end, so joining mid-month may affect first credit</li>
+            </ul>
+            <h3>Gender-Based Filtering</h3>
+            <ul>
+                <li><strong>Male employees:</strong> Cannot see/apply for Menstrual Leave and Maternity Leave</li>
+                <li><strong>Female employees:</strong> Cannot see/apply for Paternity Leave</li>
+            </ul>
+            <h3>Special Leave Types</h3>
+            <ul>
+                <li><strong>Marriage Leave (ML/MARRIAGE):</strong> One-time only, configurable number of days</li>
+                <li><strong>Sabbatical Leave (SAB/SABBATICAL):</strong> Requires minimum years of service, configurable max days/months</li>
+            </ul>
+        </div>
+
+        <h2>📡 API Endpoints</h2>
+
+        <!-- Get All Leaves -->
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <span class="route">/api/leaves</span>
+            <div class="description">Get all leave requests with optional filters</div>
+            <p><strong>Access:</strong> <span class="badge badge-private">Private</span> <span class="badge badge-required">leaves:read</span></p>
+            
+            <h3>Query Parameters</h3>
+            <table>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Type</th>
+                    <th>Required</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td>employee_id</td>
+                    <td>integer</td>
+                    <td>No</td>
+                    <td>Filter by employee ID (Admin/HR only)</td>
+                </tr>
+                <tr>
+                    <td>status</td>
+                    <td>string</td>
+                    <td>No</td>
+                    <td>Filter by status: PENDING, APPROVED, REJECTED</td>
+                </tr>
+                <tr>
+                    <td>leave_type</td>
+                    <td>string</td>
+                    <td>No</td>
+                    <td>Filter by leave type (CL, SL, EL, etc.)</td>
+                </tr>
+                <tr>
+                    <td>start_date</td>
+                    <td>date</td>
+                    <td>No</td>
+                    <td>Filter leaves from this date onwards</td>
+                </tr>
+                <tr>
+                    <td>end_date</td>
+                    <td>date</td>
+                    <td>No</td>
+                    <td>Filter leaves up to this date</td>
+                </tr>
+            </table>
+
+            <h3>Response (200 OK)</h3>
+            <div class="code-block">
+{
+    "success": true,
+    "count": 10,
+    "leaves": [
+        {
+            "id": 1,
+            "employee_id": 5,
+            "employee_name": "John Doe",
+            "employee_code": "EMP001",
+            "employee_email": "john@example.com",
+            "department_name": "Engineering",
+            "leave_type": "CL",
+            "start_date": "2026-03-15",
+            "end_date": "2026-03-17",
+            "total_days": 3,
+            "is_half_day": false,
+            "half_day_type": null,
+            "reason": "Personal work",
+            "status": "PENDING",
+            "applied_to": 2,
+            "applied_to_email": "manager@example.com",
+            "applied_to_role": "manager",
+            "approval_level": "manager_pending",
+            "manager_approved_by": null,
+            "manager_approved_at": null,
+            "hr_approved_by": null,
+            "hr_approved_at": null,
+            "rejected_by": null,
+            "rejected_at": null,
+            "rejection_reason": null,
+            "created_at": "2026-03-10T10:00:00.000Z",
+            "updated_at": "2026-03-10T10:00:00.000Z"
+        }
+    ]
+}
+            </div>
+        </div>
+
+        <!-- Get Leave by ID -->
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <span class="route">/api/leaves/:id</span>
+            <div class="description">Get a specific leave request by ID</div>
+            <p><strong>Access:</strong> <span class="badge badge-private">Private</span> <span class="badge badge-required">leaves:read</span></p>
+            
+            <h3>URL Parameters</h3>
+            <table>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td>id</td>
+                    <td>integer</td>
+                    <td>Leave request ID</td>
+                </tr>
+            </table>
+
+            <h3>Response (200 OK)</h3>
+            <div class="code-block">
+{
+    "success": true,
+    "leave": {
+        "id": 1,
+        "employee_id": 5,
+        "employee_name": "John Doe",
+        "employee_code": "EMP001",
+        "leave_type": "CL",
+        "start_date": "2026-03-15",
+        "end_date": "2026-03-17",
+        "total_days": 3,
+        "is_half_day": false,
+        "half_day_type": null,
+        "reason": "Personal work",
+        "status": "PENDING",
+        "approval_level": "manager_pending",
+        ...
+    }
+}
+            </div>
+        </div>
+
+        <!-- Get Pending Leaves -->
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <span class="route">/api/leaves/pending</span>
+            <div class="description">Get pending leave requests assigned to the current user (Manager)</div>
+            <p><strong>Access:</strong> <span class="badge badge-private">Private</span> <span class="badge badge-required">leaves:read</span></p>
+            
+            <div class="note">
+                <strong>Note:</strong>
+                <ul>
+                    <li>Managers see requests with <code>approval_level = 'manager_pending'</code> assigned to them</li>
+                    <li>Employees see their own pending requests</li>
+                    <li>Admin sees all pending requests</li>
+                </ul>
+            </div>
+
+            <h3>Response (200 OK)</h3>
+            <div class="code-block">
+{
+    "success": true,
+    "count": 3,
+    "leaves": [...]
+}
+            </div>
+        </div>
+
+        <!-- Get My Leave Balances -->
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <span class="route">/api/leaves/my-balances</span>
+            <div class="description">Get employee's own leave balances (filtered by gender eligibility)</div>
+            <p><strong>Access:</strong> <span class="badge badge-private">Private</span> <span class="badge badge-required">leaves:read</span></p>
+            
+            <h3>Query Parameters</h3>
+            <table>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Type</th>
+                    <th>Required</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td>year</td>
+                    <td>integer</td>
+                    <td>No</td>
+                    <td>Year to get balances for (defaults to current year)</td>
+                </tr>
+            </table>
+
+            <h3>Response (200 OK)</h3>
+            <div class="code-block">
+{
+    "success": true,
+    "year": 2026,
+    "balances": [
+        {
+            "leave_type": "CL",
+            "display_name": "Casual Leave",
+            "allocated": 4.5,
+            "used": 1.0,
+            "pending": 0.5,
+            "available": 3.0,
+            "year": 2026
+        },
+        {
+            "leave_type": "SL",
+            "display_name": "Sick Leave",
+            "allocated": 4.5,
+            "used": 0,
+            "pending": 0,
+            "available": 4.5,
+            "year": 2026
+        }
+    ]
+}
+            </div>
+        </div>
+
+        <!-- Get Available Leave Types -->
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <span class="route">/api/leaves/available-types</span>
+            <div class="description">Get available leave types for employee (filtered by gender eligibility)</div>
+            <p><strong>Access:</strong> <span class="badge badge-private">Private</span> <span class="badge badge-required">leaves:read</span></p>
+            
+            <div class="note">
+                <strong>Note:</strong> This endpoint automatically filters out gender-restricted leaves:
+                <ul>
+                    <li>Male employees won't see Menstrual Leave and Maternity Leave</li>
+                    <li>Female employees won't see Paternity Leave</li>
+                </ul>
+            </div>
+
+            <h3>Response (200 OK)</h3>
+            <div class="code-block">
+{
+    "success": true,
+    "count": 6,
+    "leave_types": [
+        {
+            "leave_type": "CL",
+            "display_name": "Casual Leave",
+            "description": "Casual leave for personal work",
+            "category": "PAID",
+            "available_balance": 3.0,
+            "allocated": 4.5,
+            "used": 1.0,
+            "pending": 0.5,
+            "policy_config": {...}
+        }
+    ]
+}
+            </div>
+        </div>
+
+        <!-- Get My Manager Email -->
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <span class="route">/api/leaves/my-manager</span>
+            <div class="description">Get employee's manager email from teams table (for auto-population)</div>
+            <p><strong>Access:</strong> <span class="badge badge-private">Private</span> <span class="badge badge-required">leaves:read</span></p>
+
+            <h3>Response (200 OK)</h3>
+            <div class="code-block">
+{
+    "success": true,
+    "manager": {
+        "id": 5,
+        "email": "manager@example.com",
+        "role": "manager",
+        "name": "John Manager",
+        "employee_code": "MGR001"
+    }
+}
+            </div>
+        </div>
+
+        <!-- Get HR and Manager Emails -->
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <span class="route">/api/leaves/hr-manager-emails</span>
+            <div class="description">Get all HR and Manager role users' emails for CC purposes</div>
+            <p><strong>Access:</strong> <span class="badge badge-private">Private</span> <span class="badge badge-required">leaves:read</span></p>
+
+            <h3>Response (200 OK)</h3>
+            <div class="code-block">
+{
+    "success": true,
+    "hr_emails": [
+        {
+            "id": 3,
+            "email": "hr1@example.com",
+            "role": "hr",
+            "name": "HR Person 1",
+            "employee_code": "HR001"
+        }
+    ],
+    "manager_emails": [
+        {
+            "id": 5,
+            "email": "manager@example.com",
+            "role": "manager",
+            "name": "John Manager",
+            "employee_code": "MGR001"
+        }
+    ],
+    "count": {
+        "hr": 2,
+        "manager": 5,
+        "total": 7
+    }
+}
+            </div>
+        </div>
+
+        <!-- Get Available Approvers -->
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <span class="route">/api/leaves/approvers</span>
+            <div class="description">Get list of available approvers (Managers only)</div>
+            <p><strong>Access:</strong> <span class="badge badge-private">Private</span> <span class="badge badge-required">leaves:read</span></p>
+
+            <h3>Response (200 OK)</h3>
+            <div class="code-block">
+{
+    "success": true,
+    "count": 5,
+    "approvers": [
+        {
+            "id": 2,
+            "email": "manager@example.com",
+            "role": "manager",
+            "name": "John Manager",
+            "employee_code": "MGR001"
+        }
+    ]
+}
+            </div>
+        </div>
+
+        <!-- Get My Leaves -->
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <span class="route">/api/leaves/my-leaves</span>
+            <div class="description">Get all leaves for logged-in user (based on user_id)</div>
+            <p><strong>Access:</strong> <span class="badge badge-private">Private</span> <span class="badge badge-required">leaves:read</span></p>
+            
+            <h3>Query Parameters</h3>
+            <table>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Type</th>
+                    <th>Required</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td>status</td>
+                    <td>string</td>
+                    <td>No</td>
+                    <td>Filter by status: PENDING, APPROVED, REJECTED</td>
+                </tr>
+                <tr>
+                    <td>leave_type</td>
+                    <td>string</td>
+                    <td>No</td>
+                    <td>Filter by leave type (CL, SL, EL, etc.)</td>
+                </tr>
+                <tr>
+                    <td>start_date</td>
+                    <td>date</td>
+                    <td>No</td>
+                    <td>Filter leaves from this date onwards</td>
+                </tr>
+                <tr>
+                    <td>end_date</td>
+                    <td>date</td>
+                    <td>No</td>
+                    <td>Filter leaves up to this date</td>
+                </tr>
+            </table>
+
+            <h3>Response (200 OK)</h3>
+            <div class="code-block">
+{
+    "success": true,
+    "count": 10,
+    "leaves": [
+        {
+            "id": 1,
+            "leave_type": "CL",
+            "start_date": "2024-01-15",
+            "end_date": "2024-01-17",
+            "total_days": 3,
+            "is_half_day": false,
+            "half_day_type": null,
+            "reason": "Personal",
+            "status": "APPROVED",
+            "approval_level": "approved",
+            "applied_to_email": "manager@example.com",
+            "manager_approved_by": 5,
+            "manager_approved_at": "2024-01-10T10:00:00Z",
+            "created_at": "2024-01-08T09:00:00Z"
+        }
+    ]
+}
+            </div>
+        </div>
+
+        <!-- Get My Remaining Leaves -->
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <span class="route">/api/leaves/my-remaining</span>
+            <div class="description">Get remaining leave balances for logged-in user</div>
+            <p><strong>Access:</strong> <span class="badge badge-private">Private</span> <span class="badge badge-required">leaves:read</span></p>
+            
+            <h3>Query Parameters</h3>
+            <table>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Type</th>
+                    <th>Required</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td>year</td>
+                    <td>integer</td>
+                    <td>No</td>
+                    <td>Year to check (defaults to current year)</td>
+                </tr>
+            </table>
+
+            <h3>Response (200 OK)</h3>
+            <div class="code-block">
+{
+    "success": true,
+    "year": 2024,
+    "balances": [
+        {
+            "leave_type": "CL",
+            "display_name": "Casual Leave",
+            "allocated": 12,
+            "used": 3,
+            "pending": 2,
+            "available": 7,
+            "remaining": 7
+        }
+    ]
+}
+            </div>
+        </div>
+
+        <!-- Create Leave Request -->
+        <div class="endpoint">
+            <span class="method post">POST</span>
+            <span class="route">/api/leaves</span>
+            <div class="description">Create a new leave request</div>
+            <p><strong>Access:</strong> <span class="badge badge-private">Private</span> <span class="badge badge-required">leaves:create</span></p>
+            
+            <div class="warning">
+                <strong>Important:</strong>
+                <ul>
+                    <li>Leave balance is NOT reduced when applying (only added to pending)</li>
+                    <li>Balance is reduced only when Manager gives final approval</li>
+                    <li>Gender-restricted leaves are automatically validated</li>
+                    <li>Marriage Leave can only be taken once per employee</li>
+                    <li>Sabbatical Leave requires minimum years of service</li>
+                    <li>Email notifications are sent to selected manager and all CC recipients</li>
+                    <li><strong>Half-Day Leave:</strong> Set <code>is_half_day: true</code> and specify <code>half_day_type</code> (FIRST_HALF or SECOND_HALF). For half-day leaves, <code>start_date</code> and <code>end_date</code> must be the same date. Half-day leaves deduct 0.5 days from balance.</li>
+                </ul>
+            </div>
+
+            <h3>Request Body</h3>
+            <table>
+                <tr>
+                    <th>Field</th>
+                    <th>Type</th>
+                    <th>Required</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td>leave_type</td>
+                    <td>string</td>
+                    <td><span class="badge badge-required">Yes</span></td>
+                    <td>Leave type (CL, SL, EL, ML, SAB, etc.)</td>
+                </tr>
+                <tr>
+                    <td>start_date</td>
+                    <td>date</td>
+                    <td><span class="badge badge-required">Yes</span></td>
+                    <td>Leave start date (YYYY-MM-DD)</td>
+                </tr>
+                <tr>
+                    <td>end_date</td>
+                    <td>date</td>
+                    <td><span class="badge badge-required">Yes</span></td>
+                    <td>Leave end date (YYYY-MM-DD)</td>
+                </tr>
+                <tr>
+                    <td>reason</td>
+                    <td>string</td>
+                    <td><span class="badge badge-optional">No</span></td>
+                    <td>Reason for leave</td>
+                </tr>
+                <tr>
+                    <td>applied_to</td>
+                    <td>integer</td>
+                    <td><span class="badge badge-required">Yes</span></td>
+                    <td>User ID of Manager to send request to</td>
+                </tr>
+                <tr>
+                    <td>cc_emails</td>
+                    <td>array</td>
+                    <td><span class="badge badge-optional">No</span></td>
+                    <td>Array of user IDs to CC in email (e.g., [3, 7, 9])</td>
+                </tr>
+                <tr>
+                    <td>is_half_day</td>
+                    <td>boolean</td>
+                    <td><span class="badge badge-optional">No</span></td>
+                    <td>Whether this is a half-day leave (default: false). If true, <code>half_day_type</code> must be provided and <code>start_date</code> must equal <code>end_date</code>.</td>
+                </tr>
+                <tr>
+                    <td>half_day_type</td>
+                    <td>string</td>
+                    <td><span class="badge badge-optional">Conditional</span></td>
+                    <td>Required if <code>is_half_day</code> is true. Must be either 'FIRST_HALF' or 'SECOND_HALF'.</td>
+                </tr>
+            </table>
+
+            <h3>Request Example (Full Day Leave)</h3>
+            <div class="code-block">
+{
+    "leave_type": "CL",
+    "start_date": "2026-03-15",
+    "end_date": "2026-03-17",
+    "reason": "Personal work",
+    "applied_to": 2,
+    "cc_emails": [3, 7, 9]
+}
+            </div>
+
+            <h3>Request Example (Half-Day Leave)</h3>
+            <div class="code-block">
+{
+    "leave_type": "CL",
+    "start_date": "2026-03-15",
+    "end_date": "2026-03-15",
+    "is_half_day": true,
+    "half_day_type": "FIRST_HALF",
+    "reason": "Medical appointment",
+    "applied_to": 2
+}
+            </div>
+
+            <h3>Response (201 Created)</h3>
+            <div class="code-block">
+{
+    "success": true,
+    "message": "Leave request created successfully",
+    "leave": {
+        "id": 1,
+        "employee_id": 5,
+        "leave_type": "CL",
+        "start_date": "2026-03-15",
+        "end_date": "2026-03-17",
+        "total_days": 3,
+        "is_half_day": false,
+        "half_day_type": null,
+        "reason": "Personal work",
+        "status": "PENDING",
+        "approval_level": "manager_pending",
+        "applied_to": 2,
+        "created_at": "2026-03-10T10:00:00.000Z"
+    },
+    "balance_info": {
+        "hasBalance": true,
+        "available": 3.0,
+        "allocated": 4.5,
+        "used": 1.0,
+        "pending": 0.5,
+        "message": "Sufficient balance available"
+    }
+}
+            </div>
+
+            <h3>Response Example (Half-Day Leave)</h3>
+            <div class="code-block">
+{
+    "success": true,
+    "message": "Leave request created successfully",
+    "leave": {
+        "id": 2,
+        "employee_id": 5,
+        "leave_type": "CL",
+        "start_date": "2026-03-26",
+        "end_date": "2026-03-26",
+        "total_days": 0.5,
+        "is_half_day": true,
+        "half_day_type": "FIRST_HALF",
+        "reason": "Medical appointment",
+        "status": "PENDING",
+        "approval_level": "manager_pending",
+        "applied_to": 2,
+        "created_at": "2026-03-10T10:00:00.000Z"
+    },
+    "balance_info": {
+        "hasBalance": true,
+        "available": 2.5,
+        "allocated": 4.5,
+        "used": 1.0,
+        "pending": 1.0,
+        "message": "Sufficient balance available"
+    }
+}
+            </div>
+        </div>
+
+        <!-- Approve Leave -->
+        <div class="endpoint">
+            <span class="method put">PUT</span>
+            <span class="route">/api/leaves/:id/approve</span>
+            <div class="description">Approve a leave request (Manager only)</div>
+            <p><strong>Access:</strong> <span class="badge badge-private">Private</span> <span class="badge badge-required">leaves:manage</span></p>
+            
+            <div class="warning">
+                <strong>Approval Workflow:</strong>
+                <ul>
+                    <li><strong>Manager Approval:</strong> Sets status to APPROVED, approval_level to 'approved'. Balance IS reduced.</li>
+                    <li>Only Manager approval is required (HR approval removed)</li>
+                    <li>Manager must be the assigned approver (applied_to field)</li>
+                </ul>
+            </div>
+
+            <h3>URL Parameters</h3>
+            <table>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td>id</td>
+                    <td>integer</td>
+                    <td>Leave request ID</td>
+                </tr>
+            </table>
+
+            <h3>Response (200 OK)</h3>
+            <div class="code-block">
+{
+    "success": true,
+    "message": "Leave approved successfully",
+    "leave": {
+        "id": 1,
+        "status": "APPROVED",  // Final status after manager approval
+        "approval_level": "approved",
+        "manager_approved_by": 2,
+        "manager_approved_at": "2026-03-11T10:00:00.000Z"
+    }
+}
+            </div>
+        </div>
+
+        <!-- Reject Leave -->
+        <div class="endpoint">
+            <span class="method put">PUT</span>
+            <span class="route">/api/leaves/:id/reject</span>
+            <div class="description">Reject a leave request (Manager or HR)</div>
+            <p><strong>Access:</strong> <span class="badge badge-private">Private</span> <span class="badge badge-required">leaves:manage</span></p>
+            
+            <div class="warning">
+                <strong>Important:</strong>
+                <ul>
+                    <li>Rejection reason is mandatory</li>
+                    <li>Balance is NOT reduced on rejection (pending is removed)</li>
+                    <li>Email notifications sent to employee and HR</li>
+                </ul>
+            </div>
+
+            <h3>URL Parameters</h3>
+            <table>
+                <tr>
+                    <th>Parameter</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td>id</td>
+                    <td>integer</td>
+                    <td>Leave request ID</td>
+                </tr>
+            </table>
+
+            <h3>Request Body</h3>
+            <table>
+                <tr>
+                    <th>Field</th>
+                    <th>Type</th>
+                    <th>Required</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td>rejection_reason</td>
+                    <td>string</td>
+                    <td><span class="badge badge-required">Yes</span></td>
+                    <td>Reason for rejection</td>
+                </tr>
+            </table>
+
+            <h3>Request Example</h3>
+            <div class="code-block">
+{
+    "rejection_reason": "Insufficient team coverage during this period"
+}
+            </div>
+
+            <h3>Response (200 OK)</h3>
+            <div class="code-block">
+{
+    "success": true,
+    "message": "Leave rejected successfully",
+    "leave": {
+        "id": 1,
+        "status": "REJECTED",
+        "rejected_by": 2,
+        "rejected_at": "2026-03-11T10:00:00.000Z",
+        "rejection_reason": "Insufficient team coverage during this period"
+    }
+}
+            </div>
+        </div>
+
+        <!-- Update Leave -->
+        <div class="endpoint">
+            <span class="method put">PUT</span>
+            <span class="route">/api/leaves/:id</span>
+            <div class="description">Update a leave request (only if PENDING and not yet approved)</div>
+            <p><strong>Access:</strong> <span class="badge badge-private">Private</span> <span class="badge badge-required">leaves:update</span></p>
+            
+            <h3>Request Body (All fields optional)</h3>
+            <table>
+                <tr>
+                    <th>Field</th>
+                    <th>Type</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td>leave_type</td>
+                    <td>string</td>
+                    <td>Leave type</td>
+                </tr>
+                <tr>
+                    <td>start_date</td>
+                    <td>date</td>
+                    <td>Leave start date</td>
+                </tr>
+                <tr>
+                    <td>end_date</td>
+                    <td>date</td>
+                    <td>Leave end date</td>
+                </tr>
+                <tr>
+                    <td>reason</td>
+                    <td>string</td>
+                    <td>Reason for leave</td>
+                </tr>
+                <tr>
+                    <td>applied_to</td>
+                    <td>integer</td>
+                    <td>User ID of new approver</td>
+                </tr>
+                <tr>
+                    <td>is_half_day</td>
+                    <td>boolean</td>
+                    <td>Whether this is a half-day leave. If updating to half-day, must provide <code>half_day_type</code> and ensure <code>start_date</code> equals <code>end_date</code>.</td>
+                </tr>
+                <tr>
+                    <td>half_day_type</td>
+                    <td>string</td>
+                    <td>Required if <code>is_half_day</code> is true. Must be either 'FIRST_HALF' or 'SECOND_HALF'.</td>
+                </tr>
+            </table>
+
+            <div class="note">
+                <strong>Half-Day Leave Update Rules:</strong>
+                <ul>
+                    <li>When updating to half-day (<code>is_half_day: true</code>), <code>start_date</code> and <code>end_date</code> must be the same</li>
+                    <li>When updating dates for half-day leave, both dates must remain equal</li>
+                    <li>Balance is recalculated if <code>total_days</code> changes (e.g., converting full-day to half-day or vice versa)</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Delete Leave -->
+        <div class="endpoint">
+            <span class="method delete">DELETE</span>
+            <span class="route">/api/leaves/:id</span>
+            <div class="description">Delete a leave request (only if PENDING)</div>
+            <p><strong>Access:</strong> <span class="badge badge-private">Private</span> <span class="badge badge-required">leaves:delete</span></p>
+            
+            <div class="note">
+                <strong>Note:</strong> Only pending leaves can be deleted. Balance pending is automatically removed.
+            </div>
+        </div>
+
+        <!-- Get Leave Statistics -->
+        <div class="endpoint">
+            <span class="method get">GET</span>
+            <span class="route">/api/leaves/stats</span>
+            <div class="description">Get leave statistics</div>
+            <p><strong>Access:</strong> <span class="badge badge-private">Private</span> <span class="badge badge-required">leaves:read</span></p>
+
+            <h3>Response (200 OK)</h3>
+            <div class="code-block">
+{
+    "success": true,
+    "stats": {
+        "total_leaves": 25,
+        "pending": 5,
+        "approved": 18,
+        "rejected": 2
+    }
+}
+            </div>
+        </div>
+
+        <h2>📧 Email Notifications</h2>
+        <div class="section">
+            <h3>On Leave Application</h3>
+            <ul>
+                <li>Email sent to selected manager (applied_to)</li>
+                <li>Email sent to all users specified in cc_emails array</li>
+            </ul>
+
+            <h3>On Manager Approval</h3>
+            <ul>
+                <li>Email sent to employee (final approval, balance updated)</li>
+                <li>Email includes half-day information if applicable (e.g., "26-01-2024 (First Half)")</li>
+            </ul>
+
+            <h3>On Rejection</h3>
+            <ul>
+                <li>Email sent to employee (with rejection reason)</li>
+                <li>Email includes half-day information if applicable</li>
+            </ul>
+        </div>
+
+        <h2>⚙️ Leave Balance Rules</h2>
+        <div class="section">
+            <h3>Balance Calculation</h3>
+            <ul>
+                <li><strong>Allocated:</strong> Calculated based on joining date and leave policy configuration</li>
+                <li><strong>Used:</strong> Days from approved leaves (supports decimal values for half-day leaves)</li>
+                <li><strong>Pending:</strong> Days from pending leave requests (supports decimal values)</li>
+                <li><strong>Available:</strong> Allocated - Used - Pending</li>
+                <li><strong>Half-Day Leave:</strong> Half-day leaves deduct 0.5 days from balance. For half-day leaves, <code>start_date</code> must equal <code>end_date</code>.</li>
+            </ul>
+
+            <h3>Half-Day Leave Rules</h3>
+            <ul>
+                <li><strong>Half-Day Types:</strong> FIRST_HALF (morning) or SECOND_HALF (afternoon)</li>
+                <li><strong>Date Requirement:</strong> For half-day leaves, start_date and end_date must be identical</li>
+                <li><strong>Balance Deduction:</strong> Half-day leaves count as 0.5 days towards balance</li>
+                <li><strong>Validation:</strong> If <code>is_half_day</code> is true, <code>half_day_type</code> is required</li>
+                <li><strong>Email Display:</strong> Emails show half-day information (e.g., "26-01-2024 (First Half)")</li>
+            </ul>
+
+            <h3>Balance Updates</h3>
+            <ul>
+                <li><strong>On Apply:</strong> Pending increases, Available decreases (balance NOT reduced)</li>
+                <li><strong>On Manager Approve:</strong> Used increases, Pending decreases, Available decreases (balance REDUCED)</li>
+                <li><strong>On Reject:</strong> Pending decreases, Available increases (balance NOT reduced)</li>
+            </ul>
+
+            <h3>Accrual Timing Configuration</h3>
+            <ul>
+                <li><strong>start_of_month:</strong> Leave credits at the beginning of the month (default)</li>
+                <li><strong>end_of_month:</strong> Leave credits at the end of the month</li>
+                <li>Configured in leave policy: <code>policy_config.accrual_timing</code></li>
+            </ul>
+
+            <h3>Special Leave Types</h3>
+            <ul>
+                <li><strong>Marriage Leave (ML/MARRIAGE):</strong>
+                    <ul>
+                        <li>One-time only per employee</li>
+                        <li>Configurable number of days in policy</li>
+                        <li>System validates if already used</li>
+                    </ul>
+                </li>
+                <li><strong>Sabbatical Leave (SAB/SABBATICAL):</strong>
+                    <ul>
+                        <li>Requires minimum years of service (configurable)</li>
+                        <li>Maximum days or months (configurable)</li>
+                        <li>System validates years of service on application</li>
+                    </ul>
+                </li>
+            </ul>
+        </div>
+
+        <h2>🚨 Error Responses</h2>
+        <div class="section">
+            <h3>400 Bad Request</h3>
+            <div class="code-block">
+{
+    "success": false,
+    "error": "Leave type, start date, end date, and applied_to are required"
+}
+            </div>
+
+            <h3>403 Forbidden</h3>
+            <div class="code-block">
+{
+    "success": false,
+    "error": "Maternity Leave is only available for female employees"
+}
+            </div>
+
+            <h3>404 Not Found</h3>
+            <div class="code-block">
+{
+    "success": false,
+    "error": "Leave not found"
+}
+            </div>
+
+            <h3>500 Internal Server Error</h3>
+            <div class="code-block">
+{
+    "success": false,
+    "error": "Error creating leave request"
+}
+            </div>
+        </div>
+
+        <h2>📝 Status Values</h2>
+        <div class="section">
+            <table>
+                <tr>
+                    <th>Status</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td>PENDING</td>
+                    <td>Leave request is pending approval</td>
+                </tr>
+                <tr>
+                    <td>APPROVED</td>
+                    <td>Leave request has been approved by both Manager and HR</td>
+                </tr>
+                <tr>
+                    <td>REJECTED</td>
+                    <td>Leave request has been rejected</td>
+                </tr>
+            </table>
+
+            <h3>Approval Levels</h3>
+            <table>
+                <tr>
+                    <th>Level</th>
+                    <th>Description</th>
+                </tr>
+                <tr>
+                    <td>manager_pending</td>
+                    <td>Waiting for Manager approval</td>
+                </tr>
+                <tr>
+                    <td>approved</td>
+                    <td>Manager has approved (final status)</td>
+                </tr>
+            </table>
+        </div>
+
+        <h2>🔧 Policy Configuration</h2>
+        <div class="section">
+            <h3>Leave Policy Config Structure</h3>
+            <div class="code-block">
+{
+    "yearly_quota": 12,                    // For annual credit
+    "monthly_accrual_rate": 1.5,           // For monthly credit
+    "credit_timing": "annual",              // "annual" or "monthly"
+    "accrual_timing": "start_of_month",     // "start_of_month" or "end_of_month" (for monthly)
+    "prorated_for_mid_year_joiners": true,
+    "eligibility": {
+        "gender_restriction": "female"      // "male", "female", or null
+    },
+    "number_of_days": 5,                    // For Marriage Leave
+    "min_years_required": 5,                // For Sabbatical Leave
+    "max_days": 90,                         // For Sabbatical Leave
+    "max_months": 3                         // For Sabbatical Leave (alternative to max_days)
+}
+            </div>
+        </div>
+
+        <div class="success">
+            <h2>✅ Implementation Complete</h2>
+            <p>All endpoints are fully functional with:</p>
+            <ul>
+                <li>✅ Single-level approval workflow (Manager only)</li>
+                <li>✅ Manager email auto-population from teams table</li>
+                <li>✅ Multi-recipient email notifications (Manager + CC)</li>
+                <li>✅ User leave history and remaining balance tracking</li>
+                <li>✅ Joining date-based leave accrual calculation</li>
+                <li>✅ Configurable accrual timing (start/end of month)</li>
+                <li>✅ Gender-based leave type filtering</li>
+                <li>✅ Special leave types: Marriage Leave (one-time) and Sabbatical Leave</li>
+                <li>✅ Email notifications</li>
+                <li>✅ Balance tracking and updates</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>
+

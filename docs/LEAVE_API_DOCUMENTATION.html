@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leave Module API Documentation - HRMS</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #fff;
+        }
+        h1 { color: #2c3e50; border-bottom: 3px solid #f39c12; padding-bottom: 10px; margin-bottom: 20px; }
+        h2 { color: #e67e22; margin-top: 30px; margin-bottom: 15px; border-left: 4px solid #f39c12; padding-left: 10px; }
+        h3 { color: #2980b9; margin-top: 20px; margin-bottom: 10px; }
+        h4 { color: #8e44ad; margin-top: 15px; margin-bottom: 8px; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background: #f39c12; color: white; }
+        tr:nth-child(even) { background: #f9f9f9; }
+        code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-family: 'Consolas', monospace; font-size: 13px; color: #c7254e; }
+        pre { background: #2c3e50; color: #ecf0f1; padding: 15px; border-radius: 5px; overflow-x: auto; margin: 10px 0; font-size: 12px; }
+        .endpoint-box { background: #fef9e7; border: 1px solid #f39c12; border-radius: 5px; padding: 15px; margin: 10px 0; }
+        .method-get { color: #27ae60; font-weight: bold; }
+        .method-post { color: #f39c12; font-weight: bold; }
+        .method-put { color: #3498db; font-weight: bold; }
+        .method-delete { color: #e74c3c; font-weight: bold; }
+        .note { background: #fff3cd; border: 1px solid #ffc107; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .info { background: #d1ecf1; border: 1px solid #17a2b8; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .warning { background: #f8d7da; border: 1px solid #dc3545; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .success { background: #d4edda; border: 1px solid #28a745; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .diagram { background: #f8f9fa; border: 2px dashed #6c757d; padding: 15px; margin: 15px 0; font-family: 'Consolas', monospace; white-space: pre; overflow-x: auto; font-size: 11px; }
+        .page-break { page-break-after: always; }
+        .toc { background: #f8f9fa; padding: 20px; border-radius: 5px; margin-bottom: 30px; }
+        .toc ul { list-style: none; padding-left: 20px; }
+        .toc a { color: #f39c12; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+        .header-info { display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 12px; color: #666; }
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 3px; font-size: 11px; font-weight: bold; margin-left: 5px; }
+        .badge-required { background: #e74c3c; color: white; }
+        .badge-optional { background: #3498db; color: white; }
+        .badge-pk { background: #f39c12; color: white; }
+        .badge-fk { background: #9b59b6; color: white; }
+        .payload-section { background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 5px; padding: 15px; margin: 15px 0; }
+        .payload-title { color: #495057; font-weight: bold; margin-bottom: 10px; border-bottom: 1px solid #dee2e6; padding-bottom: 5px; }
+        .status-pending { background: #fff3cd; color: #856404; padding: 2px 8px; border-radius: 3px; }
+        .status-approved { background: #d4edda; color: #155724; padding: 2px 8px; border-radius: 3px; }
+        .status-rejected { background: #f8d7da; color: #721c24; padding: 2px 8px; border-radius: 3px; }
+        @media print { body { padding: 0; font-size: 11px; } pre { font-size: 10px; } .no-print { display: none; } }
+    </style>
+</head>
+<body>
+
+<div class="header-info">
+    <span>HRMS Leave Module Documentation</span>
+    <span>Version 1.0 | December 2025</span>
+</div>
+
+<h1>🏖️ Leave Module API Documentation</h1>
+<p><strong>Backend HRMS - PostgreSQL Implementation</strong></p>
+<p>Complete leave management system with approval workflow.</p>
+
+<div class="toc">
+    <h3>📑 Table of Contents</h3>
+    <ul>
+        <li><a href="#overview">1. Module Overview</a></li>
+        <li><a href="#schema">2. Database Schema</a></li>
+        <li><a href="#flow">3. Leave Request Flow (Detailed)</a></li>
+        <li><a href="#endpoints">4. API Endpoints</a></li>
+        <li><a href="#payloads">5. Complete Payloads</a></li>
+        <li><a href="#errors">6. Error Responses</a></li>
+        <li><a href="#roles">7. Role-Based Access</a></li>
+    </ul>
+</div>
+
+<div class="page-break"></div>
+
+<h2 id="overview">1. Module Overview</h2>
+
+<h3>What is the Leave Module?</h3>
+<p>The Leave module manages employee leave requests with an approval workflow. It supports various leave types and tracks leave history.</p>
+
+<h3>Key Features</h3>
+<table>
+    <tr><th>Feature</th><th>Description</th></tr>
+    <tr><td>Leave Types</td><td>Sick, Casual, Earned, and custom types</td></tr>
+    <tr><td>Approval Workflow</td><td>Pending → Approved/Rejected flow</td></tr>
+    <tr><td>Auto Day Calculation</td><td>Total days calculated from date range</td></tr>
+    <tr><td>Rejection Reason</td><td>HR can provide reason when rejecting</td></tr>
+    <tr><td>Edit Before Approval</td><td>Employees can modify pending requests</td></tr>
+    <tr><td>Statistics</td><td>Leave summary by type and status</td></tr>
+</table>
+
+<h3>Leave Types Supported</h3>
+<table>
+    <tr><th>Type</th><th>Description</th></tr>
+    <tr><td><strong>Sick</strong></td><td>Medical/health related leave</td></tr>
+    <tr><td><strong>Casual</strong></td><td>Personal/casual leave</td></tr>
+    <tr><td><strong>Earned</strong></td><td>Accumulated/privilege leave</td></tr>
+    <tr><td><strong>Custom</strong></td><td>Any other type as needed</td></tr>
+</table>
+
+<h3>Leave Status Values</h3>
+<p>
+    <span class="status-pending">Pending</span> - Waiting for HR/Admin action<br>
+    <span class="status-approved">Approved</span> - Leave granted<br>
+    <span class="status-rejected">Rejected</span> - Leave denied
+</p>
+
+<div class="warning">
+    <strong>⚠️ Who Approves Leave Requests?</strong><br><br>
+    <strong>Only HR and Admin users</strong> can approve or reject leave requests.
+    <ul>
+        <li>Role must be: <code>hr</code> or <code>admin</code></li>
+        <li>The approver's user ID is stored in <code>approved_by</code></li>
+        <li>Regular employees cannot approve leaves</li>
+    </ul>
+</div>
+
+<div class="page-break"></div>
+
+<h2 id="schema">2. Database Schema</h2>
+
+<h3>Table: <code>leaves</code></h3>
+<table>
+    <tr><th>Column</th><th>Type</th><th>Constraints</th><th>Description</th></tr>
+    <tr><td><code>id</code> <span class="badge badge-pk">PK</span></td><td>INTEGER</td><td>PRIMARY KEY, AUTO INCREMENT</td><td>Unique leave ID</td></tr>
+    <tr><td><code>employee_id</code> <span class="badge badge-fk">FK</span></td><td>INTEGER</td><td>FK → employees.id</td><td>Employee who requested</td></tr>
+    <tr><td><code>leave_type</code> <span class="badge badge-required">Required</span></td><td>VARCHAR(50)</td><td>NOT NULL</td><td>Sick, Casual, Earned, etc.</td></tr>
+    <tr><td><code>start_date</code> <span class="badge badge-required">Required</span></td><td>DATE</td><td>NOT NULL</td><td>Leave start date</td></tr>
+    <tr><td><code>end_date</code> <span class="badge badge-required">Required</span></td><td>DATE</td><td>NOT NULL</td><td>Leave end date</td></tr>
+    <tr><td><code>total_days</code></td><td>INTEGER</td><td>NOT NULL</td><td>Auto-calculated duration</td></tr>
+    <tr><td><code>reason</code></td><td>TEXT</td><td>NULLABLE</td><td>Reason for leave</td></tr>
+    <tr><td><code>status</code></td><td>VARCHAR(50)</td><td>DEFAULT 'Pending'</td><td>Pending, Approved, Rejected</td></tr>
+    <tr><td><code>approved_by</code> <span class="badge badge-fk">FK</span></td><td>INTEGER</td><td>FK → users.id</td><td>User who approved/rejected</td></tr>
+    <tr><td><code>approved_at</code></td><td>TIMESTAMP</td><td>NULLABLE</td><td>Approval/rejection timestamp</td></tr>
+    <tr><td><code>rejection_reason</code></td><td>TEXT</td><td>NULLABLE</td><td>Why leave was rejected</td></tr>
+    <tr><td><code>created_at</code></td><td>TIMESTAMP</td><td>DEFAULT now()</td><td>Request creation time</td></tr>
+    <tr><td><code>updated_at</code></td><td>TIMESTAMP</td><td>DEFAULT now()</td><td>Last update time</td></tr>
+</table>
+
+<h3>Prisma Schema</h3>
+<pre>
+model leaves {
+  id               Int        @id @default(autoincrement())
+  employee_id      Int?
+  leave_type       String     @db.VarChar(50)
+  start_date       DateTime   @db.Date
+  end_date         DateTime   @db.Date
+  total_days       Int
+  reason           String?
+  status           String?    @default("Pending") @db.VarChar(50)
+  approved_by      Int?
+  approved_at      DateTime?  @db.Timestamp(6)
+  rejection_reason String?
+  created_at       DateTime?  @default(now()) @db.Timestamp(6)
+  updated_at       DateTime?  @default(now()) @db.Timestamp(6)
+  users            users?     @relation(fields: [approved_by], references: [id])
+  employees        employees? @relation(fields: [employee_id], references: [id], onDelete: Cascade)
+}
+</pre>
+
+<div class="page-break"></div>
+
+<h2 id="flow">3. Leave Request Flow (Detailed)</h2>
+
+<div class="diagram">
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        LEAVE REQUEST WORKFLOW                                │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+STEP 1: EMPLOYEE CREATES LEAVE REQUEST
+═══════════════════════════════════════
+
+   ┌──────────────────┐       ┌─────────────────────────────────┐
+   │     EMPLOYEE     │       │   POST /api/leaves              │
+   │   (Any role)     │───────│                                 │
+   └──────────────────┘       │   Body: {                       │
+                              │     leave_type: "Sick",         │
+                              │     start_date: "2025-12-20",   │
+                              │     end_date: "2025-12-22",     │
+                              │     reason: "Medical checkup"   │
+                              │   }                             │
+                              └───────────────┬─────────────────┘
+                                              │
+                                              ▼
+                              ┌─────────────────────────────────┐
+                              │   SYSTEM ACTIONS:               │
+                              │   1. Calculate total_days       │
+                              │      (end - start + 1) = 3 days │
+                              │   2. Set status = 'Pending'     │
+                              │   3. Create leave record        │
+                              └───────────────┬─────────────────┘
+                                              │
+                                              ▼
+                              ┌─────────────────────────────────┐
+                              │   LEAVE CREATED                 │
+                              │   Status: PENDING               │
+                              │   Waiting for HR/Admin action   │
+                              └─────────────────────────────────┘
+
+
+STEP 2: HR/ADMIN REVIEWS PENDING REQUESTS
+═════════════════════════════════════════
+
+   ┌──────────────────┐       ┌─────────────────────────────────┐
+   │     HR/ADMIN     │       │   GET /api/leaves?status=Pending│
+   │   (Role: hr      │───────│                                 │
+   │    or admin)     │       │   Response: List of all pending │
+   └──────────────────┘       │   leave requests                │
+                              └─────────────────────────────────┘
+
+
+STEP 3A: APPROVE LEAVE
+══════════════════════
+
+   ┌──────────────────┐       ┌─────────────────────────────────┐
+   │     HR/ADMIN     │       │   PUT /api/leaves/:id/approve   │
+   │                  │───────│                                 │
+   └──────────────────┘       └───────────────┬─────────────────┘
+                                              │
+                                              ▼
+                              ┌─────────────────────────────────┐
+                              │   SYSTEM UPDATES:               │
+                              │   - status = 'Approved'         │
+                              │   - approved_by = HR's user_id  │
+                              │   - approved_at = NOW()         │
+                              └───────────────┬─────────────────┘
+                                              │
+                                              ▼
+                              ┌─────────────────────────────────┐
+                              │   ✅ LEAVE APPROVED             │
+                              │   Employee can take leave       │
+                              └─────────────────────────────────┘
+
+
+STEP 3B: REJECT LEAVE (Alternative)
+═══════════════════════════════════
+
+   ┌──────────────────┐       ┌─────────────────────────────────┐
+   │     HR/ADMIN     │       │   PUT /api/leaves/:id/reject    │
+   │                  │───────│                                 │
+   └──────────────────┘       │   Body: {                       │
+                              │     rejection_reason:           │
+                              │       "Critical project deadline"│
+                              │   }                             │
+                              └───────────────┬─────────────────┘
+                                              │
+                                              ▼
+                              ┌─────────────────────────────────┐
+                              │   SYSTEM UPDATES:               │
+                              │   - status = 'Rejected'         │
+                              │   - approved_by = HR's user_id  │
+                              │   - approved_at = NOW()         │
+                              │   - rejection_reason = "..."    │
+                              └───────────────┬─────────────────┘
+                                              │
+                                              ▼
+                              ┌─────────────────────────────────┐
+                              │   ❌ LEAVE REJECTED             │
+                              │   Employee sees reason          │
+                              └─────────────────────────────────┘
+</div>
+
+<h3>Leave Status Transitions</h3>
+<div class="diagram">
+                    ┌─────────────────┐
+                    │                 │
+                    │    Pending      │◄──── Initial state when created
+                    │                 │
+                    └────────┬────────┘
+                             │
+              ┌──────────────┼──────────────┐
+              │              │              │
+              ▼              │              ▼
+    ┌─────────────────┐      │     ┌─────────────────┐
+    │    Approved     │      │     │    Rejected     │
+    └─────────────────┘      │     └─────────────────┘
+                             │
+                             ▼
+                    ┌─────────────────┐
+                    │    (Deleted)    │◄──── Can only delete Pending
+                    └─────────────────┘
+
+    Rules:
+    - Once Approved/Rejected, leave CANNOT be edited or deleted
+    - Only Pending leaves can be modified or cancelled
+    - approved_by stores the user who took action
+</div>
+
+<div class="page-break"></div>
+
+<h2 id="endpoints">4. API Endpoints</h2>
+
+<h3>Endpoints Summary</h3>
+<table>
+    <tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+    <tr><td><span class="method-get">GET</span></td><td><code>/api/leaves</code></td><td>JWT</td><td>Get all leaves (filtered by role)</td></tr>
+    <tr><td><span class="method-get">GET</span></td><td><code>/api/leaves/stats</code></td><td>JWT</td><td>Get leave statistics</td></tr>
+    <tr><td><span class="method-get">GET</span></td><td><code>/api/leaves/:id</code></td><td>JWT</td><td>Get leave by ID</td></tr>
+    <tr><td><span class="method-post">POST</span></td><td><code>/api/leaves</code></td><td>JWT</td><td>Create leave request</td></tr>
+    <tr><td><span class="method-put">PUT</span></td><td><code>/api/leaves/:id</code></td><td>JWT</td><td>Update pending leave</td></tr>
+    <tr><td><span class="method-put">PUT</span></td><td><code>/api/leaves/:id/approve</code></td><td>JWT + HR/Admin</td><td>Approve leave</td></tr>
+    <tr><td><span class="method-put">PUT</span></td><td><code>/api/leaves/:id/reject</code></td><td>JWT + HR/Admin</td><td>Reject leave</td></tr>
+    <tr><td><span class="method-delete">DELETE</span></td><td><code>/api/leaves/:id</code></td><td>JWT</td><td>Delete pending leave</td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<h2 id="payloads">5. Complete Payloads</h2>
+
+<!-- CREATE LEAVE -->
+<div class="payload-section">
+    <div class="payload-title">📝 POST /api/leaves - Create Leave Request</div>
+    
+    <h4>Request</h4>
+    <pre>
+curl -X POST "http://localhost:5000/api/leaves" \
+  -H "Authorization: Bearer EMPLOYEE_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "leave_type": "Sick",
+    "start_date": "2025-12-20",
+    "end_date": "2025-12-22",
+    "reason": "Medical appointment and recovery"
+  }'
+    </pre>
+    
+    <h4>Request Body Parameters</h4>
+    <table>
+        <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+        <tr><td><code>leave_type</code></td><td>string</td><td>Yes</td><td>Sick, Casual, Earned, etc.</td></tr>
+        <tr><td><code>start_date</code></td><td>date</td><td>Yes</td><td>Leave start (YYYY-MM-DD)</td></tr>
+        <tr><td><code>end_date</code></td><td>date</td><td>Yes</td><td>Leave end (YYYY-MM-DD)</td></tr>
+        <tr><td><code>reason</code></td><td>string</td><td>No</td><td>Reason for leave</td></tr>
+        <tr><td><code>employee_id</code></td><td>integer</td><td>No</td><td>HR/Admin can request for others</td></tr>
+    </table>
+    
+    <h4>Success Response (201 Created)</h4>
+    <pre>
+{
+  "message": "Leave request created successfully",
+  "leave": {
+    "id": 15,
+    "employee_id": 2,
+    "leave_type": "Sick",
+    "start_date": "2025-12-20T00:00:00.000Z",
+    "end_date": "2025-12-22T00:00:00.000Z",
+    "total_days": 3,
+    "reason": "Medical appointment and recovery",
+    "status": "Pending",
+    "approved_by": null,
+    "approved_at": null,
+    "rejection_reason": null,
+    "created_at": "2025-12-18T10:30:00.000Z",
+    "updated_at": "2025-12-18T10:30:00.000Z"
+  }
+}
+    </pre>
+    
+    <h4>Error Response - Missing Fields (400)</h4>
+    <pre>
+{
+  "error": "Leave type, start date, and end date are required"
+}
+    </pre>
+    
+    <h4>Error Response - Invalid Dates (400)</h4>
+    <pre>
+{
+  "error": "End date must be after start date"
+}
+    </pre>
+</div>
+
+<!-- GET ALL LEAVES -->
+<div class="payload-section">
+    <div class="payload-title">📋 GET /api/leaves - Get All Leaves</div>
+    
+    <h4>Request with Filters</h4>
+    <pre>
+curl -X GET "http://localhost:5000/api/leaves?status=Pending&leave_type=Sick" \
+  -H "Authorization: Bearer JWT_TOKEN"
+    </pre>
+    
+    <h4>Query Parameters</h4>
+    <table>
+        <tr><th>Parameter</th><th>Type</th><th>Description</th></tr>
+        <tr><td><code>employee_id</code></td><td>integer</td><td>Filter by employee (HR/Admin only)</td></tr>
+        <tr><td><code>status</code></td><td>string</td><td>Pending, Approved, Rejected</td></tr>
+        <tr><td><code>leave_type</code></td><td>string</td><td>Sick, Casual, Earned</td></tr>
+        <tr><td><code>start_date</code></td><td>date</td><td>Filter leaves starting from</td></tr>
+        <tr><td><code>end_date</code></td><td>date</td><td>Filter leaves ending before</td></tr>
+    </table>
+    
+    <h4>Success Response (200 OK)</h4>
+    <pre>
+{
+  "leaves": [
+    {
+      "id": 15,
+      "employee_id": 2,
+      "leave_type": "Sick",
+      "start_date": "2025-12-20T00:00:00.000Z",
+      "end_date": "2025-12-22T00:00:00.000Z",
+      "total_days": 3,
+      "reason": "Medical appointment and recovery",
+      "status": "Pending",
+      "approved_by": null,
+      "approved_at": null,
+      "rejection_reason": null,
+      "created_at": "2025-12-18T10:30:00.000Z",
+      "updated_at": "2025-12-18T10:30:00.000Z",
+      "employee_name": "Shylesh Kumar",
+      "employee_code": "EMP002",
+      "department_name": "Engineering",
+      "approver_email": null
+    },
+    {
+      "id": 14,
+      "employee_id": 3,
+      "leave_type": "Casual",
+      "start_date": "2025-12-25T00:00:00.000Z",
+      "end_date": "2025-12-26T00:00:00.000Z",
+      "total_days": 2,
+      "reason": "Family function",
+      "status": "Pending",
+      "approved_by": null,
+      "approved_at": null,
+      "rejection_reason": null,
+      "created_at": "2025-12-17T14:00:00.000Z",
+      "updated_at": "2025-12-17T14:00:00.000Z",
+      "employee_name": "John Smith",
+      "employee_code": "EMP003",
+      "department_name": "Finance",
+      "approver_email": null
+    }
+  ]
+}
+    </pre>
+</div>
+
+<!-- GET LEAVE BY ID -->
+<div class="payload-section">
+    <div class="payload-title">🔍 GET /api/leaves/:id - Get Leave by ID</div>
+    
+    <h4>Request</h4>
+    <pre>
+curl -X GET "http://localhost:5000/api/leaves/15" \
+  -H "Authorization: Bearer JWT_TOKEN"
+    </pre>
+    
+    <h4>Success Response (200 OK)</h4>
+    <pre>
+{
+  "leave": {
+    "id": 15,
+    "employee_id": 2,
+    "leave_type": "Sick",
+    "start_date": "2025-12-20T00:00:00.000Z",
+    "end_date": "2025-12-22T00:00:00.000Z",
+    "total_days": 3,
+    "reason": "Medical appointment and recovery",
+    "status": "Pending",
+    "approved_by": null,
+    "approved_at": null,
+    "rejection_reason": null,
+    "created_at": "2025-12-18T10:30:00.000Z",
+    "updated_at": "2025-12-18T10:30:00.000Z",
+    "employee_name": "Shylesh Kumar",
+    "employee_code": "EMP002",
+    "department_name": "Engineering",
+    "approver_email": null
+  }
+}
+    </pre>
+    
+    <h4>Error Response (404 Not Found)</h4>
+    <pre>
+{
+  "error": "Leave not found"
+}
+    </pre>
+</div>
+
+<!-- UPDATE LEAVE -->
+<div class="payload-section">
+    <div class="payload-title">✏️ PUT /api/leaves/:id - Update Pending Leave</div>
+    
+    <h4>Request</h4>
+    <pre>
+curl -X PUT "http://localhost:5000/api/leaves/15" \
+  -H "Authorization: Bearer EMPLOYEE_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "leave_type": "Sick",
+    "start_date": "2025-12-21",
+    "end_date": "2025-12-23",
+    "reason": "Extended medical leave - doctor advised additional rest"
+  }'
+    </pre>
+    
+    <h4>Success Response (200 OK)</h4>
+    <pre>
+{
+  "message": "Leave updated successfully",
+  "leave": {
+    "id": 15,
+    "employee_id": 2,
+    "leave_type": "Sick",
+    "start_date": "2025-12-21T00:00:00.000Z",
+    "end_date": "2025-12-23T00:00:00.000Z",
+    "total_days": 3,
+    "reason": "Extended medical leave - doctor advised additional rest",
+    "status": "Pending",
+    "approved_by": null,
+    "approved_at": null,
+    "rejection_reason": null,
+    "created_at": "2025-12-18T10:30:00.000Z",
+    "updated_at": "2025-12-18T11:00:00.000Z"
+  }
+}
+    </pre>
+    
+    <h4>Error Response - Already Processed (400)</h4>
+    <pre>
+{
+  "error": "Cannot update leave that has been approved/rejected"
+}
+    </pre>
+</div>
+
+<!-- APPROVE LEAVE -->
+<div class="payload-section">
+    <div class="payload-title">✅ PUT /api/leaves/:id/approve - Approve Leave (HR/Admin)</div>
+    
+    <h4>Request</h4>
+    <pre>
+curl -X PUT "http://localhost:5000/api/leaves/15/approve" \
+  -H "Authorization: Bearer HR_OR_ADMIN_JWT_TOKEN"
+    </pre>
+    
+    <h4>Success Response (200 OK)</h4>
+    <pre>
+{
+  "message": "Leave approved successfully",
+  "leave": {
+    "id": 15,
+    "employee_id": 2,
+    "leave_type": "Sick",
+    "start_date": "2025-12-20T00:00:00.000Z",
+    "end_date": "2025-12-22T00:00:00.000Z",
+    "total_days": 3,
+    "reason": "Medical appointment and recovery",
+    "status": "Approved",
+    "approved_by": 1,
+    "approved_at": "2025-12-18T11:30:00.000Z",
+    "rejection_reason": null,
+    "created_at": "2025-12-18T10:30:00.000Z",
+    "updated_at": "2025-12-18T11:30:00.000Z"
+  }
+}
+    </pre>
+    
+    <h4>Error Response - Already Processed (404)</h4>
+    <pre>
+{
+  "error": "Leave not found or already processed"
+}
+    </pre>
+    
+    <h4>Error Response - Unauthorized (403)</h4>
+    <pre>
+{
+  "error": "Access denied. HR or Admin role required."
+}
+    </pre>
+</div>
+
+<!-- REJECT LEAVE -->
+<div class="payload-section">
+    <div class="payload-title">❌ PUT /api/leaves/:id/reject - Reject Leave (HR/Admin)</div>
+    
+    <h4>Request</h4>
+    <pre>
+curl -X PUT "http://localhost:5000/api/leaves/16/reject" \
+  -H "Authorization: Bearer HR_OR_ADMIN_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "rejection_reason": "Critical project deadline on Dec 25-26. Please reschedule to after January 2nd."
+  }'
+    </pre>
+    
+    <h4>Request Body Parameters</h4>
+    <table>
+        <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+        <tr><td><code>rejection_reason</code></td><td>string</td><td>No</td><td>Reason for rejection</td></tr>
+    </table>
+    
+    <h4>Success Response (200 OK)</h4>
+    <pre>
+{
+  "message": "Leave rejected",
+  "leave": {
+    "id": 16,
+    "employee_id": 3,
+    "leave_type": "Casual",
+    "start_date": "2025-12-25T00:00:00.000Z",
+    "end_date": "2025-12-26T00:00:00.000Z",
+    "total_days": 2,
+    "reason": "Family function",
+    "status": "Rejected",
+    "approved_by": 1,
+    "approved_at": "2025-12-18T12:00:00.000Z",
+    "rejection_reason": "Critical project deadline on Dec 25-26. Please reschedule to after January 2nd.",
+    "created_at": "2025-12-17T14:00:00.000Z",
+    "updated_at": "2025-12-18T12:00:00.000Z"
+  }
+}
+    </pre>
+</div>
+
+<!-- DELETE LEAVE -->
+<div class="payload-section">
+    <div class="payload-title">🗑️ DELETE /api/leaves/:id - Delete Pending Leave</div>
+    
+    <h4>Request</h4>
+    <pre>
+curl -X DELETE "http://localhost:5000/api/leaves/17" \
+  -H "Authorization: Bearer JWT_TOKEN"
+    </pre>
+    
+    <h4>Success Response (200 OK)</h4>
+    <pre>
+{
+  "message": "Leave deleted successfully"
+}
+    </pre>
+    
+    <h4>Error Response - Not Pending (404)</h4>
+    <pre>
+{
+  "error": "Leave not found or cannot be deleted"
+}
+    </pre>
+</div>
+
+<!-- GET STATS -->
+<div class="payload-section">
+    <div class="payload-title">📊 GET /api/leaves/stats - Get Leave Statistics</div>
+    
+    <h4>Request</h4>
+    <pre>
+curl -X GET "http://localhost:5000/api/leaves/stats" \
+  -H "Authorization: Bearer JWT_TOKEN"
+    </pre>
+    
+    <h4>Success Response (200 OK)</h4>
+    <pre>
+{
+  "stats": {
+    "total_leaves": 25,
+    "pending": 5,
+    "approved": 18,
+    "rejected": 2,
+    "sick_leaves": 8,
+    "casual_leaves": 12,
+    "earned_leaves": 5
+  }
+}
+    </pre>
+    
+    <div class="note">
+        <strong>Note:</strong> Employees see only their own statistics. HR/Admin see company-wide statistics.
+    </div>
+</div>
+
+<div class="page-break"></div>
+
+<h2 id="errors">6. Error Responses</h2>
+
+<table>
+    <tr><th>Status Code</th><th>Error</th><th>Cause</th></tr>
+    <tr><td>400</td><td>Leave type, start date, and end date are required</td><td>Missing required fields</td></tr>
+    <tr><td>400</td><td>End date must be after start date</td><td>Invalid date range</td></tr>
+    <tr><td>400</td><td>Cannot update leave that has been approved/rejected</td><td>Trying to edit processed leave</td></tr>
+    <tr><td>400</td><td>No fields to update</td><td>Empty update request</td></tr>
+    <tr><td>400</td><td>Employee profile not found</td><td>User has no employee record</td></tr>
+    <tr><td>401</td><td>No token provided</td><td>Missing Authorization header</td></tr>
+    <tr><td>403</td><td>Access denied. HR or Admin role required</td><td>Non-HR/Admin trying to approve/reject</td></tr>
+    <tr><td>404</td><td>Leave not found</td><td>Invalid leave ID</td></tr>
+    <tr><td>404</td><td>Leave not found or already processed</td><td>Trying to approve/reject non-pending leave</td></tr>
+    <tr><td>404</td><td>Leave not found or cannot be deleted</td><td>Trying to delete non-pending leave</td></tr>
+    <tr><td>500</td><td>Error creating/fetching/updating leave</td><td>Server/database error</td></tr>
+</table>
+
+<h2 id="roles">7. Role-Based Access</h2>
+
+<table>
+    <tr><th>Action</th><th>Employee</th><th>HR</th><th>Admin</th></tr>
+    <tr><td>View Own Leaves</td><td>✅</td><td>✅</td><td>✅</td></tr>
+    <tr><td>View All Leaves</td><td>❌</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Create Leave Request</td><td>✅</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Edit Own Pending Leave</td><td>✅</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Delete Own Pending Leave</td><td>✅</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Approve Leave</td><td>❌</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Reject Leave</td><td>❌</td><td>✅</td><td>✅</td></tr>
+    <tr><td>View Statistics (Own)</td><td>✅</td><td>✅</td><td>✅</td></tr>
+    <tr><td>View Statistics (All)</td><td>❌</td><td>✅</td><td>✅</td></tr>
+</table>
+
+<hr>
+
+<div style="text-align: center; margin-top: 40px; color: #666;">
+    <p><strong>HRMS Leave Module Documentation</strong></p>
+    <p>Version 1.0 | Generated December 2025</p>
+    <p>© HRMS System</p>
+</div>
+
+<div class="no-print" style="margin-top: 30px; padding: 20px; background: #fef9e7; border-radius: 5px;">
+    <h3>📥 How to Save as PDF</h3>
+    <ol>
+        <li>Press <strong>Ctrl + P</strong> (or Cmd + P on Mac)</li>
+        <li>Select <strong>"Save as PDF"</strong> as the destination</li>
+        <li>Click <strong>Save</strong></li>
+    </ol>
+</div>
+
+</body>
+</html>

@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee API Documentation - HRMS</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #fff;
+        }
+        h1 { color: #2c3e50; border-bottom: 3px solid #3498db; padding-bottom: 10px; margin-bottom: 20px; }
+        h2 { color: #2980b9; margin-top: 35px; margin-bottom: 15px; border-left: 4px solid #3498db; padding-left: 10px; }
+        h3 { color: #27ae60; margin-top: 25px; margin-bottom: 10px; }
+        h4 { color: #8e44ad; margin-top: 15px; margin-bottom: 8px; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 13px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background: #3498db; color: white; }
+        tr:nth-child(even) { background: #f9f9f9; }
+        code { background: #ecf0f1; padding: 2px 6px; border-radius: 3px; font-family: 'Consolas', monospace; font-size: 12px; color: #c0392b; }
+        pre { background: #2c3e50; color: #ecf0f1; padding: 15px; border-radius: 5px; overflow-x: auto; margin: 10px 0; font-size: 12px; line-height: 1.4; }
+        .endpoint-box { background: #ebf5fb; border: 1px solid #3498db; border-radius: 5px; padding: 15px; margin: 15px 0; }
+        .method-get { background: #27ae60; color: white; padding: 3px 8px; border-radius: 3px; font-weight: bold; font-size: 12px; }
+        .method-post { background: #f39c12; color: white; padding: 3px 8px; border-radius: 3px; font-weight: bold; font-size: 12px; }
+        .method-put { background: #3498db; color: white; padding: 3px 8px; border-radius: 3px; font-weight: bold; font-size: 12px; }
+        .method-delete { background: #e74c3c; color: white; padding: 3px 8px; border-radius: 3px; font-weight: bold; font-size: 12px; }
+        .info { background: #d1ecf1; border: 1px solid #17a2b8; padding: 12px; border-radius: 5px; margin: 10px 0; }
+        .warning { background: #fff3cd; border: 1px solid #ffc107; padding: 12px; border-radius: 5px; margin: 10px 0; }
+        .success { background: #d4edda; border: 1px solid #28a745; padding: 12px; border-radius: 5px; margin: 10px 0; }
+        .flow-diagram { background: #f8f9fa; border: 2px solid #dee2e6; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .flow-step { display: inline-block; padding: 12px 18px; background: #3498db; color: white; border-radius: 25px; margin: 5px; font-size: 13px; }
+        .flow-arrow { font-size: 24px; color: #3498db; margin: 0 5px; vertical-align: middle; }
+        .header-info { display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 12px; color: #666; }
+        .field-group { background: #f8f9fa; padding: 15px; border-radius: 5px; margin: 10px 0; }
+        .required { color: #e74c3c; font-weight: bold; }
+        .optional { color: #7f8c8d; font-style: italic; }
+        .toc { background: #f8f9fa; padding: 20px; border-radius: 5px; margin-bottom: 30px; }
+        .toc ul { list-style: none; }
+        .toc li { margin: 8px 0; }
+        .toc a { color: #3498db; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="header-info">
+    <span>HRMS Employee Management API</span>
+    <span>Version 1.0 | December 2025</span>
+</div>
+
+<h1>👤 Employee API Documentation</h1>
+<p><strong>Complete guide to Employee Management including document uploads</strong></p>
+
+<div class="toc">
+    <strong>📋 Table of Contents</strong>
+    <ul>
+        <li><a href="#overview">1. Overview & Architecture</a></li>
+        <li><a href="#workflow">2. Complete Workflow</a></li>
+        <li><a href="#fields">3. Employee Fields Reference</a></li>
+        <li><a href="#crud">4. CRUD Operations</a></li>
+        <li><a href="#documents">5. Document Management</a></li>
+        <li><a href="#rbac">6. RBAC Permissions</a></li>
+        <li><a href="#errors">7. Error Responses</a></li>
+    </ul>
+</div>
+
+<h2 id="overview">1. Overview & Architecture</h2>
+
+<h3>1.1 System Architecture</h3>
+<pre>
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                              EMPLOYEE SYSTEM                                 │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                              │
+│  ┌──────────────┐    AUTO-CREATE    ┌───────────────┐                       │
+│  │    USERS     │ ───────────────── │   EMPLOYEES   │                       │
+│  │  (Login)     │                   │  (Profile)    │                       │
+│  └──────────────┘                   └───────────────┘                       │
+│         │                                  │                                 │
+│         │                                  │                                 │
+│         ▼                                  ▼                                 │
+│  ┌──────────────┐                   ┌───────────────┐                       │
+│  │    ROLES     │                   │  DEPARTMENTS  │                       │
+│  │ (admin/hr/   │                   │               │                       │
+│  │  employee)   │                   └───────────────┘                       │
+│  └──────────────┘                                                           │
+│                                                                              │
+│                         DOCUMENT STORAGE                                     │
+│  ┌──────────────────────────────────────────────────────────────────────┐   │
+│  │  uploads/employeesoftcopydetails/                                   │   │
+│  │  ├── user_1/                                                          │   │
+│  │  │   ├── pan_document_1703246400000.pdf                              │   │
+│  │  │   ├── aadhaar_document_1703246500000.jpg                          │   │
+│  │  │   └── passport_photo_1703246600000.png                            │   │
+│  │  ├── user_2/                                                          │   │
+│  │  │   └── ...                                                          │   │
+│  │  └── ...                                                              │   │
+│  └──────────────────────────────────────────────────────────────────────┘   │
+│                                                                              │
+└─────────────────────────────────────────────────────────────────────────────┘
+</pre>
+
+<h3>1.2 Key Concepts</h3>
+<table>
+    <tr><th>Concept</th><th>Description</th></tr>
+    <tr><td><strong>Auto-Creation</strong></td><td>When a user is created via <code>POST /api/users</code>, an employee record is automatically created</td></tr>
+    <tr><td><strong>One-to-One</strong></td><td>Each user has exactly one employee record (linked by <code>user_id</code>)</td></tr>
+    <tr><td><strong>Employee Code</strong></td><td>Auto-generated unique code (EMP00001, EMP00002, etc.)</td></tr>
+    <tr><td><strong>Profile Completion</strong></td><td>Tracked via <code>profile_completed</code> field - becomes <code>true</code> when required fields are filled</td></tr>
+    <tr><td><strong>Document Storage</strong></td><td>Files stored in <code>uploads/employeesoftcopydetails/user_{id}/</code> folder</td></tr>
+</table>
+
+<h2 id="workflow">2. Complete Workflow</h2>
+
+<h3>2.1 Employee Lifecycle</h3>
+<div class="flow-diagram">
+    <div class="flow-step">1. HR Creates User</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">2. Welcome Email 📧</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">3. First Login</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">4. Change Password 🔐</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">5. Complete Profile</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">6. Upload Docs</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">7. Active! ✅</div>
+</div>
+
+<h3>2.2 Step-by-Step Flow</h3>
+
+<div class="field-group">
+<strong>Step 1: Admin/HR Creates User (Employee auto-created + Welcome Email Sent)</strong>
+<pre>
+POST /api/users
+{
+  "email": "john.doe@yesminds.com",
+  "password": "TempPass123!",
+  "first_name": "John",
+  "last_name": "Doe",
+  "role": "employee"
+}
+
+Response:
+{
+  "success": true,
+  "message": "User and employee created successfully. Welcome email sent!",
+  "user": {
+    "id": 5,
+    "email": "john.doe@yesminds.com",
+    "role": "employee",
+    "must_change_password": true    ← Password change required on first login
+  },
+  "employee": {
+    "id": 10,
+    "employee_code": "EMP00010",
+    "first_name": "John",
+    "last_name": "Doe",
+    "full_name": "John Doe",
+    "email": "john.doe@yesminds.com",
+    "profile_completed": false
+  }
+}
+</pre>
+<div class="success">
+    <strong>📧 Welcome Email Automatically Sent!</strong><br>
+    The employee receives a beautiful welcome email with:
+    <ul>
+        <li>Welcome message: "Welcome to the Yesminds Family! 🎉"</li>
+        <li>Login credentials (email + default password in plain text)</li>
+        <li>Link to login page</li>
+        <li>Next steps instructions</li>
+    </ul>
+</div>
+</div>
+
+<div class="field-group">
+<strong>Step 2: Employee Tries First Login (Password Change Required)</strong>
+<pre>
+POST /api/auth/login
+{
+  "email": "john.doe@yesminds.com",
+  "password": "TempPass123!"
+}
+
+Response:
+{
+  "password_change_required": true,
+  "user_id": 5,
+  "email": "john.doe@yesminds.com",
+  "temp_token": "eyJhbGciOiJIUzI1NiIs...",  ← Temporary token (15 min)
+  "message": "Password change required. Please set a new password to continue."
+}
+</pre>
+<div class="warning">
+    <strong>⚠️ Security Feature:</strong> The temp_token is valid for only 15 minutes and can only be used for password change.
+</div>
+</div>
+
+<div class="field-group">
+<strong>Step 3: Employee Changes Password (First Time)</strong>
+<pre>
+POST /api/auth/force-change-password
+Authorization: Bearer {temp_token}
+
+{
+  "newPassword": "MySecure@Password123"
+}
+
+Response:
+{
+  "success": true,
+  "message": "Password changed successfully! Welcome to Yesminds!",
+  "token": "eyJhbGciOiJIUzI1NiIs...",  ← Full access token
+  "user": {
+    "id": 5,
+    "email": "john.doe@yesminds.com",
+    "role": "employee",
+    "employee": { ... }
+  }
+}
+</pre>
+<div class="info">
+    <strong>Password Requirements:</strong>
+    <ul>
+        <li>Minimum 8 characters</li>
+        <li>At least one uppercase letter</li>
+        <li>At least one lowercase letter</li>
+        <li>At least one number</li>
+    </ul>
+</div>
+</div>
+
+<div class="field-group">
+<strong>Step 5: Employee Completes Their Profile</strong>
+<pre>
+PUT /api/employees/user/5/profile
+{
+  "phone": "9876543210",
+  "emergency_contact": "9876543211",
+  "date_of_birth": "1995-06-15",
+  "gender": "Male",
+  "blood_group": "O+",
+  "marital_status": "Single",
+  "father_name": "Robert Doe",
+  "education_qualification": "B.Tech Computer Science",
+  "current_address": "123 Main Street, Koramangala, Bangalore - 560034",
+  "permanent_address": "456 Village Road, Chennai - 600001",
+  "city": "Bangalore",
+  "state": "Karnataka",
+  "postal_code": "560034",
+  "aadhaar_number": "1234-5678-9012",
+  "pan_number": "ABCDE1234F",
+  "uan_number": "100123456789",
+  "esi_number": "31-00-123456-000-0001",
+  "bank_name": "HDFC Bank",
+  "bank_account_number": "12345678901234",
+  "bank_ifsc_code": "HDFC0001234"
+}
+</pre>
+</div>
+
+<div class="field-group">
+<strong>Step 6: Employee Uploads Documents</strong>
+<pre>
+POST /api/employees/5/documents/pan_document
+Content-Type: multipart/form-data
+document: [file - pan_card.pdf]
+
+POST /api/employees/5/documents/aadhaar_document
+Content-Type: multipart/form-data
+document: [file - aadhaar.jpg]
+
+POST /api/employees/5/documents/passport_photo
+Content-Type: multipart/form-data
+document: [file - photo.png]
+</pre>
+</div>
+
+<div class="field-group">
+<strong>Step 7: HR Updates Employment Details</strong>
+<pre>
+PUT /api/employees/10
+{
+  "department_id": 2,
+  "position": "Software Engineer",
+  "date_of_joining": "2025-01-15",
+  "employment_type": "Full-time",
+  "salary": 75000.00,
+  "biometric_id": 1001
+}
+</pre>
+</div>
+
+<h2 id="fields">3. Employee Fields Reference</h2>
+
+<h3>3.1 Personal Information</h3>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+    <tr><td><code>first_name</code></td><td>String(100)</td><td class="required">Yes</td><td>First name</td></tr>
+    <tr><td><code>last_name</code></td><td>String(100)</td><td class="required">Yes</td><td>Last name</td></tr>
+    <tr><td><code>full_name</code></td><td>String(255)</td><td>Auto</td><td>Auto-generated: first_name + last_name</td></tr>
+    <tr><td><code>email</code></td><td>String(255)</td><td class="required">Yes</td><td>Unique email address</td></tr>
+    <tr><td><code>phone</code></td><td>String(20)</td><td class="required">*</td><td>Contact number</td></tr>
+    <tr><td><code>emergency_contact</code></td><td>String(20)</td><td class="optional">No</td><td>Emergency contact number</td></tr>
+    <tr><td><code>date_of_birth</code></td><td>Date</td><td class="required">*</td><td>Format: YYYY-MM-DD</td></tr>
+    <tr><td><code>gender</code></td><td>String(20)</td><td class="optional">No</td><td>Male/Female/Other</td></tr>
+    <tr><td><code>blood_group</code></td><td>String(10)</td><td class="optional">No</td><td>A+, A-, B+, B-, O+, O-, AB+, AB-</td></tr>
+    <tr><td><code>marital_status</code></td><td>String(20)</td><td class="optional">No</td><td>Single/Married/Divorced/Widowed</td></tr>
+    <tr><td><code>father_name</code></td><td>String(100)</td><td class="optional">No</td><td>Father's name</td></tr>
+    <tr><td><code>education_qualification</code></td><td>String(255)</td><td class="optional">No</td><td>Highest education</td></tr>
+</table>
+
+<h3>3.2 Address Information</h3>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+    <tr><td><code>current_address</code></td><td>Text</td><td class="required">*</td><td>Current residential address</td></tr>
+    <tr><td><code>permanent_address</code></td><td>Text</td><td class="optional">No</td><td>Permanent address</td></tr>
+    <tr><td><code>city</code></td><td>String(100)</td><td class="optional">No</td><td>City</td></tr>
+    <tr><td><code>state</code></td><td>String(100)</td><td class="optional">No</td><td>State</td></tr>
+    <tr><td><code>country</code></td><td>String(100)</td><td class="optional">No</td><td>Default: "India"</td></tr>
+    <tr><td><code>postal_code</code></td><td>String(20)</td><td class="optional">No</td><td>PIN code</td></tr>
+</table>
+
+<h3>3.3 Identity Documents</h3>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+    <tr><td><code>aadhaar_number</code></td><td>String(20)</td><td class="required">*</td><td>12-digit Aadhaar (XXXX-XXXX-XXXX)</td></tr>
+    <tr><td><code>pan_number</code></td><td>String(20)</td><td class="required">*</td><td>PAN card number (ABCDE1234F)</td></tr>
+    <tr><td><code>uan_number</code></td><td>String(20)</td><td class="optional">No</td><td>Universal Account Number (PF)</td></tr>
+    <tr><td><code>esi_number</code></td><td>String(20)</td><td class="optional">No</td><td>ESI number (if applicable)</td></tr>
+</table>
+
+<h3>3.4 Bank Details</h3>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+    <tr><td><code>bank_name</code></td><td>String(100)</td><td class="required">*</td><td>Bank name (e.g., "HDFC Bank")</td></tr>
+    <tr><td><code>bank_account_number</code></td><td>String(30)</td><td class="required">*</td><td>Account number</td></tr>
+    <tr><td><code>bank_ifsc_code</code></td><td>String(20)</td><td class="required">*</td><td>IFSC code (e.g., "HDFC0001234")</td></tr>
+</table>
+
+<h3>3.5 Employment Details (HR/Admin Only)</h3>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+    <tr><td><code>employee_code</code></td><td>String(50)</td><td>Auto</td><td>Auto-generated (EMP00001)</td></tr>
+    <tr><td><code>department_id</code></td><td>Integer</td><td class="optional">No</td><td>FK to departments table</td></tr>
+    <tr><td><code>position</code></td><td>String(100)</td><td class="optional">No</td><td>Job title</td></tr>
+    <tr><td><code>date_of_joining</code></td><td>Date</td><td class="optional">No</td><td>Format: YYYY-MM-DD</td></tr>
+    <tr><td><code>employment_type</code></td><td>String(50)</td><td class="optional">No</td><td>Full-time/Part-time/Contract/Intern</td></tr>
+    <tr><td><code>salary</code></td><td>Decimal(10,2)</td><td class="optional">No</td><td>Monthly salary</td></tr>
+    <tr><td><code>biometric_id</code></td><td>Integer</td><td class="optional">No</td><td>Biometric device ID</td></tr>
+</table>
+
+<h3>3.6 Document Paths (Managed via Document API)</h3>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Max Size</th><th>Allowed Formats</th></tr>
+    <tr><td><code>pan_document</code></td><td>String(500)</td><td>5 MB</td><td>jpg, jpeg, png, pdf</td></tr>
+    <tr><td><code>aadhaar_document</code></td><td>String(500)</td><td>5 MB</td><td>jpg, jpeg, png, pdf</td></tr>
+    <tr><td><code>education_certificates</code></td><td>String(500)</td><td>10 MB</td><td>jpg, jpeg, png, pdf</td></tr>
+    <tr><td><code>relieving_letter</code></td><td>String(500)</td><td>5 MB</td><td>jpg, jpeg, png, pdf</td></tr>
+    <tr><td><code>passport_photo</code></td><td>String(500)</td><td>2 MB</td><td>jpg, jpeg, png</td></tr>
+</table>
+
+<div class="info">
+    <strong>* Required for Profile Completion:</strong> Fields marked with * are required for <code>profile_completed</code> to become <code>true</code>.
+</div>
+
+<h2 id="crud">4. CRUD Operations</h2>
+
+<h3>4.1 Get All Employees</h3>
+<div class="endpoint-box">
+    <p><span class="method-get">GET</span> <code>/api/employees</code></p>
+    <p><strong>Purpose:</strong> Get paginated list of employees with optional filters</p>
+    <p><strong>Access:</strong> employees:read</p>
+    
+    <h4>Query Parameters:</h4>
+    <table>
+        <tr><th>Parameter</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        <tr><td><code>page</code></td><td>Integer</td><td>1</td><td>Page number</td></tr>
+        <tr><td><code>limit</code></td><td>Integer</td><td>10</td><td>Items per page</td></tr>
+        <tr><td><code>search</code></td><td>String</td><td>""</td><td>Search by name, email, code, phone</td></tr>
+        <tr><td><code>department_id</code></td><td>Integer</td><td>-</td><td>Filter by department</td></tr>
+        <tr><td><code>is_active</code></td><td>String</td><td>"true"</td><td>"true"/"false"/"all"</td></tr>
+        <tr><td><code>profile_completed</code></td><td>String</td><td>-</td><td>"true"/"false"</td></tr>
+    </table>
+
+    <h4>Example Request:</h4>
+    <pre>GET /api/employees?page=1&limit=10&search=john&is_active=true</pre>
+
+    <h4>Response:</h4>
+    <pre>{
+  "success": true,
+  "employees": [
+    {
+      "id": 10,
+      "user_id": 5,
+      "employee_code": "EMP00010",
+      "first_name": "John",
+      "last_name": "Doe",
+      "full_name": "John Doe",
+      "email": "john.doe@company.com",
+      "phone": "9876543210",
+      "date_of_birth": "1995-06-15",
+      "gender": "Male",
+      "blood_group": "O+",
+      "marital_status": "Single",
+      "department_id": 2,
+      "position": "Software Engineer",
+      "employment_type": "Full-time",
+      "is_active": true,
+      "profile_completed": true,
+      "department_name": "Engineering",
+      "role": "employee",
+      "created_at": "2025-12-22T10:00:00.000Z"
+    }
+  ],
+  "pagination": {
+    "page": 1,
+    "limit": 10,
+    "total": 25,
+    "totalPages": 3
+  }
+}</pre>
+</div>
+
+<h3>4.2 Get Employee by ID</h3>
+<div class="endpoint-box">
+    <p><span class="method-get">GET</span> <code>/api/employees/:id</code></p>
+    <p><strong>Purpose:</strong> Get single employee with all details including document URLs</p>
+    <p><strong>Access:</strong> employees:read</p>
+
+    <h4>Example Request:</h4>
+    <pre>GET /api/employees/10</pre>
+
+    <h4>Response:</h4>
+    <pre>{
+  "success": true,
+  "employee": {
+    "id": 10,
+    "user_id": 5,
+    "employee_code": "EMP00010",
+    "first_name": "John",
+    "last_name": "Doe",
+    "full_name": "John Doe",
+    "email": "john.doe@company.com",
+    "phone": "9876543210",
+    "emergency_contact": "9876543211",
+    "date_of_birth": "1995-06-15T00:00:00.000Z",
+    "gender": "Male",
+    "blood_group": "O+",
+    "marital_status": "Single",
+    "father_name": "Robert Doe",
+    "education_qualification": "B.Tech Computer Science",
+    "current_address": "123 Main Street, Koramangala, Bangalore - 560034",
+    "permanent_address": "456 Village Road, Chennai - 600001",
+    "city": "Bangalore",
+    "state": "Karnataka",
+    "country": "India",
+    "postal_code": "560034",
+    "aadhaar_number": "1234-5678-9012",
+    "pan_number": "ABCDE1234F",
+    "uan_number": "100123456789",
+    "esi_number": "31-00-123456-000-0001",
+    "bank_name": "HDFC Bank",
+    "bank_account_number": "12345678901234",
+    "bank_ifsc_code": "HDFC0001234",
+    "department_id": 2,
+    "position": "Software Engineer",
+    "date_of_joining": "2025-01-15T00:00:00.000Z",
+    "employment_type": "Full-time",
+    "salary": "75000.00",
+    "biometric_id": 1001,
+    "is_active": true,
+    "profile_completed": true,
+    "department_name": "Engineering",
+    "role": "employee",
+    "documents": {
+      "pan_document": "/api/employees/5/documents/pan_document",
+      "aadhaar_document": "/api/employees/5/documents/aadhaar_document",
+      "education_certificates": null,
+      "relieving_letter": null,
+      "passport_photo": "/api/employees/5/documents/passport_photo"
+    }
+  }
+}</pre>
+</div>
+
+<h3>4.3 Get Employee by User ID</h3>
+<div class="endpoint-box">
+    <p><span class="method-get">GET</span> <code>/api/employees/user/:userId</code></p>
+    <p><strong>Purpose:</strong> Get employee using their user_id (useful for self-lookup)</p>
+    <p><strong>Access:</strong> employees:read</p>
+
+    <h4>Example Request:</h4>
+    <pre>GET /api/employees/user/5</pre>
+</div>
+
+<h3>4.4 Create Employee (Direct)</h3>
+<div class="endpoint-box">
+    <p><span class="method-post">POST</span> <code>/api/employees</code></p>
+    <p><strong>Purpose:</strong> Create employee directly (without user account)</p>
+    <p><strong>Access:</strong> employees:create</p>
+    <p><strong>Note:</strong> Usually employees are auto-created via <code>POST /api/users</code></p>
+
+    <h4>Request Body:</h4>
+    <pre>{
+  "employee_code": "EMP00015",
+  "first_name": "Jane",
+  "last_name": "Smith",
+  "email": "jane.smith@company.com",
+  "phone": "9876543220",
+  "date_of_birth": "1992-03-20",
+  "gender": "Female",
+  "current_address": "456 Oak Avenue, Mumbai",
+  "department_id": 3,
+  "position": "HR Manager",
+  "employment_type": "Full-time",
+  "salary": 85000
+}</pre>
+
+    <h4>With User Account Creation:</h4>
+    <pre>{
+  "employee_code": "EMP00015",
+  "first_name": "Jane",
+  "last_name": "Smith",
+  "email": "jane.smith@company.com",
+  "user_email": "jane.smith@company.com",
+  "user_password": "SecurePass123!",
+  "user_role": "hr"
+}</pre>
+</div>
+
+<h3>4.5 Update Employee (HR/Admin)</h3>
+<div class="endpoint-box">
+    <p><span class="method-put">PUT</span> <code>/api/employees/:id</code></p>
+    <p><strong>Purpose:</strong> Update any employee field (HR/Admin access)</p>
+    <p><strong>Access:</strong> employees:update</p>
+
+    <h4>Request Body (partial update):</h4>
+    <pre>{
+  "department_id": 2,
+  "position": "Senior Software Engineer",
+  "salary": 95000,
+  "employment_type": "Full-time"
+}</pre>
+
+    <h4>Response:</h4>
+    <pre>{
+  "success": true,
+  "message": "Employee updated successfully",
+  "employee": { ... }
+}</pre>
+</div>
+
+<h3>4.6 Update Own Profile (Self-Update)</h3>
+<div class="endpoint-box">
+    <p><span class="method-put">PUT</span> <code>/api/employees/user/:userId/profile</code></p>
+    <p><strong>Purpose:</strong> Employee updates their own profile</p>
+    <p><strong>Access:</strong> Own profile OR employees:update for others</p>
+
+    <h4>Fields Employee CAN Update:</h4>
+    <pre>{
+  "phone": "9876543210",
+  "emergency_contact": "9876543211",
+  "date_of_birth": "1995-06-15",
+  "gender": "Male",
+  "blood_group": "O+",
+  "marital_status": "Married",
+  "father_name": "Robert Doe",
+  "education_qualification": "M.Tech Computer Science",
+  "current_address": "New Address, Bangalore",
+  "permanent_address": "Home Address, Chennai",
+  "city": "Bangalore",
+  "state": "Karnataka",
+  "postal_code": "560034",
+  "aadhaar_number": "1234-5678-9012",
+  "pan_number": "ABCDE1234F",
+  "uan_number": "100123456789",
+  "esi_number": "31-00-123456-000-0001",
+  "bank_name": "ICICI Bank",
+  "bank_account_number": "98765432109876",
+  "bank_ifsc_code": "ICIC0001234"
+}</pre>
+
+    <div class="warning">
+        <strong>Fields Employee CANNOT Update:</strong>
+        <code>salary</code>, <code>department_id</code>, <code>position</code>, <code>employment_type</code>, 
+        <code>employee_code</code>, <code>is_active</code>
+    </div>
+</div>
+
+<h3>4.7 Delete/Deactivate Employee</h3>
+<div class="endpoint-box">
+    <p><span class="method-delete">DELETE</span> <code>/api/employees/:id</code></p>
+    <p><strong>Purpose:</strong> Soft delete (deactivate) or permanent delete</p>
+    <p><strong>Access:</strong> employees:delete</p>
+
+    <h4>Soft Delete (Default):</h4>
+    <pre>DELETE /api/employees/10
+
+Response:
+{
+  "success": true,
+  "message": "Employee deactivated successfully"
+}</pre>
+
+    <h4>Permanent Delete:</h4>
+    <pre>DELETE /api/employees/10?permanent=true
+
+Response:
+{
+  "success": true,
+  "message": "Employee deleted permanently"
+}</pre>
+</div>
+
+<h3>4.8 Get Employee Statistics</h3>
+<div class="endpoint-box">
+    <p><span class="method-get">GET</span> <code>/api/employees/stats</code></p>
+    <p><strong>Purpose:</strong> Get employee statistics</p>
+    <p><strong>Access:</strong> employees:read</p>
+
+    <h4>Response:</h4>
+    <pre>{
+  "success": true,
+  "stats": {
+    "total_employees": 50,
+    "active_employees": 45,
+    "inactive_employees": 5,
+    "profile_complete": 40,
+    "profile_incomplete": 10,
+    "employment_types": {
+      "full_time": 35,
+      "part_time": 5,
+      "contract": 8,
+      "intern": 2
+    }
+  }
+}</pre>
+</div>
+
+<h2 id="documents">5. Document Management</h2>
+
+<h3>5.1 Document Types</h3>
+<table>
+    <tr><th>Document Type</th><th>Description</th><th>Max Size</th><th>Formats</th></tr>
+    <tr><td><code>pan_document</code></td><td>PAN Card softcopy</td><td>5 MB</td><td>jpg, jpeg, png, pdf</td></tr>
+    <tr><td><code>aadhaar_document</code></td><td>Aadhaar Card softcopy</td><td>5 MB</td><td>jpg, jpeg, png, pdf</td></tr>
+    <tr><td><code>education_certificates</code></td><td>Educational certificates</td><td>10 MB</td><td>jpg, jpeg, png, pdf</td></tr>
+    <tr><td><code>relieving_letter</code></td><td>Previous org relieving letter</td><td>5 MB</td><td>jpg, jpeg, png, pdf</td></tr>
+    <tr><td><code>passport_photo</code></td><td>White background photo</td><td>2 MB</td><td>jpg, jpeg, png</td></tr>
+</table>
+
+<h3>5.2 Upload Document</h3>
+<div class="endpoint-box">
+    <p><span class="method-post">POST</span> <code>/api/employees/:userId/documents/:documentType</code></p>
+    <p><strong>Purpose:</strong> Upload a document (replaces existing if present)</p>
+    <p><strong>Access:</strong> Own documents OR employees:update</p>
+    <p><strong>Content-Type:</strong> multipart/form-data</p>
+
+    <h4>Request:</h4>
+    <pre>POST /api/employees/5/documents/pan_document
+Content-Type: multipart/form-data
+
+document: [file - pan_card.pdf]</pre>
+
+    <h4>Response:</h4>
+    <pre>{
+  "success": true,
+  "message": "pan_document uploaded successfully",
+  "data": {
+    "document_type": "pan_document",
+    "file_name": "pan_document_1703246400000.pdf",
+    "file_path": "user_5/pan_document_1703246400000.pdf",
+    "file_size": 245678,
+    "mime_type": "application/pdf"
+  }
+}</pre>
+
+    <div class="info">
+        <strong>Auto-Replace:</strong> If a document already exists, the old file is automatically deleted and replaced with the new one.
+    </div>
+</div>
+
+<h3>5.3 Download Document</h3>
+<div class="endpoint-box">
+    <p><span class="method-get">GET</span> <code>/api/employees/:userId/documents/:documentType</code></p>
+    <p><strong>Purpose:</strong> Download document file</p>
+    <p><strong>Access:</strong> Own documents OR employees:read</p>
+
+    <h4>Request:</h4>
+    <pre>GET /api/employees/5/documents/pan_document</pre>
+
+    <h4>Response:</h4>
+    <p>File download (Content-Disposition: attachment)</p>
+</div>
+
+<h3>5.4 View Document (Inline)</h3>
+<div class="endpoint-box">
+    <p><span class="method-get">GET</span> <code>/api/employees/:userId/documents/:documentType/view</code></p>
+    <p><strong>Purpose:</strong> View document in browser</p>
+    <p><strong>Access:</strong> Own documents OR employees:read</p>
+
+    <h4>Request:</h4>
+    <pre>GET /api/employees/5/documents/pan_document/view</pre>
+
+    <h4>Response:</h4>
+    <p>File displayed inline (Content-Disposition: inline)</p>
+</div>
+
+<h3>5.5 Delete Document</h3>
+<div class="endpoint-box">
+    <p><span class="method-delete">DELETE</span> <code>/api/employees/:userId/documents/:documentType</code></p>
+    <p><strong>Purpose:</strong> Delete a document</p>
+    <p><strong>Access:</strong> Own documents OR employees:update</p>
+
+    <h4>Request:</h4>
+    <pre>DELETE /api/employees/5/documents/relieving_letter</pre>
+
+    <h4>Response:</h4>
+    <pre>{
+  "success": true,
+  "message": "relieving_letter deleted successfully"
+}</pre>
+</div>
+
+<h3>5.6 Get All Documents</h3>
+<div class="endpoint-box">
+    <p><span class="method-get">GET</span> <code>/api/employees/:userId/documents</code></p>
+    <p><strong>Purpose:</strong> List all documents with status</p>
+    <p><strong>Access:</strong> Own documents OR employees:read</p>
+
+    <h4>Request:</h4>
+    <pre>GET /api/employees/5/documents</pre>
+
+    <h4>Response:</h4>
+    <pre>{
+  "success": true,
+  "employee_id": 10,
+  "user_id": 5,
+  "employee_code": "EMP00010",
+  "full_name": "John Doe",
+  "documents": [
+    {
+      "type": "pan_document",
+      "path": "user_5/pan_document_1703246400000.pdf",
+      "exists": true,
+      "info": {
+        "size": 245678,
+        "modified": "2025-12-22T10:00:00.000Z"
+      },
+      "download_url": "/api/employees/5/documents/pan_document",
+      "view_url": "/api/employees/5/documents/pan_document/view"
+    },
+    {
+      "type": "aadhaar_document",
+      "path": "user_5/aadhaar_document_1703246500000.jpg",
+      "exists": true,
+      "info": {
+        "size": 156789,
+        "modified": "2025-12-22T10:05:00.000Z"
+      },
+      "download_url": "/api/employees/5/documents/aadhaar_document",
+      "view_url": "/api/employees/5/documents/aadhaar_document/view"
+    },
+    {
+      "type": "education_certificates",
+      "path": null,
+      "exists": false,
+      "info": null,
+      "download_url": null,
+      "view_url": null
+    },
+    {
+      "type": "relieving_letter",
+      "path": null,
+      "exists": false,
+      "info": null,
+      "download_url": null,
+      "view_url": null
+    },
+    {
+      "type": "passport_photo",
+      "path": "user_5/passport_photo_1703246600000.png",
+      "exists": true,
+      "info": {
+        "size": 89012,
+        "modified": "2025-12-22T10:10:00.000Z"
+      },
+      "download_url": "/api/employees/5/documents/passport_photo",
+      "view_url": "/api/employees/5/documents/passport_photo/view"
+    }
+  ]
+}</pre>
+</div>
+
+<h2 id="rbac">6. RBAC Permissions</h2>
+
+<h3>6.1 Permission Matrix</h3>
+<table>
+    <tr><th>Endpoint</th><th>Permission</th><th>Admin</th><th>HR</th><th>Employee</th></tr>
+    <tr><td>GET /api/employees</td><td>employees:read</td><td>✅</td><td>✅</td><td>✅</td></tr>
+    <tr><td>GET /api/employees/:id</td><td>employees:read</td><td>✅</td><td>✅</td><td>✅</td></tr>
+    <tr><td>GET /api/employees/stats</td><td>employees:read</td><td>✅</td><td>✅</td><td>✅</td></tr>
+    <tr><td>POST /api/employees</td><td>employees:create</td><td>✅</td><td>✅</td><td>❌</td></tr>
+    <tr><td>PUT /api/employees/:id</td><td>employees:update</td><td>✅</td><td>✅</td><td>❌</td></tr>
+    <tr><td>PUT /api/employees/user/:userId/profile</td><td>Own OR employees:update</td><td>✅</td><td>✅</td><td>Own only</td></tr>
+    <tr><td>DELETE /api/employees/:id</td><td>employees:delete</td><td>✅</td><td>❌</td><td>❌</td></tr>
+    <tr><td>Document Upload</td><td>Own OR employees:update</td><td>✅</td><td>✅</td><td>Own only</td></tr>
+    <tr><td>Document Download</td><td>Own OR employees:read</td><td>✅</td><td>✅</td><td>Own only</td></tr>
+    <tr><td>Document Delete</td><td>Own OR employees:update</td><td>✅</td><td>✅</td><td>Own only</td></tr>
+</table>
+
+<h2 id="errors">7. Error Responses</h2>
+
+<table>
+    <tr><th>Status</th><th>Error</th><th>Description</th></tr>
+    <tr><td>400</td><td>Required fields missing</td><td>employee_code, first_name, last_name, email are required</td></tr>
+    <tr><td>400</td><td>Employee code already exists</td><td>Duplicate employee code</td></tr>
+    <tr><td>400</td><td>Employee with this email already exists</td><td>Duplicate email</td></tr>
+    <tr><td>400</td><td>Invalid document type</td><td>Document type not in allowed list</td></tr>
+    <tr><td>400</td><td>File type not allowed</td><td>Invalid file format</td></tr>
+    <tr><td>400</td><td>File too large</td><td>Exceeds maximum size limit</td></tr>
+    <tr><td>401</td><td>No token provided</td><td>JWT token missing</td></tr>
+    <tr><td>403</td><td>Access denied</td><td>Insufficient permissions</td></tr>
+    <tr><td>404</td><td>Employee not found</td><td>Invalid employee ID</td></tr>
+    <tr><td>404</td><td>Document not found</td><td>Document doesn't exist</td></tr>
+    <tr><td>500</td><td>Error creating/updating employee</td><td>Server error</td></tr>
+</table>
+
+<hr>
+
+<div style="text-align: center; margin-top: 40px; color: #666;">
+    <p><strong>HRMS Employee API Documentation</strong></p>
+    <p>Version 1.0 | December 2025</p>
+</div>
+
+</body>
+</html>
+

@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Calendar Module API Documentation - HRMS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #fff;
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #27ae60;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        h2 {
+            color: #229954;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            border-left: 4px solid #27ae60;
+            padding-left: 10px;
+        }
+        h3 {
+            color: #27ae60;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        h4 {
+            color: #2980b9;
+            margin-top: 15px;
+            margin-bottom: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background: #27ae60;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', monospace;
+            font-size: 13px;
+            color: #c7254e;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+        .endpoint-box {
+            background: #e8f8f5;
+            border: 1px solid #27ae60;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+        .method-get { color: #27ae60; font-weight: bold; }
+        .method-post { color: #f39c12; font-weight: bold; }
+        .method-put { color: #3498db; font-weight: bold; }
+        .method-delete { color: #e74c3c; font-weight: bold; }
+        .note {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .info {
+            background: #d1ecf1;
+            border: 1px solid #17a2b8;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .warning {
+            background: #f8d7da;
+            border: 1px solid #dc3545;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #28a745;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+        .badge-pk { background: #e74c3c; color: white; }
+        .badge-fk { background: #3498db; color: white; }
+        .badge-required { background: #e67e22; color: white; }
+        .badge-optional { background: #95a5a6; color: white; }
+    </style>
+</head>
+<body>
+    <h1>Company Calendar Module API Documentation</h1>
+    
+    <div class="info">
+        <strong>Base URL:</strong> <code>/api/calendar</code><br>
+        <strong>Authentication:</strong> All endpoints require JWT token authentication<br>
+        <strong>Permission Module:</strong> <code>calendar</code>
+    </div>
+
+    <h2>Overview</h2>
+    <p>
+        The Company Calendar module allows administrators and HR to manage company-wide calendar events and holidays. 
+        This includes adding holidays like Republic Day, Independence Day, and other company-specific events. 
+        Holidays can be categorized as National Holidays, Restricted Holidays, or Functional Holidays. 
+        The calendar supports filtering by year, month, holiday status, and leave type.
+    </p>
+
+    <div class="note">
+        <strong>Note:</strong> All users can view calendar events (based on permissions). Only users with appropriate 
+        permissions can create, update, or delete calendar events.
+    </div>
+
+    <h2>Permission Requirements</h2>
+    <table>
+        <tr>
+            <th>Role</th>
+            <th>Read</th>
+            <th>Create</th>
+            <th>Update</th>
+            <th>Delete</th>
+        </tr>
+        <tr>
+            <td><strong>Admin</strong></td>
+            <td>✅</td>
+            <td>✅</td>
+            <td>✅</td>
+            <td>✅</td>
+        </tr>
+        <tr>
+            <td><strong>HR</strong></td>
+            <td>✅</td>
+            <td>✅</td>
+            <td>✅</td>
+            <td>✅</td>
+        </tr>
+        <tr>
+            <td><strong>Manager</strong></td>
+            <td>✅</td>
+            <td>✅</td>
+            <td>✅</td>
+            <td>✅</td>
+        </tr>
+        <tr>
+            <td><strong>Employee</strong></td>
+            <td>✅</td>
+            <td>❌</td>
+            <td>❌</td>
+            <td>❌</td>
+        </tr>
+    </table>
+
+    <h2>Database Schema</h2>
+    
+    <h3>Table: <code>company_calendar</code></h3>
+    
+    <table>
+        <tr>
+            <th>Column</th>
+            <th>Type</th>
+            <th>Constraints</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><code>id</code> <span class="badge badge-pk">PK</span></td>
+            <td>INTEGER</td>
+            <td>PRIMARY KEY, AUTO INCREMENT</td>
+            <td>Unique calendar event identifier</td>
+        </tr>
+        <tr>
+            <td><code>title</code> <span class="badge badge-required">Required</span></td>
+            <td>VARCHAR(255)</td>
+            <td>NOT NULL</td>
+            <td>Event title (e.g., "Republic Day", "Independence Day")</td>
+        </tr>
+        <tr>
+            <td><code>description</code> <span class="badge badge-optional">Optional</span></td>
+            <td>TEXT</td>
+            <td>NULLABLE</td>
+            <td>Event description</td>
+        </tr>
+        <tr>
+            <td><code>date</code> <span class="badge badge-required">Required</span></td>
+            <td>DATE</td>
+            <td>NOT NULL</td>
+            <td>Event date</td>
+        </tr>
+        <tr>
+            <td><code>is_holiday</code></td>
+            <td>BOOLEAN</td>
+            <td>DEFAULT true</td>
+            <td>Whether this is a holiday</td>
+        </tr>
+        <tr>
+            <td><code>leave_type</code> <span class="badge badge-optional">Optional</span></td>
+            <td>VARCHAR(50)</td>
+            <td>NULLABLE</td>
+            <td>Type of holiday: 'NATIONAL_HOLIDAY', 'RESTRICTED_HOLIDAY', 'FUNCTIONAL_HOLIDAY'</td>
+        </tr>
+        <tr>
+            <td><code>created_by</code> <span class="badge badge-fk">FK</span></td>
+            <td>INTEGER</td>
+            <td>NULLABLE, FK → users.id</td>
+            <td>User ID who created the event</td>
+        </tr>
+        <tr>
+            <td><code>updated_by</code> <span class="badge badge-fk">FK</span></td>
+            <td>INTEGER</td>
+            <td>NULLABLE, FK → users.id</td>
+            <td>User ID who last updated the event</td>
+        </tr>
+        <tr>
+            <td><code>created_at</code></td>
+            <td>TIMESTAMP</td>
+            <td>DEFAULT now()</td>
+            <td>Record creation time</td>
+        </tr>
+        <tr>
+            <td><code>updated_at</code></td>
+            <td>TIMESTAMP</td>
+            <td>DEFAULT now()</td>
+            <td>Last update time</td>
+        </tr>
+    </table>
+
+    <h2>API Endpoints</h2>
+
+    <div class="endpoint-box">
+        <h3><span class="method-get">GET</span> /api/calendar</h3>
+        <p><strong>Description:</strong> Get all calendar events with optional filters</p>
+        <p><strong>Access:</strong> Private (calendar:read)</p>
+        
+        <h4>Query Parameters</h4>
+        <table>
+            <tr>
+                <th>Parameter</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td>year</td>
+                <td>integer</td>
+                <td>No</td>
+                <td>Filter by year (e.g., 2024)</td>
+            </tr>
+            <tr>
+                <td>month</td>
+                <td>integer</td>
+                <td>No</td>
+                <td>Filter by month (1-12). Works with year parameter.</td>
+            </tr>
+            <tr>
+                <td>is_holiday</td>
+                <td>boolean</td>
+                <td>No</td>
+                <td>Filter by holiday status (true/false)</td>
+            </tr>
+            <tr>
+                <td>leave_type</td>
+                <td>string</td>
+                <td>No</td>
+                <td>Filter by leave type: 'NATIONAL_HOLIDAY', 'RESTRICTED_HOLIDAY', 'FUNCTIONAL_HOLIDAY'</td>
+            </tr>
+        </table>
+
+        <h4>Request Example</h4>
+        <pre>GET /api/calendar?year=2024&month=1&is_holiday=true&leave_type=NATIONAL_HOLIDAY
+Authorization: Bearer &lt;token&gt;</pre>
+
+        <h4>Response Example (200 OK)</h4>
+        <pre>{
+  "success": true,
+  "count": 2,
+  "events": [
+    {
+      "id": 1,
+      "title": "Republic Day",
+      "description": "Republic Day of India",
+      "date": "2024-01-26T00:00:00.000Z",
+      "is_holiday": true,
+      "leave_type": "NATIONAL_HOLIDAY",
+      "created_by": 1,
+      "created_by_name": "John Doe",
+      "updated_by": 1,
+      "updated_by_name": "John Doe",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+    },
+    {
+      "id": 2,
+      "title": "New Year",
+      "description": "New Year's Day",
+      "date": "2024-01-01T00:00:00.000Z",
+      "is_holiday": true,
+      "leave_type": "NATIONAL_HOLIDAY",
+      "created_by": 1,
+      "created_by_name": "John Doe",
+      "updated_by": 1,
+      "updated_by_name": "John Doe",
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+    }
+  ]
+}</pre>
+    </div>
+
+    <div class="endpoint-box">
+        <h3><span class="method-get">GET</span> /api/calendar/:id</h3>
+        <p><strong>Description:</strong> Get calendar event by ID</p>
+        <p><strong>Access:</strong> Private (calendar:read)</p>
+        
+        <h4>URL Parameters</h4>
+        <table>
+            <tr>
+                <th>Parameter</th>
+                <th>Type</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td>id</td>
+                <td>integer</td>
+                <td>Calendar event ID</td>
+            </tr>
+        </table>
+
+        <h4>Request Example</h4>
+        <pre>GET /api/calendar/1
+Authorization: Bearer &lt;token&gt;</pre>
+
+        <h4>Response Example (200 OK)</h4>
+        <pre>{
+  "success": true,
+  "event": {
+    "id": 1,
+    "title": "Republic Day",
+    "description": "Republic Day of India",
+    "date": "2024-01-26T00:00:00.000Z",
+    "is_holiday": true,
+    "leave_type": "NATIONAL_HOLIDAY",
+    "created_by": 1,
+    "created_by_name": "John Doe",
+    "updated_by": 1,
+    "updated_by_name": "John Doe",
+    "created_at": "2024-01-01T00:00:00.000Z",
+    "updated_at": "2024-01-01T00:00:00.000Z"
+  }
+}</pre>
+
+        <h4>Error Response (404 Not Found)</h4>
+        <pre>{
+  "success": false,
+  "error": "Calendar event not found"
+}</pre>
+    </div>
+
+    <div class="endpoint-box">
+        <h3><span class="method-post">POST</span> /api/calendar</h3>
+        <p><strong>Description:</strong> Create a new calendar event</p>
+        <p><strong>Access:</strong> Private (calendar:create)</p>
+        
+        <h4>Request Body</h4>
+        <table>
+            <tr>
+                <th>Field</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td>title</td>
+                <td>string</td>
+                <td>Yes</td>
+                <td>Event title (max 255 characters)</td>
+            </tr>
+            <tr>
+                <td>description</td>
+                <td>string</td>
+                <td>No</td>
+                <td>Event description</td>
+            </tr>
+            <tr>
+                <td>date</td>
+                <td>string (ISO date)</td>
+                <td>Yes</td>
+                <td>Event date (YYYY-MM-DD format)</td>
+            </tr>
+            <tr>
+                <td>is_holiday</td>
+                <td>boolean</td>
+                <td>No</td>
+                <td>Whether this is a holiday (default: true)</td>
+            </tr>
+            <tr>
+                <td>leave_type</td>
+                <td>string</td>
+                <td>No</td>
+                <td>Type of holiday: 'NATIONAL_HOLIDAY', 'RESTRICTED_HOLIDAY', 'FUNCTIONAL_HOLIDAY'</td>
+            </tr>
+        </table>
+
+        <h4>Request Example</h4>
+        <pre>POST /api/calendar
+Authorization: Bearer &lt;token&gt;
+Content-Type: application/json
+
+{
+  "title": "Republic Day",
+  "description": "Republic Day of India",
+  "date": "2024-01-26",
+  "is_holiday": true,
+  "leave_type": "NATIONAL_HOLIDAY"
+}</pre>
+
+        <h4>Response Example (201 Created)</h4>
+        <pre>{
+  "success": true,
+  "message": "Calendar event created successfully",
+  "event": {
+    "id": 1,
+    "title": "Republic Day",
+    "description": "Republic Day of India",
+    "date": "2024-01-26T00:00:00.000Z",
+    "is_holiday": true,
+    "leave_type": "NATIONAL_HOLIDAY",
+    "created_by": 1,
+    "updated_by": 1,
+    "created_at": "2024-01-15T10:30:00.000Z",
+    "updated_at": "2024-01-15T10:30:00.000Z"
+  }
+}</pre>
+
+        <h4>Error Responses</h4>
+        <p><strong>400 Bad Request - Missing Required Fields:</strong></p>
+        <pre>{
+  "success": false,
+  "error": "Title and date are required"
+}</pre>
+
+        <p><strong>400 Bad Request - Invalid Date:</strong></p>
+        <pre>{
+  "success": false,
+  "error": "Invalid date format"
+}</pre>
+
+        <p><strong>400 Bad Request - Duplicate Event:</strong></p>
+        <pre>{
+  "success": false,
+  "error": "Calendar event with this title already exists for this date"
+}</pre>
+
+        <p><strong>400 Bad Request - Invalid Leave Type:</strong></p>
+        <pre>{
+  "success": false,
+  "error": "Invalid leave_type. Must be one of: NATIONAL_HOLIDAY, RESTRICTED_HOLIDAY, FUNCTIONAL_HOLIDAY"
+}</pre>
+    </div>
+
+    <div class="endpoint-box">
+        <h3><span class="method-put">PUT</span> /api/calendar/:id</h3>
+        <p><strong>Description:</strong> Update an existing calendar event</p>
+        <p><strong>Access:</strong> Private (calendar:update)</p>
+        
+        <h4>URL Parameters</h4>
+        <table>
+            <tr>
+                <th>Parameter</th>
+                <th>Type</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td>id</td>
+                <td>integer</td>
+                <td>Calendar event ID</td>
+            </tr>
+        </table>
+
+        <h4>Request Body (All fields optional)</h4>
+        <table>
+            <tr>
+                <th>Field</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td>title</td>
+                <td>string</td>
+                <td>No</td>
+                <td>Event title (max 255 characters)</td>
+            </tr>
+            <tr>
+                <td>description</td>
+                <td>string</td>
+                <td>No</td>
+                <td>Event description</td>
+            </tr>
+            <tr>
+                <td>date</td>
+                <td>string (ISO date)</td>
+                <td>No</td>
+                <td>Event date (YYYY-MM-DD format)</td>
+            </tr>
+            <tr>
+                <td>is_holiday</td>
+                <td>boolean</td>
+                <td>No</td>
+                <td>Whether this is a holiday</td>
+            </tr>
+            <tr>
+                <td>leave_type</td>
+                <td>string</td>
+                <td>No</td>
+                <td>Type of holiday: 'NATIONAL_HOLIDAY', 'RESTRICTED_HOLIDAY', 'FUNCTIONAL_HOLIDAY'</td>
+            </tr>
+        </table>
+
+        <h4>Request Example</h4>
+        <pre>PUT /api/calendar/1
+Authorization: Bearer &lt;token&gt;
+Content-Type: application/json
+
+{
+  "title": "Republic Day",
+  "description": "Republic Day of India - Updated",
+  "date": "2024-01-26",
+  "is_holiday": true,
+  "leave_type": "NATIONAL_HOLIDAY"
+}</pre>
+
+        <h4>Response Example (200 OK)</h4>
+        <pre>{
+  "success": true,
+  "message": "Calendar event updated successfully",
+  "event": {
+    "id": 1,
+    "title": "Republic Day",
+    "description": "Republic Day of India - Updated",
+    "date": "2024-01-26T00:00:00.000Z",
+    "is_holiday": true,
+    "leave_type": "NATIONAL_HOLIDAY",
+    "created_by": 1,
+    "updated_by": 1,
+    "created_at": "2024-01-15T10:30:00.000Z",
+    "updated_at": "2024-01-15T11:45:00.000Z"
+  }
+}</pre>
+
+        <h4>Error Responses</h4>
+        <p><strong>404 Not Found:</strong></p>
+        <pre>{
+  "success": false,
+  "error": "Calendar event not found"
+}</pre>
+
+        <p><strong>400 Bad Request - Invalid Date:</strong></p>
+        <pre>{
+  "success": false,
+  "error": "Invalid date format"
+}</pre>
+
+        <p><strong>400 Bad Request - Duplicate Event:</strong></p>
+        <pre>{
+  "success": false,
+  "error": "Calendar event with this title already exists for this date"
+}</pre>
+
+        <p><strong>400 Bad Request - Invalid Leave Type:</strong></p>
+        <pre>{
+  "success": false,
+  "error": "Invalid leave_type. Must be one of: NATIONAL_HOLIDAY, RESTRICTED_HOLIDAY, FUNCTIONAL_HOLIDAY"
+}</pre>
+    </div>
+
+    <div class="endpoint-box">
+        <h3><span class="method-delete">DELETE</span> /api/calendar/:id</h3>
+        <p><strong>Description:</strong> Delete a calendar event</p>
+        <p><strong>Access:</strong> Private (calendar:delete)</p>
+        
+        <h4>URL Parameters</h4>
+        <table>
+            <tr>
+                <th>Parameter</th>
+                <th>Type</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td>id</td>
+                <td>integer</td>
+                <td>Calendar event ID</td>
+            </tr>
+        </table>
+
+        <h4>Request Example</h4>
+        <pre>DELETE /api/calendar/1
+Authorization: Bearer &lt;token&gt;</pre>
+
+        <h4>Response Example (200 OK)</h4>
+        <pre>{
+  "success": true,
+  "message": "Calendar event deleted successfully"
+}</pre>
+
+        <h4>Error Response (404 Not Found)</h4>
+        <pre>{
+  "success": false,
+  "error": "Calendar event not found"
+}</pre>
+    </div>
+
+    <h2>Business Rules</h2>
+    
+    <div class="info">
+        <h4>Validation Rules</h4>
+        <ul>
+            <li><strong>Title:</strong> Required, cannot be empty, automatically trimmed</li>
+            <li><strong>Date:</strong> Required, must be a valid date format (YYYY-MM-DD)</li>
+            <li><strong>Duplicate Prevention:</strong> Cannot create two events with the same title on the same date</li>
+            <li><strong>Description:</strong> Optional, automatically trimmed if provided</li>
+            <li><strong>is_holiday:</strong> Defaults to true if not specified</li>
+            <li><strong>leave_type:</strong> Optional. Must be one of: 'NATIONAL_HOLIDAY', 'RESTRICTED_HOLIDAY', 'FUNCTIONAL_HOLIDAY'</li>
+        </ul>
+    </div>
+
+    <div class="note">
+        <h4>Filtering Behavior</h4>
+        <ul>
+            <li><strong>Year Filter:</strong> Filters events for the specified year</li>
+            <li><strong>Month Filter:</strong> Works with year filter to show events for a specific month</li>
+            <li><strong>Leave Type Filter:</strong> Filter by holiday type (NATIONAL_HOLIDAY, RESTRICTED_HOLIDAY, FUNCTIONAL_HOLIDAY)</li>
+            <li><strong>Combined Filters:</strong> All query parameters can be combined for precise filtering</li>
+            <li><strong>Sorting:</strong> Results are sorted by date (ascending) by default</li>
+        </ul>
+        
+        <h4>Leave Type Values</h4>
+        <ul>
+            <li><strong>NATIONAL_HOLIDAY:</strong> Mandatory national holidays (e.g., Republic Day, Independence Day)</li>
+            <li><strong>RESTRICTED_HOLIDAY:</strong> Optional holidays that employees can choose to take</li>
+            <li><strong>FUNCTIONAL_HOLIDAY:</strong> Company-specific functional holidays</li>
+        </ul>
+    </div>
+
+    <h2>Usage Examples</h2>
+
+    <h3>Example 1: Add Republic Day (National Holiday)</h3>
+    <pre>POST /api/calendar
+Content-Type: application/json
+
+{
+  "title": "Republic Day",
+  "description": "Republic Day of India",
+  "date": "2024-01-26",
+  "is_holiday": true,
+  "leave_type": "NATIONAL_HOLIDAY"
+}</pre>
+
+    <h3>Example 2: Get All Holidays for January 2024</h3>
+    <pre>GET /api/calendar?year=2024&month=1&is_holiday=true
+Authorization: Bearer &lt;token&gt;</pre>
+
+    <h3>Example 3: Update Event Description</h3>
+    <pre>PUT /api/calendar/1
+Content-Type: application/json
+
+{
+  "description": "Republic Day of India - National Holiday"
+}</pre>
+
+    <h3>Example 4: Update Leave Type</h3>
+    <pre>PUT /api/calendar/1
+Content-Type: application/json
+
+{
+  "leave_type": "RESTRICTED_HOLIDAY"
+}</pre>
+
+    <h3>Example 5: Get All National Holidays for 2024</h3>
+    <pre>GET /api/calendar?year=2024&leave_type=NATIONAL_HOLIDAY
+Authorization: Bearer &lt;token&gt;</pre>
+
+    <h2>Error Handling</h2>
+    
+    <table>
+        <tr>
+            <th>HTTP Status</th>
+            <th>Error Message</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td>400</td>
+            <td>"Title and date are required"</td>
+            <td>Missing required fields in request body</td>
+        </tr>
+        <tr>
+            <td>400</td>
+            <td>"Invalid date format"</td>
+            <td>Date provided is not in valid format</td>
+        </tr>
+        <tr>
+            <td>400</td>
+            <td>"Calendar event with this title already exists for this date"</td>
+            <td>Duplicate event prevention</td>
+        </tr>
+        <tr>
+            <td>404</td>
+            <td>"Calendar event not found"</td>
+            <td>Event with specified ID does not exist</td>
+        </tr>
+        <tr>
+            <td>401</td>
+            <td>Unauthorized</td>
+            <td>Missing or invalid authentication token</td>
+        </tr>
+        <tr>
+            <td>403</td>
+            <td>Forbidden</td>
+            <td>User does not have required permissions</td>
+        </tr>
+        <tr>
+            <td>500</td>
+            <td>"Error creating/updating/deleting/fetching calendar event"</td>
+            <td>Internal server error</td>
+        </tr>
+    </table>
+
+    <div class="success">
+        <h4>Success Response Format</h4>
+        <p>All successful responses follow this format:</p>
+        <pre>{
+  "success": true,
+  "message": "Operation message (for create/update/delete)",
+  "event": { ... },        // For single event responses
+  "events": [ ... ],       // For list responses
+  "count": 0              // For list responses
+}</pre>
+    </div>
+
+    <h2>Files Involved</h2>
+    <table>
+        <tr>
+            <th>File</th>
+            <th>Path</th>
+            <th>Purpose</th>
+        </tr>
+        <tr>
+            <td>Schema</td>
+            <td><code>prisma/schema.prisma</code></td>
+            <td>Database table definition (company_calendar model)</td>
+        </tr>
+        <tr>
+            <td>Controller</td>
+            <td><code>src/controllers/calendarController.js</code></td>
+            <td>Business logic and CRUD operations</td>
+        </tr>
+        <tr>
+            <td>Routes</td>
+            <td><code>src/routes/calendarRoutes.js</code></td>
+            <td>API endpoint definitions and permission checks</td>
+        </tr>
+        <tr>
+            <td>App Registration</td>
+            <td><code>src/app.js</code></td>
+            <td>Route registration</td>
+        </tr>
+    </table>
+
+</body>
+</html>
+

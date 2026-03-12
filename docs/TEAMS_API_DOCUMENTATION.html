@@ -1,0 +1,1049 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Teams Module API Documentation - HRMS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #fff;
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        h2 {
+            color: #2980b9;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            border-left: 4px solid #3498db;
+            padding-left: 10px;
+        }
+        h3 {
+            color: #27ae60;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        h4 {
+            color: #2980b9;
+            margin-top: 15px;
+            margin-bottom: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background: #3498db;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', monospace;
+            font-size: 13px;
+            color: #c7254e;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+        .endpoint-box {
+            background: #e8f4f8;
+            border: 1px solid #3498db;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .method-get { color: #27ae60; font-weight: bold; }
+        .method-post { color: #f39c12; font-weight: bold; }
+        .method-put { color: #3498db; font-weight: bold; }
+        .method-delete { color: #e74c3c; font-weight: bold; }
+        .note {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .info {
+            background: #d1ecf1;
+            border: 1px solid #17a2b8;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .warning {
+            background: #f8d7da;
+            border: 1px solid #dc3545;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #28a745;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .diagram {
+            background: #f8f9fa;
+            border: 2px dashed #6c757d;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Consolas', monospace;
+            white-space: pre;
+            overflow-x: auto;
+            font-size: 11px;
+        }
+        .page-break {
+            page-break-after: always;
+        }
+        .toc {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+        }
+        .toc ul {
+            list-style: none;
+            padding-left: 20px;
+        }
+        .toc a {
+            color: #3498db;
+            text-decoration: none;
+        }
+        .toc a:hover {
+            text-decoration: underline;
+        }
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 12px;
+            color: #666;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+        .badge-required { background: #e74c3c; color: white; }
+        .badge-optional { background: #3498db; color: white; }
+        .badge-pk { background: #f39c12; color: white; }
+        .badge-fk { background: #9b59b6; color: white; }
+        @media print {
+            body {
+                padding: 0;
+                font-size: 11px;
+            }
+            pre {
+                font-size: 10px;
+            }
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header-info">
+    <span>HRMS Teams Module Documentation</span>
+    <span>Version 1.0 | December 2025</span>
+</div>
+
+<h1>👥 Teams Module API Documentation</h1>
+<p><strong>Backend HRMS - PostgreSQL Implementation</strong></p>
+
+<div class="toc">
+    <h3>📑 Table of Contents</h3>
+    <ul>
+        <li><a href="#overview">1. Module Overview</a></li>
+        <li><a href="#schema">2. Database Schema</a></li>
+        <li><a href="#relationships">3. Relationships & Foreign Keys</a></li>
+        <li><a href="#endpoints">4. API Endpoints</a></li>
+        <li><a href="#examples">5. API Usage Examples</a></li>
+        <li><a href="#responses">6. Response Formats</a></li>
+        <li><a href="#business-rules">7. Business Rules</a></li>
+        <li><a href="#errors">8. Error Handling</a></li>
+    </ul>
+</div>
+
+<div class="page-break"></div>
+
+<!-- SECTION 1: OVERVIEW -->
+<h2 id="overview">1. Module Overview</h2>
+
+<h3>1.1 What is the Teams Module?</h3>
+<p>The Teams module manages organizational teams within departments by:</p>
+<ul>
+    <li>Creating and managing teams under departments</li>
+    <li>Assigning team managers and team leads (from users table)</li>
+    <li>Grouping employees under teams</li>
+    <li>Tracking active/inactive team status</li>
+    <li>Providing employee counts per team</li>
+    <li>Enabling hierarchical structure: Department → Teams → Employees</li>
+</ul>
+
+<h3>1.2 Key Features</h3>
+<table>
+    <tr>
+        <th>Feature</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td>CRUD Operations</td>
+        <td>Create, Read, Update, Delete teams</td>
+    </tr>
+    <tr>
+        <td>Team Manager</td>
+        <td>Assign a user as team manager (required)</td>
+    </tr>
+    <tr>
+        <td>Team Lead</td>
+        <td>Assign a user as team lead (required)</td>
+    </tr>
+    <tr>
+        <td>Department Association</td>
+        <td>Each team belongs to one department (required)</td>
+    </tr>
+    <tr>
+        <td>Employee Grouping</td>
+        <td>Employees belong to one team</td>
+    </tr>
+    <tr>
+        <td>Employee Count</td>
+        <td>API returns count of active employees</td>
+    </tr>
+    <tr>
+        <td>Delete Protection</td>
+        <td>Cannot delete team with active employees</td>
+    </tr>
+</table>
+
+<h3>1.3 Files Involved</h3>
+<table>
+    <tr>
+        <th>File</th>
+        <th>Path</th>
+        <th>Purpose</th>
+    </tr>
+    <tr>
+        <td>Schema</td>
+        <td><code>prisma/schema.prisma</code></td>
+        <td>Database table definition</td>
+    </tr>
+    <tr>
+        <td>Controller</td>
+        <td><code>controllers/teamController.js</code></td>
+        <td>Business logic</td>
+    </tr>
+    <tr>
+        <td>Routes</td>
+        <td><code>routes/teamRoutes.js</code></td>
+        <td>API endpoint definitions</td>
+    </tr>
+</table>
+
+<div class="page-break"></div>
+
+<!-- SECTION 2: SCHEMA -->
+<h2 id="schema">2. Database Schema</h2>
+
+<h3>2.1 Table: <code>teams</code></h3>
+
+<table>
+    <tr>
+        <th>Column</th>
+        <th>Type</th>
+        <th>Constraints</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td><code>id</code> <span class="badge badge-pk">PK</span></td>
+        <td>INTEGER</td>
+        <td>PRIMARY KEY, AUTO INCREMENT</td>
+        <td>Unique team identifier</td>
+    </tr>
+    <tr>
+        <td><code>name</code> <span class="badge badge-required">Required</span></td>
+        <td>VARCHAR(255)</td>
+        <td>NOT NULL</td>
+        <td>Team name</td>
+    </tr>
+    <tr>
+        <td><code>description</code> <span class="badge badge-optional">Optional</span></td>
+        <td>TEXT</td>
+        <td>NULLABLE</td>
+        <td>Team description</td>
+    </tr>
+    <tr>
+        <td><code>department_id</code> <span class="badge badge-fk">FK</span> <span class="badge badge-required">Required</span></td>
+        <td>INTEGER</td>
+        <td>NOT NULL, FK → departments.id</td>
+        <td>Department this team belongs to</td>
+    </tr>
+    <tr>
+        <td><code>manager_id</code> <span class="badge badge-fk">FK</span> <span class="badge badge-required">Required</span></td>
+        <td>INTEGER</td>
+        <td>NOT NULL, FK → users.id</td>
+        <td>User ID of team manager</td>
+    </tr>
+    <tr>
+        <td><code>teamlead_id</code> <span class="badge badge-fk">FK</span> <span class="badge badge-required">Required</span></td>
+        <td>INTEGER</td>
+        <td>NOT NULL, FK → users.id</td>
+        <td>User ID of team lead</td>
+    </tr>
+    <tr>
+        <td><code>is_active</code></td>
+        <td>BOOLEAN</td>
+        <td>DEFAULT true</td>
+        <td>Active/inactive status</td>
+    </tr>
+    <tr>
+        <td><code>created_at</code></td>
+        <td>TIMESTAMP</td>
+        <td>DEFAULT now()</td>
+        <td>Record creation time</td>
+    </tr>
+    <tr>
+        <td><code>updated_at</code></td>
+        <td>TIMESTAMP</td>
+        <td>DEFAULT now()</td>
+        <td>Last update time</td>
+    </tr>
+</table>
+
+<h3>2.2 Prisma Schema Definition</h3>
+<pre>
+model teams {
+  id            Int         @id @default(autoincrement())
+  name          String      @db.VarChar(255)
+  description   String?
+  department_id Int         // Required: FK to departments
+  manager_id    Int         // Required: FK to users (team manager)
+  teamlead_id   Int         // Required: FK to users (team lead)
+  is_active     Boolean?    @default(true)
+  created_at    DateTime?   @default(now()) @db.Timestamp(6)
+  updated_at    DateTime?   @default(now()) @db.Timestamp(6)
+  
+  // Relations
+  departments   departments @relation(fields: [department_id], references: [id], 
+                                      onDelete: NoAction, onUpdate: NoAction)
+  manager       users       @relation("TeamManager", fields: [manager_id], 
+                                      references: [id], onDelete: NoAction, onUpdate: NoAction)
+  teamlead      users       @relation("TeamLead", fields: [teamlead_id], 
+                                      references: [id], onDelete: NoAction, onUpdate: NoAction)
+  employees     employees[]
+
+  @@index([department_id], map: "idx_teams_department_id")
+  @@index([manager_id], map: "idx_teams_manager_id")
+  @@index([teamlead_id], map: "idx_teams_teamlead_id")
+}
+</pre>
+
+<div class="page-break"></div>
+
+<!-- SECTION 3: RELATIONSHIPS -->
+<h2 id="relationships">3. Relationships & Foreign Keys</h2>
+
+<h3>3.1 Relationship Diagram</h3>
+<div class="diagram">
+┌─────────────────────────────────────────────────────────────────────────┐
+│                              DEPARTMENTS                                │
+│                                                                         │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │ id: 1 (PK)                                                      │   │
+│  │ name: "Engineering"                                             │   │
+│  │ description: "Software Development"                            │   │
+│  └─────────────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────────┘
+                    │
+                    │ department_id (1 to Many)
+                    ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                                 TEAMS                                    │
+│                                                                         │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │ id: 1 (PK)                                                      │   │
+│  │ name: "Frontend Team"                                           │   │
+│  │ department_id: 1 ─────────────────► FK → departments.id         │   │
+│  │ manager_id: 5 ────────────────────► FK → users.id               │   │
+│  │ teamlead_id: 6 ───────────────────► FK → users.id               │   │
+│  │ is_active: true                                                  │   │
+│  └─────────────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────────┘
+                    │
+                    │ team_id (1 to Many)
+                    ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                              EMPLOYEES                                   │
+│                                                                         │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │ id: 1 (PK)                                                      │   │
+│  │ employee_code: "EMP001"                                         │   │
+│  │ first_name: "John"                                             │   │
+│  │ team_id: 1 ─────────────────────► FK → teams.id                  │   │
+│  │ department_id: 1 ───────────────► FK → departments.id           │   │
+│  └─────────────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────────┘
+</div>
+
+<h3>3.2 Relationship Summary</h3>
+<table>
+    <tr>
+        <th>Relationship</th>
+        <th>Type</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td><code>teams</code> → <code>departments</code></td>
+        <td>Many-to-One</td>
+        <td>Many teams belong to one department</td>
+    </tr>
+    <tr>
+        <td><code>teams</code> → <code>users</code> (manager)</td>
+        <td>Many-to-One</td>
+        <td>Many teams can have the same manager</td>
+    </tr>
+    <tr>
+        <td><code>teams</code> → <code>users</code> (teamlead)</td>
+        <td>Many-to-One</td>
+        <td>Many teams can have the same team lead</td>
+    </tr>
+    <tr>
+        <td><code>teams</code> → <code>employees</code></td>
+        <td>One-to-Many</td>
+        <td>One team has many employees</td>
+    </tr>
+    <tr>
+        <td><code>department_id</code> → <code>departments.id</code></td>
+        <td>Foreign Key</td>
+        <td>Team must belong to a valid department</td>
+    </tr>
+    <tr>
+        <td><code>manager_id</code> → <code>users.id</code></td>
+        <td>Foreign Key</td>
+        <td>Team manager must be a valid user</td>
+    </tr>
+    <tr>
+        <td><code>teamlead_id</code> → <code>users.id</code></td>
+        <td>Foreign Key</td>
+        <td>Team lead must be a valid user</td>
+    </tr>
+</table>
+
+<div class="page-break"></div>
+
+<!-- SECTION 4: ENDPOINTS -->
+<h2 id="endpoints">4. API Endpoints</h2>
+
+<h3>4.1 Endpoints Summary</h3>
+<table>
+    <tr>
+        <th>Method</th>
+        <th>Endpoint</th>
+        <th>Auth</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td><span class="method-get">GET</span></td>
+        <td><code>/api/teams</code></td>
+        <td>JWT</td>
+        <td>Get all teams</td>
+    </tr>
+    <tr>
+        <td><span class="method-get">GET</span></td>
+        <td><code>/api/teams/:id</code></td>
+        <td>JWT</td>
+        <td>Get team by ID with all members</td>
+    </tr>
+    <tr>
+        <td><span class="method-post">POST</span></td>
+        <td><code>/api/teams</code></td>
+        <td>JWT + HR/Admin</td>
+        <td>Create new team</td>
+    </tr>
+    <tr>
+        <td><span class="method-put">PUT</span></td>
+        <td><code>/api/teams/:id</code></td>
+        <td>JWT + HR/Admin</td>
+        <td>Update team</td>
+    </tr>
+    <tr>
+        <td><span class="method-delete">DELETE</span></td>
+        <td><code>/api/teams/:id</code></td>
+        <td>JWT + HR/Admin</td>
+        <td>Delete team</td>
+    </tr>
+</table>
+
+<h3>4.2 Endpoint Details</h3>
+
+<div class="endpoint-box">
+    <h4><span class="method-get">GET</span> <code>/api/teams</code></h4>
+    <p><strong>Description:</strong> Retrieve all teams with department, manager, teamlead info and employee count</p>
+    <p><strong>Authentication:</strong> JWT Token required</p>
+    <p><strong>Permission:</strong> <code>teams:read</code></p>
+    <p><strong>Query Parameters:</strong></p>
+    <table>
+        <tr>
+            <th>Parameter</th>
+            <th>Type</th>
+            <th>Default</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><code>is_active</code></td>
+            <td>string</td>
+            <td>"all"</td>
+            <td>"true", "false", or "all"</td>
+        </tr>
+        <tr>
+            <td><code>department_id</code></td>
+            <td>integer</td>
+            <td>none</td>
+            <td>Filter teams by department ID</td>
+        </tr>
+    </table>
+    <p><strong>Response:</strong> Array of teams with transformed data including manager_name, teamlead_name, employee_count</p>
+</div>
+
+<div class="endpoint-box">
+    <h4><span class="method-get">GET</span> <code>/api/teams/:id</code></h4>
+    <p><strong>Description:</strong> Get single team with complete details including all members (manager, teamlead, employees)</p>
+    <p><strong>Authentication:</strong> JWT Token required</p>
+    <p><strong>Permission:</strong> <code>teams:read</code></p>
+    <p><strong>URL Parameters:</strong></p>
+    <table>
+        <tr>
+            <th>Parameter</th>
+            <th>Type</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><code>id</code></td>
+            <td>integer</td>
+            <td>Team ID</td>
+        </tr>
+    </table>
+    <p><strong>Response:</strong> Complete team object with department, manager details, teamlead details, and all employees</p>
+</div>
+
+<div class="endpoint-box">
+    <h4><span class="method-post">POST</span> <code>/api/teams</code></h4>
+    <p><strong>Description:</strong> Create a new team</p>
+    <p><strong>Authentication:</strong> JWT Token + HR/Admin role required</p>
+    <p><strong>Permission:</strong> <code>teams:create</code></p>
+    <p><strong>Request Body:</strong></p>
+    <table>
+        <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>Required</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><code>name</code></td>
+            <td>string</td>
+            <td>Yes</td>
+            <td>Team name (unique within department)</td>
+        </tr>
+        <tr>
+            <td><code>description</code></td>
+            <td>string</td>
+            <td>No</td>
+            <td>Team description</td>
+        </tr>
+        <tr>
+            <td><code>department_id</code></td>
+            <td>integer</td>
+            <td>Yes</td>
+            <td>Department ID this team belongs to</td>
+        </tr>
+        <tr>
+            <td><code>manager_id</code></td>
+            <td>integer</td>
+            <td>Yes</td>
+            <td>User ID of team manager</td>
+        </tr>
+        <tr>
+            <td><code>teamlead_id</code></td>
+            <td>integer</td>
+            <td>Yes</td>
+            <td>User ID of team lead</td>
+        </tr>
+    </table>
+    <div class="warning">
+        <strong>⚠️ Validation:</strong> 
+        <ul>
+            <li>Department must exist</li>
+            <li>Manager must exist in users table</li>
+            <li>Team lead must exist in users table</li>
+            <li>Team name must be unique within the department</li>
+        </ul>
+    </div>
+</div>
+
+<div class="endpoint-box">
+    <h4><span class="method-put">PUT</span> <code>/api/teams/:id</code></h4>
+    <p><strong>Description:</strong> Update an existing team</p>
+    <p><strong>Authentication:</strong> JWT Token + HR/Admin role required</p>
+    <p><strong>Permission:</strong> <code>teams:update</code></p>
+    <p><strong>URL Parameters:</strong></p>
+    <table>
+        <tr>
+            <th>Parameter</th>
+            <th>Type</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><code>id</code></td>
+            <td>integer</td>
+            <td>Team ID</td>
+        </tr>
+    </table>
+    <p><strong>Request Body:</strong> (All fields optional - only include fields to update)</p>
+    <table>
+        <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>Required</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><code>name</code></td>
+            <td>string</td>
+            <td>No</td>
+            <td>Team name</td>
+        </tr>
+        <tr>
+            <td><code>description</code></td>
+            <td>string</td>
+            <td>No</td>
+            <td>Team description</td>
+        </tr>
+        <tr>
+            <td><code>department_id</code></td>
+            <td>integer</td>
+            <td>No</td>
+            <td>Department ID</td>
+        </tr>
+        <tr>
+            <td><code>manager_id</code></td>
+            <td>integer</td>
+            <td>No</td>
+            <td>User ID of team manager</td>
+        </tr>
+        <tr>
+            <td><code>teamlead_id</code></td>
+            <td>integer</td>
+            <td>No</td>
+            <td>User ID of team lead</td>
+        </tr>
+        <tr>
+            <td><code>is_active</code></td>
+            <td>boolean</td>
+            <td>No</td>
+            <td>Active/inactive status</td>
+        </tr>
+    </table>
+</div>
+
+<div class="endpoint-box">
+    <h4><span class="method-delete">DELETE</span> <code>/api/teams/:id</code></h4>
+    <p><strong>Description:</strong> Delete a team</p>
+    <p><strong>Authentication:</strong> JWT Token + HR/Admin role required</p>
+    <p><strong>Permission:</strong> <code>teams:delete</code></p>
+    <div class="warning">
+        <strong>⚠️ Restriction:</strong> Cannot delete team that has active employees. 
+        Reassign or remove employees first.
+    </div>
+</div>
+
+<div class="page-break"></div>
+
+<!-- SECTION 5: EXAMPLES -->
+<h2 id="examples">5. API Usage Examples</h2>
+
+<h3>5.1 Get All Teams</h3>
+<pre>
+curl -X GET "http://localhost:5000/api/teams" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+</pre>
+
+<p><strong>With filters:</strong></p>
+<pre>
+curl -X GET "http://localhost:5000/api/teams?is_active=true&department_id=1" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+</pre>
+
+<h3>5.2 Get Team by ID</h3>
+<pre>
+curl -X GET "http://localhost:5000/api/teams/1" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+</pre>
+
+<h3>5.3 Create New Team</h3>
+<pre>
+curl -X POST "http://localhost:5000/api/teams" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Frontend Team",
+    "description": "Frontend development team",
+    "department_id": 1,
+    "manager_id": 5,
+    "teamlead_id": 6
+  }'
+</pre>
+
+<h3>5.4 Update Team</h3>
+<pre>
+curl -X PUT "http://localhost:5000/api/teams/1" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Frontend Development Team",
+    "description": "Updated description",
+    "manager_id": 7,
+    "is_active": true
+  }'
+</pre>
+
+<h3>5.5 Delete Team</h3>
+<pre>
+curl -X DELETE "http://localhost:5000/api/teams/1" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+</pre>
+
+<div class="page-break"></div>
+
+<!-- SECTION 6: RESPONSES -->
+<h2 id="responses">6. Response Formats</h2>
+
+<h3>6.1 Get All Teams Response</h3>
+<pre>
+{
+  "teams": [
+    {
+      "id": 1,
+      "name": "Frontend Team",
+      "description": "Frontend development team",
+      "department_id": 1,
+      "manager_id": 5,
+      "teamlead_id": 6,
+      "is_active": true,
+      "created_at": "2025-01-15T10:00:00.000Z",
+      "updated_at": "2025-01-15T10:00:00.000Z",
+      "department_name": "Engineering",
+      "manager_name": "John Manager",
+      "manager_email": "manager@hrms.com",
+      "teamlead_name": "Jane Lead",
+      "teamlead_email": "teamlead@hrms.com",
+      "employee_count": 8
+    }
+  ]
+}
+</pre>
+
+<h3>6.2 Get Team by ID Response</h3>
+<pre>
+{
+  "team": {
+    "id": 1,
+    "name": "Frontend Team",
+    "description": "Frontend development team",
+    "is_active": true,
+    "created_at": "2025-01-15T10:00:00.000Z",
+    "updated_at": "2025-01-15T10:00:00.000Z",
+    "department": {
+      "id": 1,
+      "name": "Engineering",
+      "description": "Software Development"
+    },
+    "manager": {
+      "id": 5,
+      "email": "manager@hrms.com",
+      "employee": {
+        "id": 10,
+        "employee_code": "MGR001",
+        "first_name": "John",
+        "last_name": "Manager",
+        "email": "manager@hrms.com",
+        "position": "Team Manager",
+        "phone": "+1234567890"
+      }
+    },
+    "teamlead": {
+      "id": 6,
+      "email": "teamlead@hrms.com",
+      "employee": {
+        "id": 11,
+        "employee_code": "TL001",
+        "first_name": "Jane",
+        "last_name": "Lead",
+        "email": "teamlead@hrms.com",
+        "position": "Senior Developer",
+        "phone": "+1234567891"
+      }
+    },
+    "employees": [
+      {
+        "id": 1,
+        "employee_code": "EMP001",
+        "first_name": "Alice",
+        "last_name": "Developer",
+        "full_name": "Alice Developer",
+        "email": "alice@hrms.com",
+        "phone": "+1234567892",
+        "position": "Developer",
+        "date_of_joining": "2024-01-15T00:00:00.000Z",
+        "employment_type": "Full-time",
+        "salary": 50000.00,
+        "is_active": true
+      }
+    ],
+    "total_members": 1
+  }
+}
+</pre>
+
+<h3>6.3 Create Team Response</h3>
+<pre>
+{
+  "message": "Team created successfully",
+  "team": {
+    "id": 1,
+    "name": "Frontend Team",
+    "description": "Frontend development team",
+    "department_id": 1,
+    "manager_id": 5,
+    "teamlead_id": 6,
+    "is_active": true,
+    "created_at": "2025-01-15T10:00:00.000Z",
+    "updated_at": "2025-01-15T10:00:00.000Z"
+  }
+}
+</pre>
+
+<h3>6.4 Update Team Response</h3>
+<pre>
+{
+  "message": "Team updated successfully",
+  "team": {
+    "id": 1,
+    "name": "Frontend Development Team",
+    "description": "Updated description",
+    "department_id": 1,
+    "manager_id": 7,
+    "teamlead_id": 6,
+    "is_active": true,
+    "created_at": "2025-01-15T10:00:00.000Z",
+    "updated_at": "2025-01-15T11:00:00.000Z"
+  }
+}
+</pre>
+
+<h3>6.5 Delete Team Response</h3>
+<pre>
+{
+  "message": "Team deleted successfully"
+}
+</pre>
+
+<div class="page-break"></div>
+
+<!-- SECTION 7: BUSINESS RULES -->
+<h2 id="business-rules">7. Business Rules</h2>
+
+<h3>7.1 Team Creation Rules</h3>
+<ul>
+    <li><strong>Name Uniqueness:</strong> Team name must be unique within the same department</li>
+    <li><strong>Required Fields:</strong> name, department_id, manager_id, and teamlead_id are all required</li>
+    <li><strong>Department Validation:</strong> Department must exist and be active</li>
+    <li><strong>User Validation:</strong> Manager and team lead must exist in users table</li>
+    <li><strong>Same User:</strong> Manager and team lead can be the same user (allowed)</li>
+</ul>
+
+<h3>7.2 Team Update Rules</h3>
+<ul>
+    <li><strong>Partial Updates:</strong> Only provided fields are updated</li>
+    <li><strong>Name Uniqueness:</strong> If updating name, must be unique within the new department</li>
+    <li><strong>Department Change:</strong> Can change team's department, but new department must exist</li>
+    <li><strong>Manager/Lead Change:</strong> Can change manager or team lead, but new users must exist</li>
+</ul>
+
+<h3>7.3 Team Deletion Rules</h3>
+<ul>
+    <li><strong>Employee Check:</strong> Cannot delete team if it has active employees</li>
+    <li><strong>Cascade Behavior:</strong> When team is deleted, employees' team_id is set to NULL (onDelete: SetNull)</li>
+    <li><strong>Soft Delete Alternative:</strong> Consider setting is_active=false instead of deleting</li>
+</ul>
+
+<h3>7.4 Relationship Rules</h3>
+<ul>
+    <li><strong>One Department, Many Teams:</strong> A department can have multiple teams</li>
+    <li><strong>One Team, Many Employees:</strong> A team can have multiple employees</li>
+    <li><strong>Employee Department:</strong> Employees can have both team_id and department_id (for flexibility)</li>
+    <li><strong>Manager Assignment:</strong> A user can be manager of multiple teams</li>
+    <li><strong>Team Lead Assignment:</strong> A user can be team lead of multiple teams</li>
+</ul>
+
+<div class="page-break"></div>
+
+<!-- SECTION 8: ERROR HANDLING -->
+<h2 id="errors">8. Error Handling</h2>
+
+<h3>8.1 Common Error Responses</h3>
+
+<h4>400 Bad Request - Missing Required Field</h4>
+<pre>
+{
+  "error": "Team name is required"
+}
+</pre>
+
+<h4>400 Bad Request - Department Not Found</h4>
+<pre>
+{
+  "error": "Department not found"
+}
+</pre>
+
+<h4>400 Bad Request - Manager Not Found</h4>
+<pre>
+{
+  "error": "Manager not found"
+}
+</pre>
+
+<h4>400 Bad Request - Team Lead Not Found</h4>
+<pre>
+{
+  "error": "Team Lead not found"
+}
+</pre>
+
+<h4>400 Bad Request - Duplicate Team Name</h4>
+<pre>
+{
+  "error": "Team with this name already exists in this department"
+}
+</pre>
+
+<h4>400 Bad Request - Cannot Delete Team with Employees</h4>
+<pre>
+{
+  "error": "Cannot delete team with active employees. Please reassign or remove employees first."
+}
+</pre>
+
+<h4>404 Not Found - Team Not Found</h4>
+<pre>
+{
+  "error": "Team not found"
+}
+</pre>
+
+<h4>401 Unauthorized - Missing Token</h4>
+<pre>
+{
+  "error": "Unauthorized"
+}
+</pre>
+
+<h4>403 Forbidden - Insufficient Permissions</h4>
+<pre>
+{
+  "error": "Insufficient permissions"
+}
+</pre>
+
+<h4>500 Internal Server Error</h4>
+<pre>
+{
+  "error": "Error creating team"
+}
+</pre>
+
+<h3>8.2 Error Handling Best Practices</h3>
+<ul>
+    <li>Always validate required fields before database operations</li>
+    <li>Check foreign key relationships exist before creating/updating</li>
+    <li>Provide clear, user-friendly error messages</li>
+    <li>Log errors server-side for debugging</li>
+    <li>Return appropriate HTTP status codes</li>
+</ul>
+
+<div class="page-break"></div>
+
+<!-- FOOTER -->
+<div class="info">
+    <h3>📝 Notes</h3>
+    <ul>
+        <li>All endpoints require JWT authentication</li>
+        <li>RBAC permissions are enforced via <code>requirePermission</code> middleware</li>
+        <li>Team names are case-sensitive and must be unique within a department</li>
+        <li>Manager and team lead can be the same user</li>
+        <li>Employees can belong to both a team and a department (for reporting flexibility)</li>
+        <li>When deleting a team, employees' team_id is set to NULL (not deleted)</li>
+    </ul>
+</div>
+
+<div class="success">
+    <h3>✅ Quick Reference</h3>
+    <p><strong>Base URL:</strong> <code>http://localhost:5000/api/teams</code></p>
+    <p><strong>Authentication:</strong> Bearer Token in Authorization header</p>
+    <p><strong>Content-Type:</strong> <code>application/json</code> for POST/PUT requests</p>
+    <p><strong>Required Permissions:</strong></p>
+    <ul>
+        <li>Read: <code>teams:read</code></li>
+        <li>Create: <code>teams:create</code></li>
+        <li>Update: <code>teams:update</code></li>
+        <li>Delete: <code>teams:delete</code></li>
+    </ul>
+</div>
+
+<p style="text-align: center; margin-top: 40px; color: #666; font-size: 12px;">
+    HRMS Teams Module API Documentation | Version 1.0 | December 2025
+</p>
+
+</body>
+</html>
+

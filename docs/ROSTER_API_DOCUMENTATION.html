@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Roster API Documentation - HRMS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #fff;
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #e67e22;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        h2 {
+            color: #d35400;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            border-left: 4px solid #e67e22;
+            padding-left: 10px;
+        }
+        h3 {
+            color: #27ae60;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        h4 {
+            color: #8e44ad;
+            margin-top: 15px;
+            margin-bottom: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background: #e67e22;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', monospace;
+            font-size: 13px;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+        .endpoint-box {
+            background: #fef5e7;
+            border: 1px solid #e67e22;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .method-get { background: #27ae60; color: white; padding: 3px 8px; border-radius: 3px; font-weight: bold; font-size: 12px; }
+        .method-post { background: #f39c12; color: white; padding: 3px 8px; border-radius: 3px; font-weight: bold; font-size: 12px; }
+        .method-put { background: #3498db; color: white; padding: 3px 8px; border-radius: 3px; font-weight: bold; font-size: 12px; }
+        .method-delete { background: #e74c3c; color: white; padding: 3px 8px; border-radius: 3px; font-weight: bold; font-size: 12px; }
+        .info {
+            background: #d1ecf1;
+            border: 1px solid #17a2b8;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .note {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .warning {
+            background: #f8d7da;
+            border: 1px solid #f5c6cb;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 12px;
+            color: #666;
+        }
+        .related-docs {
+            background: #e8f4fd;
+            border: 1px solid #2196F3;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .related-docs ul {
+            margin-left: 20px;
+        }
+        .access-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+        .badge-hr { background: #3498db; color: white; }
+        .badge-read { background: #27ae60; color: white; }
+    </style>
+</head>
+<body>
+
+<div class="header-info">
+    <span>HRMS Roster API Documentation</span>
+    <span>Version 2.0 | January 2025</span>
+</div>
+
+<h1>📅 Roster API Documentation</h1>
+<p><strong>Backend HRMS - Employee Roster & Schedule Management</strong></p>
+
+<div class="related-docs">
+    <h3>📚 Related Documentation</h3>
+    <ul>
+        <li><a href="BIOMETRIC_API_DOCUMENTATION.html">Biometric API Documentation</a> - Device communication & Attendance</li>
+        <li><a href="TIMESHEET_API_DOCUMENTATION.html">Timesheet API Documentation</a> - Daily/Monthly timesheet generation</li>
+        <li><strong>This Document:</strong> Roster CRUD, Excel upload, and schedule management</li>
+    </ul>
+</div>
+
+<div class="info">
+    <strong>Access Control:</strong>
+    <ul>
+        <li><strong>HR & Managers:</strong> Full access (create, update, delete, upload Excel)</li>
+        <li><strong>Employees:</strong> Read-only access</li>
+    </ul>
+</div>
+
+<h2>1. Overview</h2>
+
+<p>The Roster API manages employee shift schedules with the following features:</p>
+<ul>
+    <li>Add shift timings for specific dates</li>
+    <li>Repeat shift timings for 1 week, 1 month, or 3 months</li>
+    <li>Mark week-off days</li>
+    <li>Upload roster from Excel files</li>
+    <li>Edit existing roster entries</li>
+    <li>Bulk operations for multiple employees</li>
+</ul>
+
+<div class="info">
+    <strong>Purpose:</strong> Rosters are used by the Timesheet API to detect late logins 
+    by comparing actual login times against scheduled shift start times.
+</div>
+
+<h2>2. Core CRUD Operations</h2>
+
+<h3>2.1 Get All Rosters</h3>
+
+<div class="endpoint-box">
+    <p><span class="method-get">GET</span> <code>/api/roster</code> <span class="access-badge badge-read">Read Access</span></p>
+    <p><strong>Purpose:</strong> Get all rosters with pagination</p>
+    <p><strong>Auth:</strong> JWT Token required</p>
+    <p><strong>Query Parameters:</strong></p>
+    <table>
+        <tr>
+            <th>Parameter</th>
+            <th>Type</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><code>$skip</code></td>
+            <td>number</td>
+            <td>Number of items to skip (default: 0)</td>
+        </tr>
+        <tr>
+            <td><code>$top</code></td>
+            <td>number</td>
+            <td>Number of items to return (default: 10)</td>
+        </tr>
+        <tr>
+            <td><code>$orderby</code></td>
+            <td>string</td>
+            <td>Sort field and direction (e.g., "name asc")</td>
+        </tr>
+    </table>
+</div>
+
+<h3>2.2 Get Roster by ID</h3>
+
+<div class="endpoint-box">
+    <p><span class="method-get">GET</span> <code>/api/roster/:id</code> <span class="access-badge badge-read">Read Access</span></p>
+    <p><strong>Purpose:</strong> Get specific roster with schedules</p>
+    <p><strong>Auth:</strong> JWT Token required</p>
+</div>
+
+<h3>2.3 Get Roster by Employee ID</h3>
+
+<div class="endpoint-box">
+    <p><span class="method-get">GET</span> <code>/api/roster/employee/:employee_id</code> <span class="access-badge badge-read">Read Access</span></p>
+    <p><strong>Purpose:</strong> Get roster for a specific employee with optional date filtering</p>
+    <p><strong>Auth:</strong> JWT Token required</p>
+    <p><strong>Query Parameters:</strong></p>
+    <table>
+        <tr>
+            <th>Parameter</th>
+            <th>Type</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><code>start_date</code></td>
+            <td>string (YYYY-MM-DD)</td>
+            <td>Filter schedules from this date (optional)</td>
+        </tr>
+        <tr>
+            <td><code>end_date</code></td>
+            <td>string (YYYY-MM-DD)</td>
+            <td>Filter schedules until this date (optional)</td>
+        </tr>
+    </table>
+</div>
+
+<h4>Example Request:</h4>
+<pre>
+GET /api/roster/employee/1?start_date=2025-01-01&end_date=2025-01-31
+</pre>
+
+<h3>2.4 Create Roster</h3>
+
+<div class="endpoint-box">
+    <p><span class="method-post">POST</span> <code>/api/roster</code> <span class="access-badge badge-hr">HR/Manager Only</span></p>
+    <p><strong>Purpose:</strong> Create a new roster for an employee</p>
+    <p><strong>Auth:</strong> JWT Token + HR/Manager role</p>
+</div>
+
+<h4>Request Body:</h4>
+<pre>
+{
+  "employee_id": 2,
+  "name": "John Doe",
+  "pseudo_name": "JOHN01",
+  "department": "Engineering",
+  "schedules": [
+    { "day": "Monday", "date": "2025-01-06", "shift_start": "09:00AM", "shift_end": "06:00PM", "is_week_off": false },
+    { "day": "Tuesday", "date": "2025-01-07", "shift_start": "09:00AM", "shift_end": "06:00PM", "is_week_off": false },
+    { "day": "Saturday", "date": "2025-01-11", "shift_start": null, "shift_end": null, "is_week_off": true }
+  ]
+}
+</pre>
+
+<h3>2.5 Update Roster</h3>
+
+<div class="endpoint-box">
+    <p><span class="method-put">PUT</span> <code>/api/roster/:id</code> <span class="access-badge badge-hr">HR/Manager Only</span></p>
+    <p><strong>Purpose:</strong> Update an existing roster</p>
+    <p><strong>Auth:</strong> JWT Token + HR/Manager role</p>
+</div>
+
+<h3>2.6 Delete Roster</h3>
+
+<div class="endpoint-box">
+    <p><span class="method-delete">DELETE</span> <code>/api/roster/:id</code> <span class="access-badge badge-hr">HR/Manager Only</span></p>
+    <p><strong>Purpose:</strong> Delete a roster</p>
+    <p><strong>Auth:</strong> JWT Token + HR/Manager role</p>
+</div>
+
+<h2>3. Shift Management</h2>
+
+<h3>3.1 Add Shift for Specific Date</h3>
+
+<div class="endpoint-box">
+    <p><span class="method-post">POST</span> <code>/api/roster/shift</code> <span class="access-badge badge-hr">HR/Manager Only</span></p>
+    <p><strong>Purpose:</strong> Add shift timing for a particular employee for a particular date</p>
+    <p><strong>Auth:</strong> JWT Token + HR/Manager role</p>
+</div>
+
+<h4>Request Body:</h4>
+<pre>
+{
+  "employee_id": 1,
+  "date": "2025-01-15",
+  "shift_start": "09:00AM",
+  "shift_end": "06:00PM",
+  "is_week_off": false
+}
+</pre>
+
+<h4>Response:</h4>
+<pre>
+{
+  "success": true,
+  "message": "Shift added successfully",
+  "data": {
+    "id": 123,
+    "roster_id": 1,
+    "day": "Wednesday",
+    "date": "2025-01-15",
+    "shift_start": "09:00AM",
+    "shift_end": "06:00PM",
+    "is_week_off": false
+  }
+}
+</pre>
+
+<div class="note">
+    <strong>Note:</strong> If a schedule already exists for the specified date, it will be updated. 
+    If no roster exists for the employee, one will be created automatically.
+</div>
+
+<h3>3.2 Repeat Shift for Period</h3>
+
+<div class="endpoint-box">
+    <p><span class="method-post">POST</span> <code>/api/roster/repeat-shift</code> <span class="access-badge badge-hr">HR/Manager Only</span></p>
+    <p><strong>Purpose:</strong> Repeat shift timings for 1 week, 1 month, or 3 months</p>
+    <p><strong>Auth:</strong> JWT Token + HR/Manager role</p>
+</div>
+
+<h4>Request Body:</h4>
+<pre>
+{
+  "employee_id": 1,
+  "start_date": "2025-01-01",
+  "shift_start": "09:00AM",
+  "shift_end": "06:00PM",
+  "is_week_off": false,
+  "duration": "1 month"
+}
+</pre>
+
+<h4>Duration Options:</h4>
+<table>
+    <tr>
+        <th>Value</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td><code>"1 week"</code></td>
+        <td>7 days from start_date</td>
+    </tr>
+    <tr>
+        <td><code>"1 month"</code></td>
+        <td>1 month from start_date</td>
+    </tr>
+    <tr>
+        <td><code>"3 months"</code></td>
+        <td>3 months from start_date</td>
+    </tr>
+</table>
+
+<h4>Response:</h4>
+<pre>
+{
+  "success": true,
+  "message": "Shift repeated successfully for 1 month",
+  "data": {
+    "employee_id": 1,
+    "start_date": "2025-01-01",
+    "end_date": "2025-01-31",
+    "duration": "1 month",
+    "schedules_created": 31
+  }
+}
+</pre>
+
+<div class="warning">
+    <strong>Warning:</strong> This will delete any existing schedules for the specified date range and create new ones.
+</div>
+
+<h3>3.3 Update Schedule Entry</h3>
+
+<div class="endpoint-box">
+    <p><span class="method-put">PUT</span> <code>/api/roster/schedule/:schedule_id</code> <span class="access-badge badge-hr">HR/Manager Only</span></p>
+    <p><strong>Purpose:</strong> Update a specific schedule entry</p>
+    <p><strong>Auth:</strong> JWT Token + HR/Manager role</p>
+</div>
+
+<h4>Request Body:</h4>
+<pre>
+{
+  "date": "2025-01-15",
+  "shift_start": "10:00AM",
+  "shift_end": "07:00PM",
+  "is_week_off": false
+}
+</pre>
+
+<h3>3.4 Delete Schedule Entry</h3>
+
+<div class="endpoint-box">
+    <p><span class="method-delete">DELETE</span> <code>/api/roster/schedule/:schedule_id</code> <span class="access-badge badge-hr">HR/Manager Only</span></p>
+    <p><strong>Purpose:</strong> Delete a specific schedule entry</p>
+    <p><strong>Auth:</strong> JWT Token + HR/Manager role</p>
+</div>
+
+<h2>4. Excel Upload</h2>
+
+<h3>4.1 Upload Roster from Excel</h3>
+
+<div class="endpoint-box">
+    <p><span class="method-post">POST</span> <code>/api/roster/upload-excel</code> <span class="access-badge badge-hr">HR/Manager Only</span></p>
+    <p><strong>Purpose:</strong> Upload roster from Excel file (.xlsx, .xls, .csv)</p>
+    <p><strong>Auth:</strong> JWT Token + HR/Manager role</p>
+    <p><strong>Content-Type:</strong> multipart/form-data</p>
+</div>
+
+<h4>Request Parameters:</h4>
+<table>
+    <tr>
+        <th>Parameter</th>
+        <th>Type</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td><code>file</code></td>
+        <td>file</td>
+        <td>Excel file (.xlsx, .xls, .csv)</td>
+    </tr>
+    <tr>
+        <td><code>duration</code></td>
+        <td>string</td>
+        <td>Duration: "1 week", "1 month", or "3 months"</td>
+    </tr>
+    <tr>
+        <td><code>start_date</code></td>
+        <td>string (YYYY-MM-DD)</td>
+        <td>Start date for the roster period</td>
+    </tr>
+</table>
+
+<h4>Excel File Format:</h4>
+<p>The Excel file should contain the following columns (case-insensitive, various formats supported):</p>
+<table>
+    <tr>
+        <th>Column Name</th>
+        <th>Description</th>
+        <th>Required</th>
+    </tr>
+    <tr>
+        <td><code>employee_id</code> or <code>Employee ID</code> or <code>Employee_ID</code></td>
+        <td>Employee ID</td>
+        <td>Yes*</td>
+    </tr>
+    <tr>
+        <td><code>employee_code</code> or <code>Employee Code</code></td>
+        <td>Employee Code (alternative to employee_id)</td>
+        <td>Yes*</td>
+    </tr>
+    <tr>
+        <td><code>date</code> or <code>Date</code></td>
+        <td>Specific date (optional - if provided, only that date will be processed)</td>
+        <td>No</td>
+    </tr>
+    <tr>
+        <td><code>shift_start</code> or <code>Shift Start</code> or <code>Shift Start Time</code></td>
+        <td>Shift start time (e.g., "09:00AM")</td>
+        <td>No</td>
+    </tr>
+    <tr>
+        <td><code>shift_end</code> or <code>Shift End</code> or <code>Shift End Time</code></td>
+        <td>Shift end time (e.g., "06:00PM")</td>
+        <td>No</td>
+    </tr>
+    <tr>
+        <td><code>is_week_off</code> or <code>Week Off</code> or <code>Is Week Off</code></td>
+        <td>Week off flag (true/false/Yes/No/1/0)</td>
+        <td>No</td>
+    </tr>
+</table>
+
+<p><em>* Either employee_id or employee_code is required</em></p>
+
+<h4>Example Excel Data:</h4>
+<table>
+    <tr>
+        <th>employee_id</th>
+        <th>date</th>
+        <th>shift_start</th>
+        <th>shift_end</th>
+        <th>is_week_off</th>
+    </tr>
+    <tr>
+        <td>1</td>
+        <td>2025-01-15</td>
+        <td>09:00AM</td>
+        <td>06:00PM</td>
+        <td>false</td>
+    </tr>
+    <tr>
+        <td>2</td>
+        <td></td>
+        <td>10:00AM</td>
+        <td>07:00PM</td>
+        <td>false</td>
+    </tr>
+    <tr>
+        <td>3</td>
+        <td></td>
+        <td></td>
+        <td></td>
+        <td>true</td>
+    </tr>
+</table>
+
+<div class="note">
+    <strong>Processing Logic:</strong>
+    <ul>
+        <li>If <code>date</code> is provided in a row, only that specific date will be processed for that employee</li>
+        <li>If <code>date</code> is not provided, schedules will be created for all dates in the duration period</li>
+        <li>Employee matching is done by <code>employee_id</code> or <code>employee_code</code></li>
+        <li>Existing schedules for the date range will be deleted and replaced</li>
+    </ul>
+</div>
+
+<h4>Response:</h4>
+<pre>
+{
+  "success": true,
+  "message": "Processed 3 employees, 0 failed",
+  "data": {
+    "duration": "1 month",
+    "start_date": "2025-01-01",
+    "end_date": "2025-01-31",
+    "results": [
+      {
+        "employee_id": 1,
+        "employee_name": "John Doe",
+        "schedules_created": 1
+      },
+      {
+        "employee_id": 2,
+        "employee_name": "Jane Smith",
+        "schedules_created": 31
+      }
+    ],
+    "errors": []
+  }
+}
+</pre>
+
+<h2>5. Bulk Operations</h2>
+
+<h3>5.1 Bulk Create</h3>
+
+<div class="endpoint-box">
+    <p><span class="method-post">POST</span> <code>/api/roster/bulk</code> <span class="access-badge badge-hr">HR/Manager Only</span></p>
+    <p><strong>Purpose:</strong> Create multiple rosters at once</p>
+    <p><strong>Auth:</strong> JWT Token + HR/Manager role</p>
+</div>
+
+<h3>5.2 Bulk Update</h3>
+
+<div class="endpoint-box">
+    <p><span class="method-put">PUT</span> <code>/api/roster/bulk</code> <span class="access-badge badge-hr">HR/Manager Only</span></p>
+    <p><strong>Purpose:</strong> Update multiple rosters at once</p>
+    <p><strong>Auth:</strong> JWT Token + HR/Manager role</p>
+</div>
+
+<h3>5.3 Bulk Delete</h3>
+
+<div class="endpoint-box">
+    <p><span class="method-delete">DELETE</span> <code>/api/roster/bulk</code> <span class="access-badge badge-hr">HR/Manager Only</span></p>
+    <p><strong>Purpose:</strong> Delete multiple rosters</p>
+    <p><strong>Auth:</strong> JWT Token + HR/Manager role</p>
+</div>
+
+<h4>Request Body:</h4>
+<pre>
+{
+  "ids": [1, 2, 3]
+}
+</pre>
+
+<h2>6. Database Tables</h2>
+
+<table>
+    <tr>
+        <th>Table</th>
+        <th>Purpose</th>
+    </tr>
+    <tr>
+        <td><code>employee_rosters</code></td>
+        <td>Roster assignments (one per employee, unique constraint on employee_id)</td>
+    </tr>
+    <tr>
+        <td><code>roster_schedules</code></td>
+        <td>Daily schedule entries (can have multiple entries per roster for different dates)</td>
+    </tr>
+</table>
+
+<h2>7. Schedule Format</h2>
+
+<div class="note">
+    <strong>Shift Time Format:</strong>
+    <ul>
+        <li><code>09:00AM</code> - 9 AM</li>
+        <li><code>06:00PM</code> - 6 PM</li>
+        <li><code>10:30AM</code> - 10:30 AM</li>
+        <li><code>null</code> - Week off day or no shift</li>
+    </ul>
+</div>
+
+<h3>7.1 Schedule Fields</h3>
+<table>
+    <tr>
+        <th>Field</th>
+        <th>Type</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td><code>day</code></td>
+        <td>string</td>
+        <td>Day name (Monday, Tuesday, etc.) - auto-generated from date</td>
+    </tr>
+    <tr>
+        <td><code>date</code></td>
+        <td>date/null</td>
+        <td>Specific date (required for date-based schedules)</td>
+    </tr>
+    <tr>
+        <td><code>shift_start</code></td>
+        <td>string/null</td>
+        <td>Shift start time (e.g., "09:00AM")</td>
+    </tr>
+    <tr>
+        <td><code>shift_end</code></td>
+        <td>string/null</td>
+        <td>Shift end time (e.g., "06:00PM")</td>
+    </tr>
+    <tr>
+        <td><code>is_week_off</code></td>
+        <td>boolean</td>
+        <td>True if this is a day off (shift_start and shift_end will be null)</td>
+    </tr>
+</table>
+
+<h2>8. Access Control</h2>
+
+<div class="info">
+    <strong>Role-Based Access:</strong>
+    <ul>
+        <li><strong>HR & Managers:</strong> Full access to all endpoints (create, update, delete, upload)</li>
+        <li><strong>Employees:</strong> Read-only access (GET endpoints only)</li>
+    </ul>
+    <p><strong>Manager Detection:</strong> Users are considered managers if they:</p>
+    <ul>
+        <li>Have HR or Admin role</li>
+        <li>Have roster:manage permission</li>
+        <li>Are assigned as team manager or team lead in the teams table</li>
+    </ul>
+</div>
+
+<h2>9. Error Responses</h2>
+
+<h3>Common Error Codes:</h3>
+<table>
+    <tr>
+        <th>Status Code</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td>400</td>
+        <td>Bad Request - Invalid input data</td>
+    </tr>
+    <tr>
+        <td>401</td>
+        <td>Unauthorized - Missing or invalid JWT token</td>
+    </tr>
+    <tr>
+        <td>403</td>
+        <td>Forbidden - Insufficient permissions (not HR/Manager)</td>
+    </tr>
+    <tr>
+        <td>404</td>
+        <td>Not Found - Roster or employee not found</td>
+    </tr>
+    <tr>
+        <td>500</td>
+        <td>Internal Server Error</td>
+    </tr>
+</table>
+
+<h4>Example Error Response:</h4>
+<pre>
+{
+  "success": false,
+  "error": "Employee not found"
+}
+</pre>
+
+<hr>
+
+<div style="text-align: center; margin-top: 40px; color: #666;">
+    <p><strong>HRMS Roster API Documentation</strong></p>
+    <p>Version 2.0 | January 2025</p>
+</div>
+
+</body>
+</html>

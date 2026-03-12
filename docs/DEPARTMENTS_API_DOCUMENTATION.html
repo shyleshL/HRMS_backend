@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Departments Module API Documentation - HRMS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #fff;
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #9b59b6;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        h2 {
+            color: #8e44ad;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            border-left: 4px solid #9b59b6;
+            padding-left: 10px;
+        }
+        h3 {
+            color: #27ae60;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        h4 {
+            color: #2980b9;
+            margin-top: 15px;
+            margin-bottom: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background: #9b59b6;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', monospace;
+            font-size: 13px;
+            color: #c7254e;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+        .endpoint-box {
+            background: #f5eef8;
+            border: 1px solid #9b59b6;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .method-get { color: #27ae60; font-weight: bold; }
+        .method-post { color: #f39c12; font-weight: bold; }
+        .method-put { color: #3498db; font-weight: bold; }
+        .method-delete { color: #e74c3c; font-weight: bold; }
+        .note {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .info {
+            background: #d1ecf1;
+            border: 1px solid #17a2b8;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .warning {
+            background: #f8d7da;
+            border: 1px solid #dc3545;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #28a745;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .diagram {
+            background: #f8f9fa;
+            border: 2px dashed #6c757d;
+            padding: 15px;
+            margin: 15px 0;
+            font-family: 'Consolas', monospace;
+            white-space: pre;
+            overflow-x: auto;
+            font-size: 11px;
+        }
+        .page-break {
+            page-break-after: always;
+        }
+        .toc {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-bottom: 30px;
+        }
+        .toc ul {
+            list-style: none;
+            padding-left: 20px;
+        }
+        .toc a {
+            color: #9b59b6;
+            text-decoration: none;
+        }
+        .toc a:hover {
+            text-decoration: underline;
+        }
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 12px;
+            color: #666;
+        }
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 11px;
+            font-weight: bold;
+            margin-left: 5px;
+        }
+        .badge-required { background: #e74c3c; color: white; }
+        .badge-optional { background: #3498db; color: white; }
+        .badge-pk { background: #f39c12; color: white; }
+        .badge-fk { background: #9b59b6; color: white; }
+        @media print {
+            body {
+                padding: 0;
+                font-size: 11px;
+            }
+            pre {
+                font-size: 10px;
+            }
+            .no-print {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header-info">
+    <span>HRMS Departments Module Documentation</span>
+    <span>Version 1.0 | December 2025</span>
+</div>
+
+<h1>🏢 Departments Module API Documentation</h1>
+<p><strong>Backend HRMS - PostgreSQL Implementation</strong></p>
+
+<div class="toc">
+    <h3>📑 Table of Contents</h3>
+    <ul>
+        <li><a href="#overview">1. Module Overview</a></li>
+        <li><a href="#schema">2. Database Schema</a></li>
+        <li><a href="#relationships">3. Relationships & Foreign Keys</a></li>
+        <li><a href="#endpoints">4. API Endpoints</a></li>
+        <li><a href="#examples">5. API Usage Examples</a></li>
+        <li><a href="#responses">6. Response Formats</a></li>
+        <li><a href="#business-rules">7. Business Rules</a></li>
+        <li><a href="#sample-data">8. Sample Data</a></li>
+        <li><a href="#errors">9. Error Handling</a></li>
+    </ul>
+</div>
+
+<div class="page-break"></div>
+
+<!-- SECTION 1: OVERVIEW -->
+<h2 id="overview">1. Module Overview</h2>
+
+<h3>1.1 What is the Departments Module?</h3>
+<p>The Departments module manages organizational structure by:</p>
+<ul>
+    <li>Creating and managing company departments</li>
+    <li>Assigning department heads (from users table)</li>
+    <li>Grouping employees under departments</li>
+    <li>Tracking active/inactive department status</li>
+    <li>Providing employee counts per department</li>
+</ul>
+
+<h3>1.2 Key Features</h3>
+<table>
+    <tr>
+        <th>Feature</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td>CRUD Operations</td>
+        <td>Create, Read, Update, Delete departments</td>
+    </tr>
+    <tr>
+        <td>Department Head</td>
+        <td>Assign a user as department head</td>
+    </tr>
+    <tr>
+        <td>Employee Grouping</td>
+        <td>Employees belong to one department</td>
+    </tr>
+    <tr>
+        <td>Employee Count</td>
+        <td>API returns count of active employees</td>
+    </tr>
+    <tr>
+        <td>Soft Delete</td>
+        <td>Can deactivate instead of delete</td>
+    </tr>
+    <tr>
+        <td>Delete Protection</td>
+        <td>Cannot delete department with active employees</td>
+    </tr>
+</table>
+
+<h3>1.3 Files Involved</h3>
+<table>
+    <tr>
+        <th>File</th>
+        <th>Path</th>
+        <th>Purpose</th>
+    </tr>
+    <tr>
+        <td>Schema</td>
+        <td><code>prisma/schema.prisma</code></td>
+        <td>Database table definition</td>
+    </tr>
+    <tr>
+        <td>Controller</td>
+        <td><code>controllers/departmentController.js</code></td>
+        <td>Business logic</td>
+    </tr>
+    <tr>
+        <td>Routes</td>
+        <td><code>routes/departmentRoutes.js</code></td>
+        <td>API endpoint definitions</td>
+    </tr>
+</table>
+
+<div class="page-break"></div>
+
+<!-- SECTION 2: SCHEMA -->
+<h2 id="schema">2. Database Schema</h2>
+
+<h3>2.1 Table: <code>departments</code></h3>
+
+<table>
+    <tr>
+        <th>Column</th>
+        <th>Type</th>
+        <th>Constraints</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td><code>id</code> <span class="badge badge-pk">PK</span></td>
+        <td>INTEGER</td>
+        <td>PRIMARY KEY, AUTO INCREMENT</td>
+        <td>Unique department identifier</td>
+    </tr>
+    <tr>
+        <td><code>name</code> <span class="badge badge-required">Required</span></td>
+        <td>VARCHAR(255)</td>
+        <td>NOT NULL</td>
+        <td>Department name</td>
+    </tr>
+    <tr>
+        <td><code>description</code> <span class="badge badge-optional">Optional</span></td>
+        <td>TEXT</td>
+        <td>NULLABLE</td>
+        <td>Department description</td>
+    </tr>
+    <tr>
+        <td><code>head_id</code> <span class="badge badge-fk">FK</span></td>
+        <td>INTEGER</td>
+        <td>NULLABLE, FK → users.id</td>
+        <td>User ID of department head</td>
+    </tr>
+    <tr>
+        <td><code>is_active</code></td>
+        <td>BOOLEAN</td>
+        <td>DEFAULT true</td>
+        <td>Active/inactive status</td>
+    </tr>
+    <tr>
+        <td><code>created_at</code></td>
+        <td>TIMESTAMP</td>
+        <td>DEFAULT now()</td>
+        <td>Record creation time</td>
+    </tr>
+    <tr>
+        <td><code>updated_at</code></td>
+        <td>TIMESTAMP</td>
+        <td>DEFAULT now()</td>
+        <td>Last update time</td>
+    </tr>
+</table>
+
+<h3>2.2 Prisma Schema Definition</h3>
+<pre>
+model departments {
+  id          Int         @id @default(autoincrement())
+  name        String      @db.VarChar(255)
+  description String?
+  head_id     Int?
+  is_active   Boolean?    @default(true)
+  created_at  DateTime?   @default(now()) @db.Timestamp(6)
+  updated_at  DateTime?   @default(now()) @db.Timestamp(6)
+  
+  // Relations
+  users       users?      @relation(fields: [head_id], references: [id], 
+                                   onDelete: NoAction, onUpdate: NoAction)
+  employees   employees[]
+}
+</pre>
+
+<h3>2.3 SQL CREATE Statement</h3>
+<pre>
+CREATE TABLE departments (
+    id          SERIAL PRIMARY KEY,
+    name        VARCHAR(255) NOT NULL,
+    description TEXT,
+    head_id     INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    is_active   BOOLEAN DEFAULT true,
+    created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX idx_departments_head_id ON departments(head_id);
+CREATE INDEX idx_departments_is_active ON departments(is_active);
+</pre>
+
+<div class="page-break"></div>
+
+<!-- SECTION 3: RELATIONSHIPS -->
+<h2 id="relationships">3. Relationships & Foreign Keys</h2>
+
+<h3>3.1 Entity Relationship Diagram</h3>
+<div class="diagram">
+┌─────────────────────────────────────────────────────────────────────────┐
+│                              DEPARTMENTS                                 │
+│                                                                         │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │ id: 1 (PK)                                                      │   │
+│  │ name: "Human Resources"                                         │   │
+│  │ description: "HR department"                                    │   │
+│  │ head_id: 1 ──────────────────────┐                              │   │
+│  │ is_active: true                  │                              │   │
+│  └──────────────────────────────────│──────────────────────────────┘   │
+│                                     │                                   │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │ id: 2 (PK)                       │                              │   │
+│  │ name: "Engineering"              │                              │   │
+│  │ description: "Dev team"          │                              │   │
+│  │ head_id: 1 ──────────────────────┤  (Same head for both)        │   │
+│  │ is_active: true                  │                              │   │
+│  └──────────────────────────────────│──────────────────────────────┘   │
+│                                     │                                   │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │ id: 3 (PK)                       │                              │   │
+│  │ name: "Finance"                  │                              │   │
+│  │ description: "Accounting"        │                              │   │
+│  │ head_id: NULL ───────────────────┼── (No head assigned)         │   │
+│  │ is_active: true                  │                              │   │
+│  └──────────────────────────────────│──────────────────────────────┘   │
+└─────────────────────────────────────│───────────────────────────────────┘
+                                      │
+                    ┌─────────────────┘
+                    │ FOREIGN KEY: head_id → users.id
+                    ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                                 USERS                                    │
+│                                                                         │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │ id: 1 (PK) ◄─────────────────────┘                              │   │
+│  │ email: admin@hrms.com                                           │   │
+│  │ role: admin                                                     │   │
+│  └─────────────────────────────────────────────────────────────────┘   │
+│                                                                         │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │ id: 2 (PK)                                                      │   │
+│  │ email: shylesh@hrms.com                                         │   │
+│  │ role: employee                                                  │   │
+│  └─────────────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────────┘
+          │                    │
+          │ user_id            │ user_id
+          ▼                    ▼
+┌─────────────────────────────────────────────────────────────────────────┐
+│                              EMPLOYEES                                   │
+│                                                                         │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │ id: 1 (PK)                                                      │   │
+│  │ user_id: 1 (FK → users)                                         │   │
+│  │ first_name: "Admin"                                             │   │
+│  │ last_name: "User"                                               │   │
+│  │ department_id: 1 ─────────────────► FK → departments.id         │   │
+│  │ position: "HR Manager"                                          │   │
+│  └─────────────────────────────────────────────────────────────────┘   │
+│                                                                         │
+│  ┌─────────────────────────────────────────────────────────────────┐   │
+│  │ id: 2 (PK)                                                      │   │
+│  │ user_id: 2 (FK → users)                                         │   │
+│  │ first_name: "Shylesh"                                           │   │
+│  │ last_name: "Kumar"                                              │   │
+│  │ department_id: 2 ─────────────────► FK → departments.id         │   │
+│  │ position: "Developer"                                           │   │
+│  └─────────────────────────────────────────────────────────────────┘   │
+└─────────────────────────────────────────────────────────────────────────┘
+</div>
+
+<h3>3.2 Relationship Summary</h3>
+<table>
+    <tr>
+        <th>Relationship</th>
+        <th>Type</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td><code>departments</code> → <code>users</code></td>
+        <td>Many-to-One</td>
+        <td>Many departments can have the same head (user)</td>
+    </tr>
+    <tr>
+        <td><code>departments</code> → <code>employees</code></td>
+        <td>One-to-Many</td>
+        <td>One department has many employees</td>
+    </tr>
+    <tr>
+        <td><code>head_id</code> → <code>users.id</code></td>
+        <td>Foreign Key</td>
+        <td>Department head must be a valid user</td>
+    </tr>
+    <tr>
+        <td><code>employees.department_id</code> → <code>departments.id</code></td>
+        <td>Foreign Key</td>
+        <td>Employee belongs to one department</td>
+    </tr>
+</table>
+
+<div class="page-break"></div>
+
+<!-- SECTION 4: ENDPOINTS -->
+<h2 id="endpoints">4. API Endpoints</h2>
+
+<h3>4.1 Endpoints Summary</h3>
+<table>
+    <tr>
+        <th>Method</th>
+        <th>Endpoint</th>
+        <th>Auth</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td><span class="method-get">GET</span></td>
+        <td><code>/api/departments</code></td>
+        <td>JWT</td>
+        <td>Get all departments</td>
+    </tr>
+    <tr>
+        <td><span class="method-get">GET</span></td>
+        <td><code>/api/departments/:id</code></td>
+        <td>JWT</td>
+        <td>Get department by ID with employees</td>
+    </tr>
+    <tr>
+        <td><span class="method-post">POST</span></td>
+        <td><code>/api/departments</code></td>
+        <td>JWT + HR/Admin</td>
+        <td>Create new department</td>
+    </tr>
+    <tr>
+        <td><span class="method-put">PUT</span></td>
+        <td><code>/api/departments/:id</code></td>
+        <td>JWT + HR/Admin</td>
+        <td>Update department</td>
+    </tr>
+    <tr>
+        <td><span class="method-delete">DELETE</span></td>
+        <td><code>/api/departments/:id</code></td>
+        <td>JWT + HR/Admin</td>
+        <td>Delete department</td>
+    </tr>
+    <tr>
+        <td><span class="method-get">GET</span></td>
+        <td><code>/api/departments/teams?name=Engineering</code></td>
+        <td>JWT</td>
+        <td>Get all teams by department name</td>
+    </tr>
+    <tr>
+        <td><span class="method-get">GET</span></td>
+        <td><code>/api/departments/teams/:teamId</code></td>
+        <td>JWT</td>
+        <td>Get team details with all members (manager, teamlead, employees)</td>
+    </tr>
+</table>
+
+<h3>4.2 Endpoint Details</h3>
+
+<div class="endpoint-box">
+    <h4><span class="method-get">GET</span> <code>/api/departments</code></h4>
+    <p><strong>Description:</strong> Retrieve all departments with head info and employee count</p>
+    <p><strong>Authentication:</strong> JWT Token required</p>
+    <p><strong>Query Parameters:</strong></p>
+    <table>
+        <tr>
+            <th>Parameter</th>
+            <th>Type</th>
+            <th>Default</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><code>is_active</code></td>
+            <td>string</td>
+            <td>"all"</td>
+            <td>"true", "false", or "all"</td>
+        </tr>
+    </table>
+</div>
+
+<div class="endpoint-box">
+    <h4><span class="method-get">GET</span> <code>/api/departments/:id</code></h4>
+    <p><strong>Description:</strong> Get single department with all its employees</p>
+    <p><strong>Authentication:</strong> JWT Token required</p>
+    <p><strong>URL Parameters:</strong></p>
+    <table>
+        <tr>
+            <th>Parameter</th>
+            <th>Type</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><code>id</code></td>
+            <td>integer</td>
+            <td>Department ID</td>
+        </tr>
+    </table>
+</div>
+
+<div class="endpoint-box">
+    <h4><span class="method-post">POST</span> <code>/api/departments</code></h4>
+    <p><strong>Description:</strong> Create a new department</p>
+    <p><strong>Authentication:</strong> JWT Token + HR/Admin role required</p>
+    <p><strong>Request Body:</strong></p>
+    <table>
+        <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>Required</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><code>name</code></td>
+            <td>string</td>
+            <td>Yes</td>
+            <td>Department name (unique)</td>
+        </tr>
+        <tr>
+            <td><code>description</code></td>
+            <td>string</td>
+            <td>No</td>
+            <td>Department description</td>
+        </tr>
+        <tr>
+            <td><code>head_id</code></td>
+            <td>integer</td>
+            <td>No</td>
+            <td>User ID of department head</td>
+        </tr>
+    </table>
+</div>
+
+<div class="endpoint-box">
+    <h4><span class="method-put">PUT</span> <code>/api/departments/:id</code></h4>
+    <p><strong>Description:</strong> Update an existing department</p>
+    <p><strong>Authentication:</strong> JWT Token + HR/Admin role required</p>
+    <p><strong>Request Body:</strong> (all fields optional)</p>
+    <table>
+        <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><code>name</code></td>
+            <td>string</td>
+            <td>New department name</td>
+        </tr>
+        <tr>
+            <td><code>description</code></td>
+            <td>string</td>
+            <td>New description</td>
+        </tr>
+        <tr>
+            <td><code>head_id</code></td>
+            <td>integer|null</td>
+            <td>New head user ID (or null to remove)</td>
+        </tr>
+        <tr>
+            <td><code>is_active</code></td>
+            <td>boolean</td>
+            <td>Active status</td>
+        </tr>
+    </table>
+</div>
+
+<div class="endpoint-box">
+    <h4><span class="method-delete">DELETE</span> <code>/api/departments/:id</code></h4>
+    <p><strong>Description:</strong> Delete a department</p>
+    <p><strong>Authentication:</strong> JWT Token + HR/Admin role required</p>
+    <div class="warning">
+        <strong>⚠️ Restriction:</strong> Cannot delete department that has active employees. 
+        Reassign or deactivate employees first.
+    </div>
+</div>
+
+<div class="endpoint-box">
+    <h4><span class="method-get">GET</span> <code>/api/departments/teams</code></h4>
+    <p><strong>Description:</strong> Get all teams belonging to a department by department name</p>
+    <p><strong>Authentication:</strong> JWT Token required</p>
+    <p><strong>Query Parameters:</strong></p>
+    <table>
+        <tr>
+            <th>Parameter</th>
+            <th>Type</th>
+            <th>Required</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><code>name</code></td>
+            <td>string</td>
+            <td>Yes</td>
+            <td>Department name (case-insensitive)</td>
+        </tr>
+    </table>
+    <p><strong>Response:</strong> Returns department info and array of teams with manager, teamlead, and employee count</p>
+</div>
+
+<div class="endpoint-box">
+    <h4><span class="method-get">GET</span> <code>/api/departments/teams/:teamId</code></h4>
+    <p><strong>Description:</strong> Get complete team details including all members (manager, teamlead, and all employees)</p>
+    <p><strong>Authentication:</strong> JWT Token required</p>
+    <p><strong>URL Parameters:</strong></p>
+    <table>
+        <tr>
+            <th>Parameter</th>
+            <th>Type</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><code>teamId</code></td>
+            <td>integer</td>
+            <td>Team ID</td>
+        </tr>
+    </table>
+    <p><strong>Response:</strong> Returns complete team object with department info, manager details, teamlead details, and all employees</p>
+</div>
+
+<div class="page-break"></div>
+
+<!-- SECTION 5: EXAMPLES -->
+<h2 id="examples">5. API Usage Examples</h2>
+
+<h3>5.1 Get All Departments</h3>
+<pre>
+curl -X GET "http://localhost:5000/api/departments" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+</pre>
+
+<p><strong>With filter:</strong></p>
+<pre>
+curl -X GET "http://localhost:5000/api/departments?is_active=true" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+</pre>
+
+<h3>5.2 Get Department by ID</h3>
+<pre>
+curl -X GET "http://localhost:5000/api/departments/1" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+</pre>
+
+<h3>5.3 Create New Department</h3>
+<pre>
+curl -X POST "http://localhost:5000/api/departments" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Marketing",
+    "description": "Marketing and brand management team",
+    "head_id": 1
+  }'
+</pre>
+
+<h3>5.4 Update Department</h3>
+<pre>
+curl -X PUT "http://localhost:5000/api/departments/2" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Engineering & Development",
+    "description": "Updated description for engineering",
+    "head_id": 2
+  }'
+</pre>
+
+<h3>5.5 Get Teams by Department Name</h3>
+<pre>
+curl -X GET "http://localhost:5000/api/departments/teams?name=Engineering" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+</pre>
+
+<h3>5.6 Get Team Details with All Members</h3>
+<pre>
+curl -X GET "http://localhost:5000/api/departments/teams/1" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+</pre>
+
+<h3>5.5 Deactivate Department (Soft Delete)</h3>
+<pre>
+curl -X PUT "http://localhost:5000/api/departments/3" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "is_active": false
+  }'
+</pre>
+
+<h3>5.6 Delete Department</h3>
+<pre>
+curl -X DELETE "http://localhost:5000/api/departments/4" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+</pre>
+
+<div class="page-break"></div>
+
+<!-- SECTION 6: RESPONSES -->
+<h2 id="responses">6. Response Formats</h2>
+
+<h3>6.1 Get All Departments Response</h3>
+<pre>
+{
+  "departments": [
+    {
+      "id": 1,
+      "name": "Human Resources",
+      "description": "HR department handling recruitment and employee relations",
+      "head_id": 1,
+      "is_active": true,
+      "created_at": "2025-12-17T10:00:00.000Z",
+      "updated_at": "2025-12-17T10:00:00.000Z",
+      "head_email": "admin@hrms.com",
+      "head_name": "Admin User",
+      "employee_count": 1
+    },
+    {
+      "id": 2,
+      "name": "Engineering",
+      "description": "Software development and technical team",
+      "head_id": 1,
+      "is_active": true,
+      "created_at": "2025-12-17T10:00:00.000Z",
+      "updated_at": "2025-12-17T10:00:00.000Z",
+      "head_email": "admin@hrms.com",
+      "head_name": "Admin User",
+      "employee_count": 1
+    },
+    {
+      "id": 3,
+      "name": "Finance",
+      "description": "Financial operations and accounting",
+      "head_id": null,
+      "is_active": true,
+      "created_at": "2025-12-17T10:00:00.000Z",
+      "updated_at": "2025-12-17T10:00:00.000Z",
+      "head_email": null,
+      "head_name": null,
+      "employee_count": 0
+    }
+  ]
+}
+</pre>
+
+<h3>6.2 Get Department by ID Response</h3>
+<pre>
+{
+  "department": {
+    "id": 2,
+    "name": "Engineering",
+    "description": "Software development and technical team",
+    "head_id": 1,
+    "is_active": true,
+    "created_at": "2025-12-17T10:00:00.000Z",
+    "updated_at": "2025-12-17T10:00:00.000Z",
+    "head_email": "admin@hrms.com",
+    "head_name": "Admin User"
+  },
+  "employees": [
+    {
+      "id": 2,
+      "employee_code": "EMP002",
+      "first_name": "Shylesh",
+      "last_name": "Kumar",
+      "email": "shylesh@hrms.com",
+      "position": "Software Developer",
+      "is_active": true
+    }
+  ]
+}
+</pre>
+
+<h3>6.3 Create Department Response</h3>
+<pre>
+{
+  "message": "Department created successfully",
+  "department": {
+    "id": 4,
+    "name": "Marketing",
+    "description": "Marketing and brand management team",
+    "head_id": 1,
+    "is_active": true,
+    "created_at": "2025-12-17T12:00:00.000Z",
+    "updated_at": "2025-12-17T12:00:00.000Z"
+  }
+}
+</pre>
+
+<h3>6.4 Update Department Response</h3>
+<pre>
+{
+  "message": "Department updated successfully",
+  "department": {
+    "id": 2,
+    "name": "Engineering & Development",
+    "description": "Updated description for engineering",
+    "head_id": 2,
+    "is_active": true,
+    "created_at": "2025-12-17T10:00:00.000Z",
+    "updated_at": "2025-12-17T12:30:00.000Z"
+  }
+}
+</pre>
+
+<h3>6.5 Delete Department Response</h3>
+<pre>
+{
+  "message": "Department deleted successfully"
+}
+</pre>
+
+<div class="page-break"></div>
+
+<!-- SECTION 7: BUSINESS RULES -->
+<h2 id="business-rules">7. Business Rules</h2>
+
+<table>
+    <tr>
+        <th>Rule</th>
+        <th>Description</th>
+        <th>Implementation</th>
+    </tr>
+    <tr>
+        <td><strong>Unique Name</strong></td>
+        <td>Department names must be unique</td>
+        <td>Checked before create/update</td>
+    </tr>
+    <tr>
+        <td><strong>Head is Optional</strong></td>
+        <td>Department can exist without a head</td>
+        <td><code>head_id</code> can be NULL</td>
+    </tr>
+    <tr>
+        <td><strong>Valid Head</strong></td>
+        <td>If head_id provided, must be valid user</td>
+        <td>Foreign key constraint</td>
+    </tr>
+    <tr>
+        <td><strong>Delete Protection</strong></td>
+        <td>Cannot delete with active employees</td>
+        <td>Check employee count before delete</td>
+    </tr>
+    <tr>
+        <td><strong>Soft Delete</strong></td>
+        <td>Can deactivate instead of delete</td>
+        <td>Set <code>is_active = false</code></td>
+    </tr>
+    <tr>
+        <td><strong>HR/Admin Only</strong></td>
+        <td>Create/Update/Delete restricted</td>
+        <td>Middleware: <code>requireHR</code></td>
+    </tr>
+    <tr>
+        <td><strong>Auto Timestamps</strong></td>
+        <td>Automatic created_at/updated_at</td>
+        <td>Database defaults + controller</td>
+    </tr>
+</table>
+
+<h3>7.1 Delete Protection Logic</h3>
+<div class="diagram">
+DELETE /api/departments/:id
+         │
+         ▼
+┌────────────────────────────┐
+│ Check active employee      │
+│ count for department       │
+└────────────────────────────┘
+         │
+         ├── employee_count > 0
+         │         │
+         │         ▼
+         │   ┌─────────────────────────────────┐
+         │   │ Return 400 Error:               │
+         │   │ "Cannot delete department with  │
+         │   │  active employees"              │
+         │   └─────────────────────────────────┘
+         │
+         └── employee_count = 0
+                   │
+                   ▼
+         ┌─────────────────────────────────┐
+         │ Delete department               │
+         │ Return success message          │
+         └─────────────────────────────────┘
+</div>
+
+<div class="page-break"></div>
+
+<!-- SECTION 8: SAMPLE DATA -->
+<h2 id="sample-data">8. Sample Data</h2>
+
+<h3>8.1 SQL Insert Statements</h3>
+<pre>
+-- Insert departments
+INSERT INTO departments (name, description, head_id, is_active) VALUES 
+('Human Resources', 'HR department handling recruitment and employee relations', 1, true),
+('Engineering', 'Software development and technical team', 1, true),
+('Finance', 'Financial operations and accounting', NULL, true),
+('Marketing', 'Marketing and brand management', NULL, true),
+('Operations', 'Day-to-day operations management', NULL, true);
+
+-- Verify data
+SELECT 
+    d.id,
+    d.name,
+    d.description,
+    d.head_id,
+    u.email as head_email,
+    d.is_active,
+    (SELECT COUNT(*) FROM employees WHERE department_id = d.id AND is_active = true) as employee_count
+FROM departments d
+LEFT JOIN users u ON d.head_id = u.id
+ORDER BY d.name;
+</pre>
+
+<h3>8.2 Sample Data Table</h3>
+<table>
+    <tr>
+        <th>id</th>
+        <th>name</th>
+        <th>description</th>
+        <th>head_id</th>
+        <th>is_active</th>
+    </tr>
+    <tr>
+        <td>1</td>
+        <td>Human Resources</td>
+        <td>HR department handling recruitment</td>
+        <td>1</td>
+        <td>true</td>
+    </tr>
+    <tr>
+        <td>2</td>
+        <td>Engineering</td>
+        <td>Software development team</td>
+        <td>1</td>
+        <td>true</td>
+    </tr>
+    <tr>
+        <td>3</td>
+        <td>Finance</td>
+        <td>Financial operations</td>
+        <td>NULL</td>
+        <td>true</td>
+    </tr>
+    <tr>
+        <td>4</td>
+        <td>Marketing</td>
+        <td>Brand management</td>
+        <td>NULL</td>
+        <td>true</td>
+    </tr>
+</table>
+
+<h3>8.3 Employees in Departments</h3>
+<table>
+    <tr>
+        <th>Employee</th>
+        <th>Department</th>
+        <th>Position</th>
+    </tr>
+    <tr>
+        <td>Admin User</td>
+        <td>Human Resources (id: 1)</td>
+        <td>HR Manager</td>
+    </tr>
+    <tr>
+        <td>Shylesh Kumar</td>
+        <td>Engineering (id: 2)</td>
+        <td>Software Developer</td>
+    </tr>
+</table>
+
+<div class="page-break"></div>
+
+<!-- SECTION 9: ERRORS -->
+<h2 id="errors">9. Error Handling</h2>
+
+<h3>9.1 Error Responses</h3>
+<table>
+    <tr>
+        <th>Status Code</th>
+        <th>Error</th>
+        <th>Cause</th>
+    </tr>
+    <tr>
+        <td>400</td>
+        <td>Department name is required</td>
+        <td>Missing name in POST request</td>
+    </tr>
+    <tr>
+        <td>400</td>
+        <td>Department with this name already exists</td>
+        <td>Duplicate department name</td>
+    </tr>
+    <tr>
+        <td>400</td>
+        <td>Cannot delete department with active employees</td>
+        <td>Trying to delete department with employees</td>
+    </tr>
+    <tr>
+        <td>400</td>
+        <td>No fields to update</td>
+        <td>Empty PUT request body</td>
+    </tr>
+    <tr>
+        <td>401</td>
+        <td>No token provided</td>
+        <td>Missing Authorization header</td>
+    </tr>
+    <tr>
+        <td>403</td>
+        <td>Access denied. HR or Admin role required</td>
+        <td>User not HR/Admin for protected routes</td>
+    </tr>
+    <tr>
+        <td>404</td>
+        <td>Department not found</td>
+        <td>Invalid department ID</td>
+    </tr>
+    <tr>
+        <td>500</td>
+        <td>Error fetching/creating/updating/deleting department</td>
+        <td>Server/database error</td>
+    </tr>
+</table>
+
+<h3>9.2 Error Response Format</h3>
+<pre>
+{
+  "error": "Error message here"
+}
+</pre>
+
+<h3>9.3 Example Error Responses</h3>
+
+<h4>Duplicate Name Error (400)</h4>
+<pre>
+{
+  "error": "Department with this name already exists"
+}
+</pre>
+
+<h4>Delete with Employees Error (400)</h4>
+<pre>
+{
+  "error": "Cannot delete department with active employees. Please reassign or remove employees first."
+}
+</pre>
+
+<h4>Not Found Error (404)</h4>
+<pre>
+{
+  "error": "Department not found"
+}
+</pre>
+
+<h4>Authorization Error (403)</h4>
+<pre>
+{
+  "error": "Access denied. HR or Admin role required."
+}
+</pre>
+
+<hr>
+
+<div style="text-align: center; margin-top: 40px; color: #666;">
+    <p><strong>HRMS Departments Module Documentation</strong></p>
+    <p>Version 1.0 | Generated December 2025</p>
+    <p>© HRMS System</p>
+</div>
+
+<div class="no-print" style="margin-top: 30px; padding: 20px; background: #f5eef8; border-radius: 5px;">
+    <h3>📥 How to Save as PDF</h3>
+    <ol>
+        <li>Press <strong>Ctrl + P</strong> (or Cmd + P on Mac)</li>
+        <li>Select <strong>"Save as PDF"</strong> as the destination</li>
+        <li>Click <strong>Save</strong></li>
+    </ol>
+</div>
+
+</body>
+</html>

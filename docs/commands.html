@@ -1,0 +1,37 @@
+DROP SCHEMA public CASCADE;
+CREATE SCHEMA public;
+
+npx prisma migrate deploy
+
+npx prisma generate
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+----------------------------------------------------------
+cd backend
+
+# Generate Prisma client (if schema changed)
+npx prisma generate
+
+# Deploy migrations (if you have new migrations)
+npx prisma migrate deploy
+
+# Option 1: Using npm script
+npm run seed
+
+# Option 2: Direct node command
+node scripts/seedData.js

@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Users API Documentation - HRMS</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #fff;
+        }
+        h1 { color: #2c3e50; border-bottom: 3px solid #9b59b6; padding-bottom: 10px; margin-bottom: 20px; }
+        h2 { color: #8e44ad; margin-top: 35px; margin-bottom: 15px; border-left: 4px solid #9b59b6; padding-left: 10px; }
+        h3 { color: #27ae60; margin-top: 25px; margin-bottom: 10px; }
+        h4 { color: #2980b9; margin-top: 15px; margin-bottom: 8px; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 13px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background: #9b59b6; color: white; }
+        tr:nth-child(even) { background: #f9f9f9; }
+        code { background: #ecf0f1; padding: 2px 6px; border-radius: 3px; font-family: 'Consolas', monospace; font-size: 12px; color: #c0392b; }
+        pre { background: #2c3e50; color: #ecf0f1; padding: 15px; border-radius: 5px; overflow-x: auto; margin: 10px 0; font-size: 12px; line-height: 1.4; }
+        .endpoint-box { background: #f5eef8; border: 1px solid #9b59b6; border-radius: 5px; padding: 15px; margin: 15px 0; }
+        .method-get { background: #27ae60; color: white; padding: 3px 8px; border-radius: 3px; font-weight: bold; font-size: 12px; }
+        .method-post { background: #f39c12; color: white; padding: 3px 8px; border-radius: 3px; font-weight: bold; font-size: 12px; }
+        .method-put { background: #3498db; color: white; padding: 3px 8px; border-radius: 3px; font-weight: bold; font-size: 12px; }
+        .method-delete { background: #e74c3c; color: white; padding: 3px 8px; border-radius: 3px; font-weight: bold; font-size: 12px; }
+        .info { background: #d1ecf1; border: 1px solid #17a2b8; padding: 12px; border-radius: 5px; margin: 10px 0; }
+        .warning { background: #fff3cd; border: 1px solid #ffc107; padding: 12px; border-radius: 5px; margin: 10px 0; }
+        .success { background: #d4edda; border: 1px solid #28a745; padding: 12px; border-radius: 5px; margin: 10px 0; }
+        .danger { background: #f8d7da; border: 1px solid #dc3545; padding: 12px; border-radius: 5px; margin: 10px 0; }
+        .flow-diagram { background: #f8f9fa; border: 2px solid #dee2e6; padding: 20px; border-radius: 8px; margin: 20px 0; }
+        .flow-step { display: inline-block; padding: 12px 18px; background: #9b59b6; color: white; border-radius: 25px; margin: 5px; font-size: 13px; }
+        .flow-arrow { font-size: 24px; color: #9b59b6; margin: 0 5px; vertical-align: middle; }
+        .header-info { display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 12px; color: #666; }
+        .field-group { background: #f8f9fa; padding: 15px; border-radius: 5px; margin: 10px 0; }
+        .required { color: #e74c3c; font-weight: bold; }
+        .optional { color: #7f8c8d; font-style: italic; }
+        .toc { background: #f8f9fa; padding: 20px; border-radius: 5px; margin-bottom: 30px; }
+        .toc ul { list-style: none; }
+        .toc li { margin: 8px 0; }
+        .toc a { color: #9b59b6; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+        .email-preview { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 30px; border-radius: 10px; margin: 20px 0; text-align: center; }
+    </style>
+</head>
+<body>
+
+<div class="header-info">
+    <span>HRMS User Management API</span>
+    <span>Version 1.0 | December 2025</span>
+</div>
+
+<h1>🔐 Users API Documentation</h1>
+<p><strong>Complete guide to User Management with RBAC, Welcome Emails & Password Enforcement</strong></p>
+
+<div class="toc">
+    <strong>📋 Table of Contents</strong>
+    <ul>
+        <li><a href="#overview">1. Overview & Features</a></li>
+        <li><a href="#onboarding">2. Employee Onboarding Flow</a></li>
+        <li><a href="#email">3. Welcome Email System</a></li>
+        <li><a href="#auth">4. Authentication & Password</a></li>
+        <li><a href="#crud">5. User CRUD Operations</a></li>
+        <li><a href="#hierarchy">6. Role Hierarchy</a></li>
+        <li><a href="#rbac">7. RBAC Permissions</a></li>
+        <li><a href="#errors">8. Error Responses</a></li>
+    </ul>
+</div>
+
+<h2 id="overview">1. Overview & Features</h2>
+
+<h3>1.1 Key Features</h3>
+<table>
+    <tr><th>Feature</th><th>Description</th></tr>
+    <tr><td><strong>Auto Employee Creation</strong></td><td>When user is created, employee record is automatically generated</td></tr>
+    <tr><td><strong>Welcome Email</strong></td><td>Beautiful HTML email sent with login credentials</td></tr>
+    <tr><td><strong>Password Enforcement</strong></td><td>First-time users must change password before accessing system</td></tr>
+    <tr><td><strong>Role Hierarchy</strong></td><td>HR can only create employee users, not admin users</td></tr>
+    <tr><td><strong>RBAC Integration</strong></td><td>Permission-based access control for all operations</td></tr>
+    <tr><td><strong>Status Management</strong></td><td>Activate/deactivate users (affects linked employee)</td></tr>
+</table>
+
+<h3>1.2 User Fields</h3>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>id</code></td><td>Integer</td><td>Auto-generated unique ID</td></tr>
+    <tr><td><code>email</code></td><td>String(255)</td><td>Unique email address (login credential)</td></tr>
+    <tr><td><code>password</code></td><td>String</td><td>Bcrypt hashed password</td></tr>
+    <tr><td><code>role</code></td><td>String</td><td>admin / hr / employee</td></tr>
+    <tr><td><code>role_id</code></td><td>Integer</td><td>FK to roles table</td></tr>
+    <tr><td><code>is_active</code></td><td>Boolean</td><td>Account status (default: true)</td></tr>
+    <tr><td><code>must_change_password</code></td><td>Boolean</td><td>Force password change flag (default: true)</td></tr>
+    <tr><td><code>mfa_enabled</code></td><td>Boolean</td><td>Multi-factor authentication status</td></tr>
+    <tr><td><code>created_at</code></td><td>Timestamp</td><td>Creation timestamp</td></tr>
+    <tr><td><code>updated_at</code></td><td>Timestamp</td><td>Last update timestamp</td></tr>
+</table>
+
+<h2 id="onboarding">2. Employee Onboarding Flow</h2>
+
+<h3>2.1 Complete Flow Diagram</h3>
+<div class="flow-diagram">
+    <div class="flow-step">1️⃣ HR Creates User</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">2️⃣ Employee Record Created</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">3️⃣ Welcome Email Sent 📧</div>
+    <br><br>
+    <div class="flow-step">4️⃣ Employee Logs In</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">5️⃣ Password Change Required 🔐</div>
+    <span class="flow-arrow">→</span>
+    <div class="flow-step">6️⃣ Full Access Granted ✅</div>
+</div>
+
+<h3>2.2 Step-by-Step Onboarding</h3>
+
+<div class="field-group">
+<strong>Step 1: HR/Admin Creates New User</strong>
+<pre>
+POST /api/users
+Authorization: Bearer {hr_or_admin_token}
+Content-Type: application/json
+
+{
+  "email": "john.doe@yesminds.com",
+  "first_name": "John",
+  "last_name": "Doe",
+  "role": "employee"
+}
+</pre>
+</div>
+
+<div class="field-group">
+<strong>Step 2: System Response</strong>
+<pre>
+{
+  "success": true,
+  "message": "User and employee created successfully. Welcome email sent!",
+  "user": {
+    "id": 5,
+    "email": "john.doe@yesminds.com",
+    "role": "employee",
+    "role_id": 3,
+    "is_active": true,
+    "must_change_password": true,
+    "created_at": "2025-12-23T10:00:00.000Z"
+  },
+  "employee": {
+    "id": 10,
+    "employee_code": "EMP00010",
+    "first_name": "John",
+    "last_name": "Doe",
+    "full_name": "John Doe",
+    "email": "john.doe@yesminds.com",
+    "profile_completed": false
+  }
+}
+</pre>
+</div>
+
+<div class="success">
+    <strong>✅ What Happens Automatically:</strong>
+    <ul>
+        <li>User record created with <code>must_change_password: true</code></li>
+        <li>Employee record created with auto-generated code (EMP00010)</li>
+        <li>Secure random password auto-generated (12+ characters, uppercase, lowercase, number, special char)</li>
+        <li>Welcome email sent with auto-generated credentials to employee's email</li>
+        <li>Employee can now login but must change password first</li>
+    </ul>
+</div>
+
+<h2 id="email">3. Welcome Email System</h2>
+
+<h3>3.1 Email Content</h3>
+<div class="email-preview">
+    <h2 style="margin-bottom: 15px;">🎉 Welcome to the Yesminds Family! 🎉</h2>
+    <p style="font-size: 18px;">Hello John Doe! 👋</p>
+    <p>We are absolutely thrilled to have you join our amazing team!</p>
+    <br>
+    <div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 8px; display: inline-block;">
+        <strong>🔐 Your Login Credentials</strong><br>
+        Email: john.doe@yesminds.com<br>
+        Password: [Auto-generated secure password - 12+ characters]
+    </div>
+    <br><br>
+    <p style="font-size: 12px;">⚠️ You will need to change your password on first login</p>
+</div>
+
+<h3>3.2 Email Configuration</h3>
+<p>Configure these environment variables in your <code>.env</code> file:</p>
+<pre>
+# SMTP Configuration (Required)
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_SECURE=false
+SMTP_USERNAME=your-email@gmail.com
+SMTP_PASSWORD=your-app-password
+EMAIL_FROM=your-email@gmail.com
+
+# Alternative variable names (also supported for backward compatibility)
+# SMTP_USER=your-email@gmail.com  (fallback if SMTP_USERNAME not set)
+# SMTP_PASS=your-app-password      (fallback if SMTP_PASSWORD not set)
+# SMTP_FROM=your-email@gmail.com   (fallback if EMAIL_FROM not set)
+
+# Company Details (for email branding)
+COMPANY_NAME=Yesminds
+COMPANY_EMAIL=hr@yesminds.com
+COMPANY_WEBSITE=https://yesminds.com
+
+# Frontend URL (for login link in email)
+FRONTEND_URL=http://localhost:4200
+</pre>
+
+<div class="info">
+    <strong>📧 Supported SMTP Providers:</strong>
+    <ul>
+        <li><strong>Gmail:</strong> Enable 2FA and generate an App Password at 
+            <a href="https://myaccount.google.com/apppasswords" target="_blank">https://myaccount.google.com/apppasswords</a></li>
+        <li><strong>Ethereal Email:</strong> For testing - visit <a href="https://ethereal.email" target="_blank">https://ethereal.email</a> to generate temporary credentials</li>
+        <li><strong>Hostinger/SendGrid/Mailgun:</strong> Use your provider's SMTP settings</li>
+    </ul>
+</div>
+
+<div class="warning">
+    <strong>⚠️ Important Notes:</strong>
+    <ul>
+        <li><code>EMAIL_FROM</code> should match your authenticated email (SMTP_USERNAME) for most providers</li>
+        <li>If <code>EMAIL_FROM</code> is not set, it defaults to <code>SMTP_USERNAME</code> or <code>COMPANY_EMAIL</code></li>
+        <li>The system gracefully handles missing credentials - emails won't be sent but the app won't crash</li>
+        <li>Check server console for email configuration status on startup</li>
+    </ul>
+</div>
+
+<h2 id="auth">4. Authentication & Password Security</h2>
+
+<h3>4.0 Password Security Policies</h3>
+<div class="info">
+    <strong>🔒 Comprehensive Password Security:</strong>
+    <ul>
+        <li><strong>Auto-Generated Passwords:</strong> Passwords are automatically generated (12+ characters) when creating users - not accepted in payload</li>
+        <li><strong>Complexity Requirements:</strong> Must contain uppercase, lowercase, number, and special character</li>
+        <li><strong>Password History:</strong> Cannot reuse last 3 passwords</li>
+        <li><strong>90-Day Rotation:</strong> Passwords expire after 90 days and must be changed</li>
+        <li><strong>Account Lockout:</strong> Account locked for 30 minutes after 5 failed login attempts</li>
+        <li><strong>Password Reset:</strong> Reset links expire after 30 minutes</li>
+        <li><strong>Comprehensive Logging:</strong> All login attempts, password changes, and MFA events are logged</li>
+    </ul>
+</div>
+
+<h3>4.1 Login (with Password Check & Account Lockout)</h3>
+<div class="endpoint-box">
+    <p><span class="method-post">POST</span> <code>/api/auth/login</code></p>
+    <p><strong>Purpose:</strong> Authenticate user, check password expiry, and handle account lockout</p>
+    
+    <div class="warning">
+        <strong>⚠️ Account Lockout Policy:</strong>
+        <ul>
+            <li>After 5 failed login attempts, account is locked for 30 minutes</li>
+            <li>Lockout status is checked before password verification</li>
+            <li>Failed attempts are reset on successful login</li>
+        </ul>
+    </div>
+    <p><strong>Access:</strong> Public</p>
+
+    <h4>Request:</h4>
+    <pre>{
+  "email": "john.doe@yesminds.com",
+  "password": "TempPass@123"
+}</pre>
+
+    <h4>Response A: Password Change Required (First-time login)</h4>
+    <pre>{
+  "password_change_required": true,
+  "user_id": 5,
+  "email": "john.doe@yesminds.com",
+  "temp_token": "eyJhbGciOiJIUzI1NiIs...",
+  "message": "Password change required. Please set a new password to continue.",
+  "password_expired": false,
+  "days_until_expiry": 45
+}</pre>
+
+    <div class="warning">
+        <strong>⚠️ Temporary Token:</strong>
+        <ul>
+            <li>Valid for 15 minutes only</li>
+            <li>Can ONLY be used for password change endpoint</li>
+            <li>Cannot access other API endpoints</li>
+        </ul>
+    </div>
+
+    <h4>Response B: Normal Login (Password already changed)</h4>
+    <pre>{
+  "message": "Login successful",
+  "token": "eyJhbGciOiJIUzI1NiIs...",
+  "user": {
+    "id": 5,
+    "email": "john.doe@yesminds.com",
+    "role": "employee",
+    "employee": {
+      "id": 10,
+      "employee_code": "EMP00010",
+      "full_name": "John Doe",
+      "department_name": "Engineering"
+    }
+  }
+}</pre>
+</div>
+
+<h3>4.2 Force Change Password (First-time)</h3>
+<div class="endpoint-box">
+    <p><span class="method-post">POST</span> <code>/api/auth/force-change-password</code></p>
+    <p><strong>Purpose:</strong> Change password on first login</p>
+    <p><strong>Access:</strong> Requires temp_token from login response</p>
+
+    <h4>Request:</h4>
+    <pre>Authorization: Bearer {temp_token}
+
+{
+  "newPassword": "MySecure@Password123"
+}</pre>
+
+    <h4>Password Requirements:</h4>
+    <table>
+        <tr><th>Requirement</th><th>Description</th></tr>
+        <tr><td>Minimum Length</td><td>8 characters</td></tr>
+        <tr><td>Uppercase</td><td>At least 1 uppercase letter (A-Z)</td></tr>
+        <tr><td>Lowercase</td><td>At least 1 lowercase letter (a-z)</td></tr>
+        <tr><td>Numbers</td><td>At least 1 digit (0-9)</td></tr>
+    </table>
+
+    <h4>Response:</h4>
+    <pre>{
+  "success": true,
+  "message": "Password changed successfully! Welcome to Yesminds!",
+  "token": "eyJhbGciOiJIUzI1NiIs...",
+  "user": {
+    "id": 5,
+    "email": "john.doe@yesminds.com",
+    "role": "employee",
+    "employee": { ... }
+  }
+}</pre>
+
+    <div class="success">
+        <strong>✅ After Password Change:</strong>
+        <ul>
+            <li><code>must_change_password</code> set to <code>false</code></li>
+            <li>Full-access JWT token returned</li>
+            <li>Password change confirmation email sent</li>
+            <li>User can now access all permitted endpoints</li>
+        </ul>
+    </div>
+</div>
+
+<h3>4.3 Update Password (Logged-in User)</h3>
+<div class="endpoint-box">
+    <p><span class="method-put">PUT</span> <code>/api/auth/password</code></p>
+    <p><strong>Purpose:</strong> Change password for logged-in user</p>
+    <p><strong>Access:</strong> Authenticated users</p>
+
+    <h4>Request:</h4>
+    <pre>Authorization: Bearer {token}
+
+{
+  "currentPassword": "MySecure@Password123",
+  "newPassword": "EvenMoreSecure@456"
+}</pre>
+
+    <h4>Response:</h4>
+    <pre>{
+  "message": "Password updated successfully"
+}</pre>
+</div>
+
+<h2 id="crud">5. User CRUD Operations</h2>
+
+<h3>5.1 Get All Users</h3>
+<div class="endpoint-box">
+    <p><span class="method-get">GET</span> <code>/api/users</code></p>
+    <p><strong>Purpose:</strong> Get list of all users with filters</p>
+    <p><strong>Access:</strong> users:read permission</p>
+
+    <h4>Query Parameters:</h4>
+    <table>
+        <tr><th>Parameter</th><th>Type</th><th>Default</th><th>Description</th></tr>
+        <tr><td><code>search</code></td><td>String</td><td>-</td><td>Search by email or name</td></tr>
+        <tr><td><code>role</code></td><td>String</td><td>-</td><td>Filter by role (admin/hr/employee)</td></tr>
+        <tr><td><code>is_active</code></td><td>String</td><td>"all"</td><td>"true"/"false"/"all"</td></tr>
+    </table>
+
+    <h4>Example:</h4>
+    <pre>GET /api/users?role=employee&is_active=true&search=john</pre>
+
+    <h4>Response:</h4>
+    <pre>{
+  "success": true,
+  "users": [
+    {
+      "id": 5,
+      "email": "john.doe@yesminds.com",
+      "role": "employee",
+      "role_id": 3,
+      "role_description": "Regular employee with limited access",
+      "is_active": true,
+      "created_at": "2025-12-23T10:00:00.000Z",
+      "updated_at": "2025-12-23T10:30:00.000Z",
+      "employee_id": 10,
+      "first_name": "John",
+      "last_name": "Doe",
+      "full_name": "John Doe",
+      "employee_code": "EMP00010",
+      "profile_completed": true
+    }
+  ]
+}</pre>
+</div>
+
+<h3>5.2 Get User by ID</h3>
+<div class="endpoint-box">
+    <p><span class="method-get">GET</span> <code>/api/users/:id</code></p>
+    <p><strong>Purpose:</strong> Get detailed user information including permissions</p>
+    <p><strong>Access:</strong> users:read permission</p>
+
+    <h4>Response:</h4>
+    <pre>{
+  "success": true,
+  "user": {
+    "id": 5,
+    "email": "john.doe@yesminds.com",
+    "role": "employee",
+    "role_id": 3,
+    "role_description": "Regular employee with limited access",
+    "is_active": true,
+    "must_change_password": false,
+    "mfa_enabled": false,
+    "created_at": "2025-12-23T10:00:00.000Z",
+    "permissions": {
+      "employees": {"read": true, "create": false, ...},
+      "leaves": {"read": true, "create": true, ...},
+      ...
+    },
+    "employee": {
+      "id": 10,
+      "employee_code": "EMP00010",
+      "first_name": "John",
+      "last_name": "Doe",
+      "full_name": "John Doe",
+      "email": "john.doe@yesminds.com",
+      "phone": "9876543210",
+      "department_id": 2,
+      "position": "Software Engineer",
+      "profile_completed": true
+    }
+  }
+}</pre>
+</div>
+
+<h3>5.3 Create User</h3>
+<div class="endpoint-box">
+    <p><span class="method-post">POST</span> <code>/api/users</code></p>
+    <p><strong>Purpose:</strong> Create new user (auto-creates employee + sends welcome email)</p>
+    <p><strong>Access:</strong> users:create permission</p>
+
+    <h4>Request Body:</h4>
+    <pre>{
+  "email": "jane.smith@yesminds.com",
+  "first_name": "Jane",
+  "last_name": "Smith",
+  "role": "employee"
+}</pre>
+    
+    <div class="info">
+        <strong>ℹ️ Password Auto-Generation:</strong>
+        <ul>
+            <li>Password is <strong>NOT</strong> accepted in the request body</li>
+            <li>A secure random password (12+ characters) is automatically generated</li>
+            <li>Generated password is sent to the user via welcome email</li>
+            <li>User must change password on first login</li>
+        </ul>
+    </div>
+
+    <table>
+        <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+        <tr><td><code>email</code></td><td>String</td><td class="required">Yes</td><td>Unique email address</td></tr>
+        <tr><td><code>password</code></td><td>String</td><td class="optional">No</td><td>⚠️ NOT ACCEPTED - Password is auto-generated and sent via email</td></tr>
+        <tr><td><code>first_name</code></td><td>String</td><td class="required">Yes</td><td>Employee first name</td></tr>
+        <tr><td><code>last_name</code></td><td>String</td><td class="required">Yes</td><td>Employee last name</td></tr>
+        <tr><td><code>role</code></td><td>String</td><td class="optional">No</td><td>Default: "employee"</td></tr>
+    </table>
+
+    <h4>Response:</h4>
+    <pre>{
+  "success": true,
+  "message": "User and employee created successfully. Welcome email sent!",
+  "user": {
+    "id": 6,
+    "email": "jane.smith@yesminds.com",
+    "role": "employee",
+    "role_id": 3,
+    "is_active": true,
+    "must_change_password": true,
+    "created_at": "2025-12-23T11:00:00.000Z"
+  },
+  "employee": {
+    "id": 11,
+    "employee_code": "EMP00011",
+    "first_name": "Jane",
+    "last_name": "Smith",
+    "full_name": "Jane Smith",
+    "email": "jane.smith@yesminds.com",
+    "profile_completed": false
+  }
+}</pre>
+</div>
+
+<h3>5.4 Update User</h3>
+<div class="endpoint-box">
+    <p><span class="method-put">PUT</span> <code>/api/users/:id</code></p>
+    <p><strong>Purpose:</strong> Update user email or role</p>
+    <p><strong>Access:</strong> users:update permission</p>
+
+    <h4>Request Body:</h4>
+    <pre>{
+  "email": "john.updated@yesminds.com",
+  "role": "hr"
+}</pre>
+
+    <div class="info">
+        <strong>Note:</strong> If email is changed, it's also updated in the linked employee record.
+    </div>
+</div>
+
+<h3>5.5 Update User Role</h3>
+<div class="endpoint-box">
+    <p><span class="method-put">PUT</span> <code>/api/users/:id/role</code></p>
+    <p><strong>Purpose:</strong> Change user role (with hierarchy check)</p>
+    <p><strong>Access:</strong> users:manage permission</p>
+
+    <h4>Request Body:</h4>
+    <pre>{
+  "role": "hr"
+}
+// OR
+{
+  "role_id": 2
+}</pre>
+
+    <h4>Response:</h4>
+    <pre>{
+  "success": true,
+  "message": "User role updated successfully",
+  "user": {
+    "id": 5,
+    "email": "john.doe@yesminds.com",
+    "role": "hr",
+    "role_id": 2,
+    "permissions": { ... }
+  }
+}</pre>
+</div>
+
+<h3>5.6 Toggle User Status</h3>
+<div class="endpoint-box">
+    <p><span class="method-put">PUT</span> <code>/api/users/:id/status</code></p>
+    <p><strong>Purpose:</strong> Activate or deactivate user (affects employee too)</p>
+    <p><strong>Access:</strong> users:manage permission</p>
+
+    <h4>Request Body:</h4>
+    <pre>{
+  "is_active": false
+}</pre>
+
+    <h4>Response:</h4>
+    <pre>{
+  "success": true,
+  "message": "User deactivated successfully",
+  "user": {
+    "id": 5,
+    "email": "john.doe@yesminds.com",
+    "is_active": false
+  }
+}</pre>
+
+    <div class="warning">
+        <strong>⚠️ Effect:</strong> Deactivating a user also deactivates their linked employee record. 
+        The user cannot login until reactivated.
+    </div>
+</div>
+
+<h3>5.7 Delete User</h3>
+<div class="endpoint-box">
+    <p><span class="method-delete">DELETE</span> <code>/api/users/:id</code></p>
+    <p><strong>Purpose:</strong> Permanently delete user and linked employee</p>
+    <p><strong>Access:</strong> users:delete permission (Admin only)</p>
+
+    <h4>Response:</h4>
+    <pre>{
+  "success": true,
+  "message": "User and employee deleted successfully"
+}</pre>
+
+    <div class="danger">
+        <strong>🚨 Warning:</strong> This permanently deletes the user AND their employee record. 
+        All related data (attendance, leaves, etc.) may also be affected due to cascade rules.
+        Consider using deactivation instead.
+    </div>
+</div>
+
+<h2 id="hierarchy">6. Role Hierarchy</h2>
+
+<h3>6.1 Hierarchy Levels</h3>
+<pre>
+┌─────────────────────────────────────────┐
+│           ROLE HIERARCHY                │
+├─────────────────────────────────────────┤
+│                                         │
+│   ADMIN (Level 3) 👑                    │
+│   └── Can create: admin, hr, employee   │
+│   └── Can manage: all users             │
+│                                         │
+│   HR (Level 2) 📋                       │
+│   └── Can create: employee ONLY         │
+│   └── Cannot create: admin, hr          │
+│                                         │
+│   EMPLOYEE (Level 1) 👤                 │
+│   └── Cannot create users               │
+│   └── Can only view/update own profile  │
+│                                         │
+└─────────────────────────────────────────┘
+</pre>
+
+<h3>6.2 Role Assignment Rules</h3>
+<table>
+    <tr><th>Current User Role</th><th>Can Create/Assign</th><th>Cannot Create/Assign</th></tr>
+    <tr><td><strong>Admin</strong></td><td>admin, hr, employee</td><td>-</td></tr>
+    <tr><td><strong>HR</strong></td><td>employee</td><td>admin, hr</td></tr>
+    <tr><td><strong>Employee</strong></td><td>-</td><td>admin, hr, employee</td></tr>
+</table>
+
+<div class="warning">
+    <strong>⚠️ Hierarchy Enforcement Example:</strong><br>
+    If an HR user tries to create an admin user:
+    <pre>{
+  "success": false,
+  "error": "You cannot create users with role 'admin'. HR can only create employee users."
+}</pre>
+</div>
+
+<h2 id="rbac">7. RBAC Permissions</h2>
+
+<h3>7.1 Permission Matrix</h3>
+<table>
+    <tr><th>Endpoint</th><th>Permission</th><th>Admin</th><th>HR</th><th>Employee</th></tr>
+    <tr><td>GET /api/users</td><td>users:read</td><td>✅</td><td>✅</td><td>❌</td></tr>
+    <tr><td>GET /api/users/:id</td><td>users:read</td><td>✅</td><td>✅</td><td>❌</td></tr>
+    <tr><td>POST /api/users</td><td>users:create</td><td>✅</td><td>✅*</td><td>❌</td></tr>
+    <tr><td>PUT /api/users/:id</td><td>users:update</td><td>✅</td><td>✅</td><td>❌</td></tr>
+    <tr><td>PUT /api/users/:id/role</td><td>users:manage</td><td>✅</td><td>❌</td><td>❌</td></tr>
+    <tr><td>PUT /api/users/:id/status</td><td>users:manage</td><td>✅</td><td>❌</td><td>❌</td></tr>
+    <tr><td>DELETE /api/users/:id</td><td>users:delete</td><td>✅</td><td>❌</td><td>❌</td></tr>
+</table>
+<p><small>* HR can only create employee role users</small></p>
+
+<h2 id="errors">8. Error Responses</h2>
+
+<table>
+    <tr><th>Status</th><th>Error</th><th>Description</th></tr>
+    <tr><td>400</td><td>Email and password are required</td><td>Missing required fields</td></tr>
+    <tr><td>400</td><td>First name and last name are required</td><td>Missing name fields</td></tr>
+    <tr><td>400</td><td>Invalid role. Must be admin, hr, or employee</td><td>Invalid role value</td></tr>
+    <tr><td>400</td><td>User with this email already exists</td><td>Duplicate email</td></tr>
+    <tr><td>400</td><td>Password should not be provided. A secure password will be auto-generated.</td><td>Password in payload not allowed</td></tr>
+    <tr><td>400</td><td>Password must be at least 8 characters long</td><td>Password too short</td></tr>
+    <tr><td>400</td><td>Password must contain uppercase, lowercase, number, and special character</td><td>Weak password</td></tr>
+    <tr><td>400</td><td>Password cannot match username, email, or employee ID</td><td>Password matches user info</td></tr>
+    <tr><td>400</td><td>Password cannot be reused. You must use a password different from your last 3 passwords.</td><td>Password reuse detected</td></tr>
+    <tr><td>423</td><td>Account is locked due to multiple failed login attempts. Please try again after X minutes.</td><td>Account locked</td></tr>
+    <tr><td>400</td><td>Cannot delete your own account</td><td>Self-delete attempted</td></tr>
+    <tr><td>401</td><td>Invalid credentials</td><td>Wrong email or password</td></tr>
+    <tr><td>401</td><td>Account is inactive</td><td>User deactivated</td></tr>
+    <tr><td>403</td><td>You cannot create users with role 'X'</td><td>Role hierarchy violation</td></tr>
+    <tr><td>403</td><td>Access denied. Required permission: users:X</td><td>Missing RBAC permission</td></tr>
+    <tr><td>404</td><td>User not found</td><td>Invalid user ID</td></tr>
+    <tr><td>500</td><td>Error creating user</td><td>Server error</td></tr>
+</table>
+
+<hr>
+
+<div style="text-align: center; margin-top: 40px; color: #666;">
+    <p><strong>HRMS Users API Documentation</strong></p>
+    <p>Version 1.0 | December 2025</p>
+    <p>Related: <a href="EMPLOYEE_API_DOCUMENTATION.html">Employee API</a> | 
+    <a href="RBAC_API_DOCUMENTATION.html">RBAC API</a></p>
+</div>
+
+</body>
+</html>
+

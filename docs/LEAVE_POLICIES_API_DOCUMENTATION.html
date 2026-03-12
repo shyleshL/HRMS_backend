@@ -1,0 +1,1088 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Leave Policies Module API Documentation - HRMS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #fff;
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        h2 {
+            color: #2980b9;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            border-left: 4px solid #3498db;
+            padding-left: 10px;
+        }
+        h3 {
+            color: #27ae60;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        h4 {
+            color: #2980b9;
+            margin-top: 15px;
+            margin-bottom: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background: #3498db;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', monospace;
+            font-size: 13px;
+            color: #c7254e;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+        .endpoint-box {
+            background: #e8f4f8;
+            border: 1px solid #3498db;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .method-get { color: #27ae60; font-weight: bold; }
+        .method-post { color: #f39c12; font-weight: bold; }
+        .method-put { color: #3498db; font-weight: bold; }
+        .method-delete { color: #e74c3c; font-weight: bold; }
+        .note {
+            background: #fff3cd;
+            border: 1px solid #ffc107;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .info {
+            background: #d1ecf1;
+            border: 1px solid #17a2b8;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .warning {
+            background: #f8d7da;
+            border: 1px solid #dc3545;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .success {
+            background: #d4edda;
+            border: 1px solid #28a745;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>Leave Policies Module API Documentation</h1>
+    
+    <div class="info">
+        <strong>Base URL:</strong> <code>/api/leave-policies</code><br>
+        <strong>Authentication:</strong> All endpoints require JWT token authentication<br>
+        <strong>Permission Module:</strong> <code>leave_policies</code>
+    </div>
+
+    <h2>Overview</h2>
+    <p>
+        The Leave Policies module allows Admin and HR to configure and manage leave policies dynamically. 
+        Each leave policy contains configurable settings stored in JSONB format, including accrual rates, 
+        eligibility rules, LOP settings, and year-end processing rules.
+    </p>
+
+    <div class="note">
+        <strong>Note:</strong> Employees can only view active leave policies. Admin and HR have full CRUD access.
+    </div>
+
+    <h2>Permission Requirements</h2>
+    <table>
+        <tr>
+            <th>Role</th>
+            <th>Read</th>
+            <th>Create</th>
+            <th>Update</th>
+            <th>Delete</th>
+        </tr>
+        <tr>
+            <td><strong>Admin</strong></td>
+            <td>✅</td>
+            <td>✅</td>
+            <td>✅</td>
+            <td>✅</td>
+        </tr>
+        <tr>
+            <td><strong>HR</strong></td>
+            <td>✅</td>
+            <td>✅</td>
+            <td>✅</td>
+            <td>❌</td>
+        </tr>
+        <tr>
+            <td><strong>Employee</strong></td>
+            <td>✅ (Active only)</td>
+            <td>❌</td>
+            <td>❌</td>
+            <td>❌</td>
+        </tr>
+    </table>
+
+    <h2>API Endpoints</h2>
+
+    <div class="endpoint-box">
+        <h3><span class="method-get">GET</span> /api/leave-policies</h3>
+        <p><strong>Description:</strong> Get all leave policies (filtered by role)</p>
+        <p><strong>Access:</strong> Private (leave_policies:read)</p>
+        
+        <h4>Query Parameters</h4>
+        <table>
+            <tr>
+                <th>Parameter</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td>is_active</td>
+                <td>boolean</td>
+                <td>No</td>
+                <td>Filter by active status (true/false). Employees see only active policies.</td>
+            </tr>
+            <tr>
+                <td>category</td>
+                <td>string</td>
+                <td>No</td>
+                <td>Filter by category: 'PAID', 'UNPAID', 'SPECIAL', 'INFORMATIONAL'</td>
+            </tr>
+        </table>
+
+        <h4>Request Example</h4>
+        <pre>GET /api/leave-policies?is_active=true&category=PAID
+Authorization: Bearer &lt;token&gt;</pre>
+
+        <h4>Response Example (200 OK)</h4>
+        <pre>{
+  "success": true,
+  "count": 8,
+  "policies": [
+    {
+      "id": 1,
+      "leave_type": "CL",
+      "display_name": "Casual Leave",
+      "description": "Casual leave for personal work and emergencies",
+      "is_active": true,
+      "category": "PAID",
+      "policy_config": {
+        "credit_timing": "monthly",
+        "credit_schedule": "month_end",
+        "monthly_accrual_rate": 0.5,
+        "yearly_quota": 6,
+        "prorated_for_mid_year_joiners": true,
+        "max_balance": 6,
+        "min_balance": 0,
+        "carry_forward_enabled": false,
+        "max_carry_forward": null,
+        "carry_forward_expiry_months": null,
+        "eligibility": {
+          "min_service_months": 0,
+          "gender_restriction": null,
+          "one_time_only": false,
+          "requires_approval": true,
+          "auto_approve": false,
+          "lock_until_eligible": false
+        },
+        "lop_settings": {
+          "lop_allowed": true,
+          "lop_calculation_method": "daily",
+          "payroll_impact": true
+        },
+        "year_end_processing": {
+          "reset_to_zero": true,
+          "lapse_unused": true,
+          "encashment_allowed": false,
+          "encashment_rate": null
+        }
+      },
+      "created_by": {
+        "id": 1,
+        "email": "admin@example.com"
+      },
+      "updated_by": {
+        "id": 1,
+        "email": "admin@example.com"
+      },
+      "created_at": "2024-01-01T00:00:00.000Z",
+      "updated_at": "2024-01-01T00:00:00.000Z"
+    }
+  ]
+}</pre>
+    </div>
+
+    <div class="endpoint-box">
+        <h3><span class="method-get">GET</span> /api/leave-policies/active</h3>
+        <p><strong>Description:</strong> Get only active leave policies</p>
+        <p><strong>Access:</strong> Private (leave_policies:read)</p>
+        
+        <h4>Request Example</h4>
+        <pre>GET /api/leave-policies/active
+Authorization: Bearer &lt;token&gt;</pre>
+
+        <h4>Response Example (200 OK)</h4>
+        <pre>{
+  "success": true,
+  "count": 8,
+  "policies": [
+    {
+      "id": 1,
+      "leave_type": "CL",
+      "display_name": "Casual Leave",
+      "description": "Casual leave for personal work and emergencies",
+      "category": "PAID",
+      "policy_config": { ... }
+    }
+  ]
+}</pre>
+    </div>
+
+    <div class="endpoint-box">
+        <h3><span class="method-get">GET</span> /api/leave-policies/:id</h3>
+        <p><strong>Description:</strong> Get leave policy by ID</p>
+        <p><strong>Access:</strong> Private (leave_policies:read)</p>
+        
+        <h4>URL Parameters</h4>
+        <table>
+            <tr>
+                <th>Parameter</th>
+                <th>Type</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td>id</td>
+                <td>integer</td>
+                <td>Leave policy ID</td>
+            </tr>
+        </table>
+
+        <h4>Request Example</h4>
+        <pre>GET /api/leave-policies/1
+Authorization: Bearer &lt;token&gt;</pre>
+
+        <h4>Response Example (200 OK)</h4>
+        <pre>{
+  "success": true,
+  "policy": {
+    "id": 1,
+    "leave_type": "CL",
+    "display_name": "Casual Leave",
+    "description": "Casual leave for personal work and emergencies",
+    "is_active": true,
+    "category": "PAID",
+    "policy_config": { ... },
+    "created_by": { "id": 1, "email": "admin@example.com" },
+    "updated_by": { "id": 1, "email": "admin@example.com" },
+    "created_at": "2024-01-01T00:00:00.000Z",
+    "updated_at": "2024-01-01T00:00:00.000Z"
+  }
+}</pre>
+
+        <h4>Error Response (404 Not Found)</h4>
+        <pre>{
+  "success": false,
+  "error": "Leave policy not found"
+}</pre>
+    </div>
+
+    <div class="endpoint-box">
+        <h3><span class="method-get">GET</span> /api/leave-policies/type/:leave_type</h3>
+        <p><strong>Description:</strong> Get leave policy by leave type (e.g., 'CL', 'SL', 'EL')</p>
+        <p><strong>Access:</strong> Private (leave_policies:read)</p>
+        
+        <h4>URL Parameters</h4>
+        <table>
+            <tr>
+                <th>Parameter</th>
+                <th>Type</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td>leave_type</td>
+                <td>string</td>
+                <td>Leave type code (CL, SL, EL, ML, PL, WL, MENSTRUAL, NH_FH, etc.)</td>
+            </tr>
+        </table>
+
+        <h4>Request Example</h4>
+        <pre>GET /api/leave-policies/type/CL
+Authorization: Bearer &lt;token&gt;</pre>
+
+        <h4>Response Example (200 OK)</h4>
+        <pre>{
+  "success": true,
+  "policy": {
+    "id": 1,
+    "leave_type": "CL",
+    "display_name": "Casual Leave",
+    ...
+  }
+}</pre>
+    </div>
+
+    <div class="endpoint-box">
+        <h3><span class="method-post">POST</span> /api/leave-policies</h3>
+        <p><strong>Description:</strong> Create new leave policy</p>
+        <p><strong>Access:</strong> Private (leave_policies:create) - Admin/HR only</p>
+        
+        <h4>Request Body</h4>
+        <table>
+            <tr>
+                <th>Field</th>
+                <th>Type</th>
+                <th>Required</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td>leave_type</td>
+                <td>string</td>
+                <td>✅</td>
+                <td>Unique leave type code (e.g., 'CL', 'SL', 'EL', 'COMP_OFF')</td>
+            </tr>
+            <tr>
+                <td>display_name</td>
+                <td>string</td>
+                <td>✅</td>
+                <td>Human-readable name (e.g., 'Casual Leave')</td>
+            </tr>
+            <tr>
+                <td>description</td>
+                <td>string</td>
+                <td>No</td>
+                <td>Policy description</td>
+            </tr>
+            <tr>
+                <td>is_active</td>
+                <td>boolean</td>
+                <td>No</td>
+                <td>Whether policy is active (default: true)</td>
+            </tr>
+            <tr>
+                <td>category</td>
+                <td>string</td>
+                <td>No</td>
+                <td>'PAID', 'UNPAID', 'SPECIAL', 'INFORMATIONAL' (default: 'PAID')</td>
+            </tr>
+            <tr>
+                <td>policy_config</td>
+                <td>object</td>
+                <td>No</td>
+                <td>JSON object with all configurable settings (see Policy Config Structure below)</td>
+            </tr>
+        </table>
+
+        <h4>Request Example</h4>
+        <pre>POST /api/leave-policies
+Authorization: Bearer &lt;token&gt;
+Content-Type: application/json
+
+{
+  "leave_type": "COMP_OFF",
+  "display_name": "Compensatory Off",
+  "description": "Compensatory leave for working on holidays",
+  "is_active": true,
+  "category": "PAID",
+  "policy_config": {
+    "credit_timing": "on_demand",
+    "credit_schedule": "manual",
+    "monthly_accrual_rate": 0,
+    "yearly_quota": null,
+    "prorated_for_mid_year_joiners": false,
+    "max_balance": null,
+    "min_balance": 0,
+    "carry_forward_enabled": true,
+    "max_carry_forward": null,
+    "carry_forward_expiry_months": 3,
+    "eligibility": {
+      "min_service_months": 0,
+      "gender_restriction": null,
+      "one_time_only": false,
+      "requires_approval": true,
+      "auto_approve": false,
+      "lock_until_eligible": false
+    },
+    "lop_settings": {
+      "lop_allowed": false,
+      "lop_calculation_method": "daily",
+      "payroll_impact": false
+    },
+    "year_end_processing": {
+      "reset_to_zero": false,
+      "lapse_unused": true,
+      "encashment_allowed": false,
+      "encashment_rate": null
+    }
+  }
+}</pre>
+
+        <h4>Response Example (201 Created)</h4>
+        <pre>{
+  "success": true,
+  "message": "Leave policy created successfully",
+  "policy": {
+    "id": 9,
+    "leave_type": "COMP_OFF",
+    "display_name": "Compensatory Off",
+    "description": "Compensatory leave for working on holidays",
+    "is_active": true,
+    "category": "PAID",
+    "policy_config": { ... },
+    "created_by": { "id": 1, "email": "admin@example.com" },
+    "updated_by": { "id": 1, "email": "admin@example.com" },
+    "created_at": "2024-01-15T10:30:00.000Z",
+    "updated_at": "2024-01-15T10:30:00.000Z"
+  }
+}</pre>
+
+        <h4>Error Response (400 Bad Request)</h4>
+        <pre>{
+  "success": false,
+  "error": "Leave type already exists"
+}</pre>
+    </div>
+
+    <div class="endpoint-box">
+        <h3><span class="method-put">PUT</span> /api/leave-policies/:id</h3>
+        <p><strong>Description:</strong> Update leave policy</p>
+        <p><strong>Access:</strong> Private (leave_policies:update) - Admin/HR only</p>
+        
+        <h4>URL Parameters</h4>
+        <table>
+            <tr>
+                <th>Parameter</th>
+                <th>Type</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td>id</td>
+                <td>integer</td>
+                <td>Leave policy ID</td>
+            </tr>
+        </table>
+
+        <h4>Request Body</h4>
+        <p>All fields are optional. Only include fields you want to update.</p>
+        <table>
+            <tr>
+                <th>Field</th>
+                <th>Type</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td>display_name</td>
+                <td>string</td>
+                <td>Update display name</td>
+            </tr>
+            <tr>
+                <td>description</td>
+                <td>string</td>
+                <td>Update description</td>
+            </tr>
+            <tr>
+                <td>is_active</td>
+                <td>boolean</td>
+                <td>Enable/disable policy</td>
+            </tr>
+            <tr>
+                <td>category</td>
+                <td>string</td>
+                <td>Update category</td>
+            </tr>
+            <tr>
+                <td>policy_config</td>
+                <td>object</td>
+                <td>Update policy config (will be merged with existing config)</td>
+            </tr>
+        </table>
+
+        <div class="note">
+            <strong>Note:</strong> When updating <code>policy_config</code>, the new values will be merged with existing config. 
+            To replace the entire config, send the complete object.
+        </div>
+
+        <h4>Request Example - Update Monthly Accrual Rate</h4>
+        <pre>PUT /api/leave-policies/1
+Authorization: Bearer &lt;token&gt;
+Content-Type: application/json
+
+{
+  "policy_config": {
+    "monthly_accrual_rate": 1.0,
+    "max_balance": 12
+  }
+}</pre>
+
+        <h4>Request Example - Update Eligibility</h4>
+        <pre>PUT /api/leave-policies/1
+Authorization: Bearer &lt;token&gt;
+Content-Type: application/json
+
+{
+  "policy_config": {
+    "eligibility": {
+      "min_service_months": 6,
+      "requires_approval": false,
+      "auto_approve": true
+    }
+  }
+}</pre>
+
+        <h4>Response Example (200 OK)</h4>
+        <pre>{
+  "success": true,
+  "message": "Leave policy updated successfully",
+  "policy": {
+    "id": 1,
+    "leave_type": "CL",
+    "display_name": "Casual Leave",
+    "is_active": true,
+    "category": "PAID",
+    "policy_config": {
+      "credit_timing": "monthly",
+      "credit_schedule": "month_end",
+      "monthly_accrual_rate": 1.0,
+      "yearly_quota": 12,
+      "max_balance": 12,
+      ...
+    },
+    "updated_by": { "id": 1, "email": "admin@example.com" },
+    "updated_at": "2024-01-15T11:00:00.000Z"
+  }
+}</pre>
+
+        <h4>Error Response (404 Not Found)</h4>
+        <pre>{
+  "success": false,
+  "error": "Leave policy not found"
+}</pre>
+    </div>
+
+    <div class="endpoint-box">
+        <h3><span class="method-delete">DELETE</span> /api/leave-policies/:id</h3>
+        <p><strong>Description:</strong> Delete/Deactivate leave policy (soft delete)</p>
+        <p><strong>Access:</strong> Private (leave_policies:delete) - Admin only</p>
+        
+        <div class="warning">
+            <strong>Warning:</strong> This performs a soft delete by setting <code>is_active = false</code>. 
+            HR cannot delete policies, only Admin can.
+        </div>
+
+        <h4>URL Parameters</h4>
+        <table>
+            <tr>
+                <th>Parameter</th>
+                <th>Type</th>
+                <th>Description</th>
+            </tr>
+            <tr>
+                <td>id</td>
+                <td>integer</td>
+                <td>Leave policy ID</td>
+            </tr>
+        </table>
+
+        <h4>Request Example</h4>
+        <pre>DELETE /api/leave-policies/9
+Authorization: Bearer &lt;token&gt;</pre>
+
+        <h4>Response Example (200 OK)</h4>
+        <pre>{
+  "success": true,
+  "message": "Leave policy deactivated successfully"
+}</pre>
+
+        <h4>Error Response (404 Not Found)</h4>
+        <pre>{
+  "success": false,
+  "error": "Leave policy not found"
+}</pre>
+    </div>
+
+    <h2>Policy Config Structure</h2>
+    <p>
+        The <code>policy_config</code> field is a JSONB object containing all configurable settings. 
+        The structure is organized into 6 main groups:
+    </p>
+
+    <h3>1. Accrual & Credit Settings</h3>
+    <table>
+        <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Example Values</th>
+        </tr>
+        <tr>
+            <td>credit_timing</td>
+            <td>string</td>
+            <td>When leaves are credited</td>
+            <td>"monthly", "annual", "quarterly"</td>
+        </tr>
+        <tr>
+            <td>credit_schedule</td>
+            <td>string</td>
+            <td>When in the period credit happens</td>
+            <td>"month_start", "month_end", "specific_date", "on_demand", "manual"</td>
+        </tr>
+        <tr>
+            <td>monthly_accrual_rate</td>
+            <td>number</td>
+            <td>Days earned per month</td>
+            <td>0.5, 1.0, 1.5</td>
+        </tr>
+        <tr>
+            <td>yearly_quota</td>
+            <td>number</td>
+            <td>Total days per year</td>
+            <td>6, 12, 24, null</td>
+        </tr>
+        <tr>
+            <td>prorated_for_mid_year_joiners</td>
+            <td>boolean</td>
+            <td>Calculate pro-rata for mid-year joiners</td>
+            <td>true, false</td>
+        </tr>
+    </table>
+
+    <h3>2. Balance & Cap Settings</h3>
+    <table>
+        <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Example Values</th>
+        </tr>
+        <tr>
+            <td>max_balance</td>
+            <td>number</td>
+            <td>Maximum balance cap (null = no limit)</td>
+            <td>6, 12, 24, null</td>
+        </tr>
+        <tr>
+            <td>min_balance</td>
+            <td>number</td>
+            <td>Minimum allowed balance</td>
+            <td>0</td>
+        </tr>
+    </table>
+
+    <h3>3. Carry Forward Settings</h3>
+    <table>
+        <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Example Values</th>
+        </tr>
+        <tr>
+            <td>carry_forward_enabled</td>
+            <td>boolean</td>
+            <td>Can unused days carry forward to next year</td>
+            <td>true, false</td>
+        </tr>
+        <tr>
+            <td>max_carry_forward</td>
+            <td>number</td>
+            <td>Maximum days that can be carried forward</td>
+            <td>24, null (unlimited)</td>
+        </tr>
+        <tr>
+            <td>carry_forward_expiry_months</td>
+            <td>number</td>
+            <td>Months before carried-forward days expire</td>
+            <td>null, 3, 6, 12</td>
+        </tr>
+    </table>
+
+    <h3>4. Eligibility Settings</h3>
+    <table>
+        <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Example Values</th>
+        </tr>
+        <tr>
+            <td>min_service_months</td>
+            <td>number</td>
+            <td>Minimum months of service required</td>
+            <td>0, 6, 12</td>
+        </tr>
+        <tr>
+            <td>gender_restriction</td>
+            <td>string</td>
+            <td>Gender-based eligibility</td>
+            <td>null, "male", "female"</td>
+        </tr>
+        <tr>
+            <td>one_time_only</td>
+            <td>boolean</td>
+            <td>Can be used only once (e.g., Wedding Leave)</td>
+            <td>true, false</td>
+        </tr>
+        <tr>
+            <td>requires_approval</td>
+            <td>boolean</td>
+            <td>Needs manager/HR approval</td>
+            <td>true, false</td>
+        </tr>
+        <tr>
+            <td>auto_approve</td>
+            <td>boolean</td>
+            <td>Auto-approve if eligible</td>
+            <td>true, false</td>
+        </tr>
+        <tr>
+            <td>lock_until_eligible</td>
+            <td>boolean</td>
+            <td>Lock balance until eligibility met (for EL)</td>
+            <td>true, false</td>
+        </tr>
+    </table>
+
+    <h3>5. LOP (Loss of Pay) Settings</h3>
+    <table>
+        <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Example Values</th>
+        </tr>
+        <tr>
+            <td>lop_allowed</td>
+            <td>boolean</td>
+            <td>Can be marked as LOP if insufficient balance</td>
+            <td>true, false</td>
+        </tr>
+        <tr>
+            <td>lop_calculation_method</td>
+            <td>string</td>
+            <td>How LOP is calculated</td>
+            <td>"daily", "proportional"</td>
+        </tr>
+        <tr>
+            <td>payroll_impact</td>
+            <td>boolean</td>
+            <td>Affects payroll calculation</td>
+            <td>true, false</td>
+        </tr>
+    </table>
+
+    <h3>6. Year-End Processing</h3>
+    <table>
+        <tr>
+            <th>Field</th>
+            <th>Type</th>
+            <th>Description</th>
+            <th>Example Values</th>
+        </tr>
+        <tr>
+            <td>reset_to_zero</td>
+            <td>boolean</td>
+            <td>Reset balance to 0 at year-end</td>
+            <td>true, false</td>
+        </tr>
+        <tr>
+            <td>lapse_unused</td>
+            <td>boolean</td>
+            <td>Lapse unused balance at year-end</td>
+            <td>true, false</td>
+        </tr>
+        <tr>
+            <td>encashment_allowed</td>
+            <td>boolean</td>
+            <td>Can be encashed on exit</td>
+            <td>true, false</td>
+        </tr>
+        <tr>
+            <td>encashment_rate</td>
+            <td>number</td>
+            <td>Encashment rate (if applicable)</td>
+            <td>null, 1.0</td>
+        </tr>
+    </table>
+
+    <h3>Complete Policy Config Example</h3>
+    <pre>{
+  "credit_timing": "monthly",
+  "credit_schedule": "month_end",
+  "monthly_accrual_rate": 0.5,
+  "yearly_quota": 6,
+  "prorated_for_mid_year_joiners": true,
+  "max_balance": 6,
+  "min_balance": 0,
+  "carry_forward_enabled": false,
+  "max_carry_forward": null,
+  "carry_forward_expiry_months": null,
+  "eligibility": {
+    "min_service_months": 0,
+    "gender_restriction": null,
+    "one_time_only": false,
+    "requires_approval": true,
+    "auto_approve": false,
+    "lock_until_eligible": false
+  },
+  "lop_settings": {
+    "lop_allowed": true,
+    "lop_calculation_method": "daily",
+    "payroll_impact": true
+  },
+  "year_end_processing": {
+    "reset_to_zero": true,
+    "lapse_unused": true,
+    "encashment_allowed": false,
+    "encashment_rate": null
+  }
+}</pre>
+
+    <h2>Default Leave Policies</h2>
+    <p>The system comes with 8 pre-configured leave policies:</p>
+    <table>
+        <tr>
+            <th>Leave Type</th>
+            <th>Display Name</th>
+            <th>Monthly Accrual</th>
+            <th>Max Balance</th>
+            <th>Category</th>
+        </tr>
+        <tr>
+            <td>CL</td>
+            <td>Casual Leave</td>
+            <td>0.5 days</td>
+            <td>6 days</td>
+            <td>PAID</td>
+        </tr>
+        <tr>
+            <td>SL</td>
+            <td>Sick Leave</td>
+            <td>0.5 days</td>
+            <td>6 days</td>
+            <td>PAID</td>
+        </tr>
+        <tr>
+            <td>EL</td>
+            <td>Earned Leave</td>
+            <td>1.0 day</td>
+            <td>24 days</td>
+            <td>PAID</td>
+        </tr>
+        <tr>
+            <td>ML</td>
+            <td>Maternity Leave</td>
+            <td>N/A (182 days annual)</td>
+            <td>182 days</td>
+            <td>PAID</td>
+        </tr>
+        <tr>
+            <td>PL</td>
+            <td>Paternity Leave</td>
+            <td>N/A (7 days annual)</td>
+            <td>7 days</td>
+            <td>PAID</td>
+        </tr>
+        <tr>
+            <td>WL</td>
+            <td>Wedding Leave</td>
+            <td>N/A (7 days annual)</td>
+            <td>7 days</td>
+            <td>PAID</td>
+        </tr>
+        <tr>
+            <td>MENSTRUAL</td>
+            <td>Menstrual Leave</td>
+            <td>1.0 day</td>
+            <td>1 day</td>
+            <td>PAID</td>
+        </tr>
+        <tr>
+            <td>NH_FH</td>
+            <td>National & Festival Holidays</td>
+            <td>N/A (10 days annual)</td>
+            <td>10 days</td>
+            <td>INFORMATIONAL</td>
+        </tr>
+    </table>
+
+    <h2>Error Responses</h2>
+    <p>All endpoints return errors in the following format:</p>
+    <pre>{
+  "success": false,
+  "error": "Error message here"
+}</pre>
+
+    <h3>Common Error Codes</h3>
+    <table>
+        <tr>
+            <th>Status Code</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td>400</td>
+            <td>Bad Request - Invalid input data or missing required fields</td>
+        </tr>
+        <tr>
+            <td>401</td>
+            <td>Unauthorized - Missing or invalid token</td>
+        </tr>
+        <tr>
+            <td>403</td>
+            <td>Forbidden - Insufficient permissions</td>
+        </tr>
+        <tr>
+            <td>404</td>
+            <td>Not Found - Leave policy not found</td>
+        </tr>
+        <tr>
+            <td>500</td>
+            <td>Internal Server Error</td>
+        </tr>
+    </table>
+
+    <h2>Usage Examples</h2>
+
+    <h3>Example 1: Get All Active Leave Policies</h3>
+    <pre>GET /api/leave-policies?is_active=true
+Authorization: Bearer &lt;token&gt;</pre>
+
+    <h3>Example 2: Update Monthly Accrual Rate</h3>
+    <pre>PUT /api/leave-policies/1
+Authorization: Bearer &lt;token&gt;
+Content-Type: application/json
+
+{
+  "policy_config": {
+    "monthly_accrual_rate": 1.0,
+    "max_balance": 12
+  }
+}</pre>
+
+    <h3>Example 3: Create Custom Leave Policy</h3>
+    <pre>POST /api/leave-policies
+Authorization: Bearer &lt;token&gt;
+Content-Type: application/json
+
+{
+  "leave_type": "BIRTHDAY",
+  "display_name": "Birthday Leave",
+  "description": "1 day birthday leave",
+  "is_active": true,
+  "category": "PAID",
+  "policy_config": {
+    "credit_timing": "annual",
+    "credit_schedule": "year_start",
+    "monthly_accrual_rate": 0,
+    "yearly_quota": 1,
+    "prorated_for_mid_year_joiners": false,
+    "max_balance": 1,
+    "min_balance": 0,
+    "carry_forward_enabled": false,
+    "max_carry_forward": null,
+    "carry_forward_expiry_months": null,
+    "eligibility": {
+      "min_service_months": 0,
+      "gender_restriction": null,
+      "one_time_only": false,
+      "requires_approval": false,
+      "auto_approve": true,
+      "lock_until_eligible": false
+    },
+    "lop_settings": {
+      "lop_allowed": false,
+      "lop_calculation_method": "daily",
+      "payroll_impact": false
+    },
+    "year_end_processing": {
+      "reset_to_zero": true,
+      "lapse_unused": true,
+      "encashment_allowed": false,
+      "encashment_rate": null
+    }
+  }
+}</pre>
+
+    <h3>Example 4: Update Eligibility Settings</h3>
+    <pre>PUT /api/leave-policies/3
+Authorization: Bearer &lt;token&gt;
+Content-Type: application/json
+
+{
+  "policy_config": {
+    "eligibility": {
+      "min_service_months": 6,
+      "requires_approval": true,
+      "auto_approve": false
+    }
+  }
+}</pre>
+
+    <h3>Example 5: Enable Carry Forward</h3>
+    <pre>PUT /api/leave-policies/1
+Authorization: Bearer &lt;token&gt;
+Content-Type: application/json
+
+{
+  "policy_config": {
+    "carry_forward_enabled": true,
+    "max_carry_forward": 12,
+    "carry_forward_expiry_months": 6
+  }
+}</pre>
+
+    <div class="success">
+        <strong>✅ Implementation Complete!</strong><br>
+        The Leave Policies module is fully functional and ready for Admin/HR to configure leave policies dynamically.
+        All policy configurations are stored in JSONB format for maximum flexibility.
+    </div>
+
+</body>
+</html>

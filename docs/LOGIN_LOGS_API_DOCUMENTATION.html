@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Logs API Documentation - HRMS</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #fff;
+        }
+        h1 { color: #2c3e50; border-bottom: 3px solid #9b59b6; padding-bottom: 10px; margin-bottom: 20px; }
+        h2 { color: #8e44ad; margin-top: 35px; margin-bottom: 15px; border-left: 4px solid #9b59b6; padding-left: 10px; }
+        h3 { color: #27ae60; margin-top: 25px; margin-bottom: 10px; }
+        h4 { color: #2980b9; margin-top: 15px; margin-bottom: 8px; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 13px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background: #9b59b6; color: white; }
+        tr:nth-child(even) { background: #f9f9f9; }
+        code { background: #ecf0f1; padding: 2px 6px; border-radius: 3px; font-family: 'Consolas', monospace; font-size: 12px; color: #c0392b; }
+        pre { background: #2c3e50; color: #ecf0f1; padding: 15px; border-radius: 5px; overflow-x: auto; margin: 10px 0; font-size: 12px; line-height: 1.4; }
+        .info { background: #d1ecf1; border: 1px solid #17a2b8; padding: 12px; border-radius: 5px; margin: 10px 0; }
+        .warning { background: #fff3cd; border: 1px solid #ffc107; padding: 12px; border-radius: 5px; margin: 10px 0; }
+        .success { background: #d4edda; border: 1px solid #28a745; padding: 12px; border-radius: 5px; margin: 10px 0; }
+        .danger { background: #f8d7da; border: 1px solid #dc3545; padding: 12px; border-radius: 5px; margin: 10px 0; }
+        .header-info { display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 12px; color: #666; }
+        .toc { background: #f8f9fa; padding: 20px; border-radius: 5px; margin-bottom: 30px; }
+        .toc ul { list-style: none; }
+        .toc li { margin: 8px 0; }
+        .toc a { color: #9b59b6; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+        .field-group { background: #f8f9fa; padding: 15px; border-radius: 5px; margin: 10px 0; }
+    </style>
+</head>
+<body>
+
+<div class="header-info">
+    <span>HRMS Login Logs & Security Monitoring</span>
+    <span>Version 1.0 | September 2025</span>
+</div>
+
+<h1>📊 Login Logs API Documentation</h1>
+<p><strong>Comprehensive authentication event logging for security monitoring and audit trails</strong></p>
+
+<div class="toc">
+    <strong>📋 Table of Contents</strong>
+    <ul>
+        <li><a href="#overview">1. Overview</a></li>
+        <li><a href="#schema">2. Database Schema</a></li>
+        <li><a href="#events">3. Logged Events</a></li>
+        <li><a href="#examples">4. Example Log Entries</a></li>
+        <li><a href="#service">5. Login Log Service</a></li>
+        <li><a href="#queries">6. Querying Logs</a></li>
+        <li><a href="#security">7. Security Features</a></li>
+        <li><a href="#usecases">8. Use Cases</a></li>
+    </ul>
+</div>
+
+<h2 id="overview">1. Overview</h2>
+
+<p>The Login Logs system automatically tracks and stores all authentication events in the database for security monitoring, audit trails, and compliance reporting.</p>
+
+<div class="success">
+    <strong>✅ Automatic Logging</strong><br>
+    All login attempts, MFA verifications, and authentication events are automatically logged to the <code>login_logs</code> table. No manual intervention required.
+</div>
+
+<h3>1.1 Key Features</h3>
+<table>
+    <tr><th>Feature</th><th>Description</th></tr>
+    <tr><td><strong>Automatic Logging</strong></td><td>All auth events logged automatically</td></tr>
+    <tr><td><strong>Risk Scoring</strong></td><td>Automatic risk calculation (0-100)</td></tr>
+    <tr><td><strong>Alert Detection</strong></td><td>Identifies suspicious activity patterns</td></tr>
+    <tr><td><strong>Device Tracking</strong></td><td>Browser, OS, device type detection</td></tr>
+    <tr><td><strong>IP Tracking</strong></td><td>Network information and location</td></tr>
+    <tr><td><strong>Session Tracking</strong></td><td>Links related login attempts</td></tr>
+</table>
+
+<h2 id="schema">2. Database Schema</h2>
+
+<h3>2.1 Table: <code>login_logs</code></h3>
+
+<h4>User Identification Fields</h4>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>user_id</code></td><td>Integer</td><td>Foreign key to users table</td></tr>
+    <tr><td><code>email</code></td><td>VARCHAR(255)</td><td>User email address</td></tr>
+</table>
+
+<h4>Event Information Fields</h4>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>event</code></td><td>VARCHAR(50)</td><td>Event type (LOGIN_ATTEMPT, MFA_OTP_SUCCESS, etc.)</td></tr>
+    <tr><td><code>status</code></td><td>VARCHAR(20)</td><td>SUCCESS or FAILURE</td></tr>
+    <tr><td><code>method</code></td><td>VARCHAR(50)</td><td>TOTP, BACKUP_CODE, PASSWORD, etc.</td></tr>
+</table>
+
+<h4>Network & Device Fields</h4>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>ip_address</code></td><td>VARCHAR(45)</td><td>IPv4 or IPv6 address</td></tr>
+    <tr><td><code>user_agent</code></td><td>TEXT</td><td>Full browser/device user agent</td></tr>
+    <tr><td><code>device</code></td><td>VARCHAR(255)</td><td>Parsed device info (e.g., "Chrome / Windows")</td></tr>
+    <tr><td><code>browser</code></td><td>VARCHAR(100)</td><td>Browser name</td></tr>
+    <tr><td><code>os</code></td><td>VARCHAR(100)</td><td>Operating system</td></tr>
+    <tr><td><code>device_type</code></td><td>VARCHAR(50)</td><td>desktop, mobile, tablet</td></tr>
+</table>
+
+<h4>Security Fields</h4>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>session_id</code></td><td>VARCHAR(255)</td><td>Session identifier</td></tr>
+    <tr><td><code>attempt_count</code></td><td>Integer</td><td>Number of attempts in this session</td></tr>
+    <tr><td><code>risk_score</code></td><td>Integer</td><td>Calculated risk score (0-100)</td></tr>
+    <tr><td><code>alert_type</code></td><td>VARCHAR(50)</td><td>BRUTE_FORCE, SUSPICIOUS_IP, MULTIPLE_FAILURES, etc.</td></tr>
+    <tr><td><code>reason</code></td><td>TEXT</td><td>Failure reason or additional context</td></tr>
+</table>
+
+<h4>MFA Specific Fields</h4>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>mfa_required</code></td><td>Boolean</td><td>Whether MFA was required</td></tr>
+    <tr><td><code>mfa_method</code></td><td>VARCHAR(50)</td><td>TOTP, BACKUP_CODE, SMS, EMAIL</td></tr>
+</table>
+
+<h4>Other Fields</h4>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>created_at</code></td><td>Timestamp</td><td>Event timestamp</td></tr>
+    <tr><td><code>metadata</code></td><td>JSONB</td><td>Additional context, custom fields</td></tr>
+</table>
+
+<h3>2.2 Indexes</h3>
+<p>The table includes comprehensive indexes for optimal query performance:</p>
+<ul>
+    <li>User ID, Email, Event, Status</li>
+    <li>IP Address, Created At, Session ID</li>
+    <li>Alert Type</li>
+    <li>Composite indexes for common queries (user + time, IP + time, event + status)</li>
+</ul>
+
+<h2 id="events">3. Logged Events</h2>
+
+<h3>3.1 Event Types</h3>
+<table>
+    <tr><th>Event</th><th>Status</th><th>Description</th></tr>
+    <tr><td><code>LOGIN_ATTEMPT</code></td><td>SUCCESS/FAILURE</td><td>User attempts to login</td></tr>
+    <tr><td><code>LOGIN_SUCCESS</code></td><td>SUCCESS</td><td>Successful login without MFA</td></tr>
+    <tr><td><code>MFA_SETUP_INITIATED</code></td><td>SUCCESS/FAILURE</td><td>User initiates MFA setup</td></tr>
+    <tr><td><code>MFA_ENABLED</code></td><td>SUCCESS</td><td>MFA successfully enabled</td></tr>
+    <tr><td><code>MFA_DISABLED</code></td><td>SUCCESS</td><td>MFA disabled</td></tr>
+    <tr><td><code>MFA_OTP_SUCCESS</code></td><td>SUCCESS</td><td>Successful MFA verification</td></tr>
+    <tr><td><code>MFA_OTP_FAILED</code></td><td>FAILURE</td><td>Failed MFA verification</td></tr>
+    <tr><td><code>MFA_BACKUP_CODE_USED</code></td><td>SUCCESS</td><td>Backup code successfully used</td></tr>
+</table>
+
+<h2 id="examples">4. Example Log Entries</h2>
+
+<h3>4.1 Successful Login with MFA</h3>
+<pre>{
+  "id": 1,
+  "user_id": 123,
+  "email": "user@example.com",
+  "event": "MFA_OTP_SUCCESS",
+  "status": "SUCCESS",
+  "method": "TOTP",
+  "ip_address": "192.168.1.10",
+  "device": "Chrome / Windows",
+  "browser": "Chrome",
+  "os": "Windows",
+  "device_type": "desktop",
+  "session_id": "sess_1234567890_abc123",
+  "attempt_count": 1,
+  "risk_score": 0,
+  "mfa_required": true,
+  "mfa_method": "TOTP",
+  "created_at": "2025-09-26T10:22:45Z"
+}</pre>
+
+<h3>4.2 Failed MFA Attempt</h3>
+<pre>{
+  "id": 2,
+  "user_id": 123,
+  "email": "user@example.com",
+  "event": "MFA_OTP_FAILED",
+  "status": "FAILURE",
+  "method": "TOTP",
+  "ip_address": "192.168.1.10",
+  "device": "Chrome / Windows",
+  "session_id": "sess_1234567890_abc123",
+  "attempt_count": 2,
+  "risk_score": 20,
+  "alert_type": null,
+  "reason": "Invalid verification code",
+  "mfa_required": true,
+  "mfa_method": "TOTP",
+  "created_at": "2025-09-26T10:23:12Z"
+}</pre>
+
+<h3>4.3 High-Risk Multiple Failures</h3>
+<pre>{
+  "id": 3,
+  "user_id": 123,
+  "email": "user@example.com",
+  "event": "MFA_OTP_FAILED",
+  "status": "FAILURE",
+  "ip_address": "192.168.1.10",
+  "attempt_count": 5,
+  "risk_score": 70,
+  "alert_type": "BRUTE_FORCE_DETECTED",
+  "reason": "Invalid verification code",
+  "created_at": "2025-09-26T10:25:00Z"
+}</pre>
+
+<h2 id="service">5. Login Log Service</h2>
+
+<h3>5.1 Service Location</h3>
+<p><code>backend/src/services/loginLogService.js</code></p>
+
+<h3>5.2 Key Functions</h3>
+<table>
+    <tr><th>Function</th><th>Description</th></tr>
+    <tr><td><code>logAuthEvent(req, logData)</code></td><td>Main function to log authentication events</td></tr>
+    <tr><td><code>parseUserAgent(userAgent)</code></td><td>Parses User-Agent string to extract device info</td></tr>
+    <tr><td><code>getClientIP(req)</code></td><td>Extracts client IP from request (handles proxies)</td></tr>
+    <tr><td><code>calculateRiskScore(logData)</code></td><td>Calculates risk score (0-100) based on patterns</td></tr>
+    <tr><td><code>determineAlertType(logData, riskScore)</code></td><td>Determines security alert type</td></tr>
+    <tr><td><code>generateSessionId()</code></td><td>Generates unique session ID</td></tr>
+</table>
+
+<h3>5.3 Risk Score Calculation</h3>
+<p>Risk score is calculated based on:</p>
+<ul>
+    <li>Multiple failed attempts from same IP (+50 for 5+, +30 for 3+)</li>
+    <li>Multiple failed attempts for same user (+40 for 5+, +20 for 3+)</li>
+    <li>Login from new IP address within 24 hours (+15)</li>
+</ul>
+<p>Score is capped at 100.</p>
+
+<h3>5.4 Alert Types</h3>
+<ul>
+    <li><code>BRUTE_FORCE_DETECTED</code> - 5+ failed attempts</li>
+    <li><code>MULTIPLE_FAILURES</code> - 3+ failed attempts</li>
+    <li><code>HIGH_RISK</code> - Risk score >= 70</li>
+    <li><code>SUSPICIOUS_IP</code> - Suspicious IP patterns</li>
+</ul>
+
+<h2 id="queries">6. Querying Logs</h2>
+
+<h3>6.1 Get All Login Attempts for a User</h3>
+<pre>SELECT * FROM login_logs 
+WHERE user_id = 123 
+ORDER BY created_at DESC;</pre>
+
+<h3>6.2 Get Failed Login Attempts (Last 24 Hours)</h3>
+<pre>SELECT * FROM login_logs 
+WHERE status = 'FAILURE' 
+AND created_at > NOW() - INTERVAL '24 hours'
+ORDER BY created_at DESC;</pre>
+
+<h3>6.3 Get High-Risk Events</h3>
+<pre>SELECT * FROM login_logs 
+WHERE risk_score >= 70 
+OR alert_type IS NOT NULL
+ORDER BY created_at DESC;</pre>
+
+<h3>6.4 Get MFA Events</h3>
+<pre>SELECT * FROM login_logs 
+WHERE event LIKE 'MFA_%'
+ORDER BY created_at DESC;</pre>
+
+<h3>6.5 Get Login Attempts from Specific IP</h3>
+<pre>SELECT * FROM login_logs 
+WHERE ip_address = '192.168.1.10'
+ORDER BY created_at DESC;</pre>
+
+<h3>6.6 Get Failed Attempts by User (Last Hour)</h3>
+<pre>SELECT user_id, email, COUNT(*) as failure_count
+FROM login_logs 
+WHERE status = 'FAILURE' 
+AND created_at > NOW() - INTERVAL '1 hour'
+GROUP BY user_id, email
+HAVING COUNT(*) >= 3
+ORDER BY failure_count DESC;</pre>
+
+<h2 id="security">7. Security Features</h2>
+
+<table>
+    <tr><th>Feature</th><th>Description</th></tr>
+    <tr><td><strong>Risk Scoring</strong></td><td>Automatic calculation based on patterns</td></tr>
+    <tr><td><strong>Alert Detection</strong></td><td>Identifies suspicious activity</td></tr>
+    <tr><td><strong>Session Tracking</strong></td><td>Tracks login sessions</td></tr>
+    <tr><td><strong>Attempt Counting</strong></td><td>Counts attempts per session/IP</td></tr>
+    <tr><td><strong>Device Fingerprinting</strong></td><td>Tracks device/browser info</td></tr>
+    <tr><td><strong>IP Tracking</strong></td><td>Monitors login locations</td></tr>
+</table>
+
+<div class="warning">
+    <strong>⚠️ Privacy Note:</strong><br>
+    Sensitive data (MFA secrets, codes, passwords) are NEVER logged. Only event metadata and user identification are stored.
+</div>
+
+<h2 id="usecases">8. Use Cases</h2>
+
+<h3>8.1 Security Monitoring</h3>
+<ul>
+    <li>Detect brute force attacks</li>
+    <li>Identify suspicious login patterns</li>
+    <li>Monitor failed authentication attempts</li>
+    <li>Track login locations and devices</li>
+</ul>
+
+<h3>8.2 Audit Trails</h3>
+<ul>
+    <li>Compliance reporting</li>
+    <li>User activity tracking</li>
+    <li>Security incident investigation</li>
+    <li>Regulatory requirements</li>
+</ul>
+
+<h3>8.3 Troubleshooting</h3>
+<ul>
+    <li>Debug authentication issues</li>
+    <li>Identify why users can't login</li>
+    <li>Track MFA setup problems</li>
+    <li>Analyze login patterns</li>
+</ul>
+
+<h3>8.4 Analytics</h3>
+<ul>
+    <li>User login patterns</li>
+    <li>Device usage statistics</li>
+    <li>Geographic login distribution</li>
+    <li>MFA adoption rates</li>
+</ul>
+
+<div class="success">
+    <strong>✅ Implementation Complete!</strong><br>
+    The login logging system is fully implemented and ready for production use. All authentication events are automatically logged to the database.
+</div>
+
+</body>
+</html>
+

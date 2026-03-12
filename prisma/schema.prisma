@@ -1,0 +1,801 @@
+generator client {
+  provider = "prisma-client-js"
+  output     = "../node_modules/.prisma/client"
+  engineType = "library"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model attendance {
+  id             Int        @id @default(autoincrement())
+  employee_id    Int?
+  date           DateTime   @db.Date
+  check_in_time  DateTime?  @db.Timestamp(6)
+  check_out_time DateTime?  @db.Timestamp(6)
+  status         String?    @default("Present") @db.VarChar(50)
+  work_hours     Decimal?   @db.Decimal(4, 2)
+  notes          String?
+  // Location fields for clock-in/out
+  check_in_latitude  Decimal?  @db.Decimal(10, 8)
+  check_in_longitude Decimal?  @db.Decimal(11, 8)
+  check_out_latitude  Decimal?  @db.Decimal(10, 8)
+  check_out_longitude Decimal?  @db.Decimal(11, 8)
+  created_at     DateTime?  @default(now()) @db.Timestamp(6)
+  updated_at     DateTime?  @default(now()) @db.Timestamp(6)
+  employees      employees? @relation(fields: [employee_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([employee_id, date])
+  @@index([date], map: "idx_attendance_date")
+  @@index([employee_id], map: "idx_attendance_employee_id")
+}
+
+model departments {
+  id          Int         @id @default(autoincrement())
+  name        String      @db.VarChar(255)
+  description String?
+  head_id     Int?
+  is_active   Boolean?    @default(true)
+  created_at  DateTime?   @default(now()) @db.Timestamp(6)
+  updated_at  DateTime?   @default(now()) @db.Timestamp(6)
+  users       users?      @relation(fields: [head_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  employees   employees[]
+  teams       teams[]
+}
+
+model teams {
+  id          Int         @id @default(autoincrement())
+  name        String      @db.VarChar(255)
+  description String?
+  department_id Int       // Required: FK to departments
+  manager_id    Int       // Required: FK to users (team manager)
+  teamlead_id   Int       // Required: FK to users (team lead)
+  is_active   Boolean?    @default(true)
+  created_at  DateTime?   @default(now()) @db.Timestamp(6)
+  updated_at  DateTime?   @default(now()) @db.Timestamp(6)
+  
+  // Relations
+  departments departments @relation(fields: [department_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  manager     users       @relation("TeamManager", fields: [manager_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  teamlead    users       @relation("TeamLead", fields: [teamlead_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  employees   employees[]
+
+  @@index([department_id], map: "idx_teams_department_id")
+  @@index([manager_id], map: "idx_teams_manager_id")
+  @@index([teamlead_id], map: "idx_teams_teamlead_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model employees {
+  id                      Int                @id @default(autoincrement())
+  user_id                 Int?               @unique
+  employee_code           String             @unique @db.VarChar(50)
+  
+  // Personal Information
+  first_name              String             @db.VarChar(100)
+  last_name               String             @db.VarChar(100)
+  full_name               String?            @db.VarChar(255)
+  email                   String             @unique @db.VarChar(255)
+  phone                   String?            @db.VarChar(20)
+  emergency_contact       String?            @db.VarChar(20)
+  date_of_birth           DateTime?          @db.Date
+  gender                  String?            @db.VarChar(20)
+  blood_group             String?            @db.VarChar(10)
+  marital_status          String?            @db.VarChar(20)
+  father_name             String?            @db.VarChar(100)
+  
+  // Education
+  education_qualification String?            @db.VarChar(255)
+  
+  // Address Information
+  current_address         String?
+  permanent_address       String?
+  city                    String?            @db.VarChar(100)
+  state                   String?            @db.VarChar(100)
+  country                 String?            @default("India") @db.VarChar(100)
+  postal_code             String?            @db.VarChar(20)
+  
+  // Identity Documents
+  aadhaar_number          String?            @db.VarChar(20)
+  pan_number              String?            @db.VarChar(20)
+  uan_number              String?            @db.VarChar(20)
+  esi_number              String?            @db.VarChar(20)
+  
+  // Bank Details
+  bank_name               String?            @db.VarChar(100)
+  bank_account_number     String?            @db.VarChar(30)
+  bank_ifsc_code          String?            @db.VarChar(20)
+  
+  // Document Paths (stored in uploads/employeesoftcopydetails folder)
+  pan_document            String?            @db.VarChar(500)
+  aadhaar_document        String?            @db.VarChar(500)
+  education_certificates  String?            @db.VarChar(500)
+  relieving_letter        String?            @db.VarChar(500)
+  passport_photo          String?            @db.VarChar(500)
+  
+    // Employment Details
+    department_id           Int?
+    team_id                 Int?
+    position                String?            @db.VarChar(100)
+    date_of_joining         DateTime?          @db.Date
+    employment_type         String?            @db.VarChar(50)
+    salary                  Decimal?           @db.Decimal(10, 2)
+    biometric_id            Int?               @unique
+    reporting_manager_id    Int?
+    
+    // Face Recognition (Azure Face API)
+    face_id                 String?            @unique @db.VarChar(255)  // Azure Face API persistedFaceId
+    face_person_id          String?            @db.VarChar(255)          // Azure Face API personId
+    face_registered          Boolean?           @default(false)           // Whether face is registered
+    
+    // Status
+    is_active               Boolean?           @default(true)
+    profile_completed       Boolean?           @default(false)
+    created_at              DateTime?          @default(now()) @db.Timestamp(6)
+    updated_at              DateTime?          @default(now()) @db.Timestamp(6)
+    
+    // Relations
+    attendance              attendance[]
+    departments             departments?       @relation(fields: [department_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+    teams                   teams?             @relation(fields: [team_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+    users                   users?             @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+    reporting_manager       users?             @relation("EmployeeReportingManager", fields: [reporting_manager_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+    leaves                  leaves[]
+    payslips                payslips[]
+    salary_structures       salary_structures?
+    employee_payroll_profiles employee_payroll_profiles?
+    tax_year_summaries      tax_year_summaries[]
+    survey_responses        survey_responses[]
+    employee_feedback       employee_feedback[]
+    biometric_sessions      biometric_sessions[]
+    biometric_logs          biometric_logs[]
+    employee_roster         employee_rosters?
+    employee_leave_balances employee_leave_balances[]
+
+    @@index([department_id], map: "idx_employees_department_id")
+    @@index([team_id], map: "idx_employees_team_id")
+    @@index([user_id], map: "idx_employees_user_id")
+    @@index([biometric_id], map: "idx_employees_biometric_id")
+    @@index([reporting_manager_id], map: "idx_employees_reporting_manager_id")
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model leaves {
+  id                  Int        @id @default(autoincrement())
+  employee_id         Int?
+  leave_type          String     @db.VarChar(50)
+  start_date          DateTime   @db.Date
+  end_date            DateTime   @db.Date
+  total_days          Decimal    @db.Decimal(4, 2)
+  is_half_day         Boolean?   @default(false)
+  half_day_type       String?    @db.VarChar(20)  // 'FIRST_HALF' or 'SECOND_HALF'
+  reason              String?
+  status              String?    @default("PENDING") @db.VarChar(50)
+  applied_to          Int?
+  approval_level      String?    @default("manager_pending") @db.VarChar(50)
+  manager_approved_by Int?
+  manager_approved_at DateTime?  @db.Timestamp(6)
+  hr_approved_by      Int?
+  hr_approved_at      DateTime?  @db.Timestamp(6)
+  approved_by         Int?
+  approved_at         DateTime?  @db.Timestamp(6)
+  rejected_by         Int?
+  rejected_at         DateTime?  @db.Timestamp(6)
+  rejection_reason    String?
+  created_at          DateTime?  @default(now()) @db.Timestamp(6)
+  updated_at          DateTime?  @default(now()) @db.Timestamp(6)
+  employees           employees?  @relation(fields: [employee_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  applied_to_user     users?     @relation("LeaveAppliedTo", fields: [applied_to], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  manager_approver    users?     @relation("LeaveManagerApprover", fields: [manager_approved_by], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  hr_approver         users?     @relation("LeaveHRApprover", fields: [hr_approved_by], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  approver            users?     @relation("LeaveApprover", fields: [approved_by], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  rejector            users?     @relation("LeaveRejector", fields: [rejected_by], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@index([employee_id], map: "idx_leaves_employee_id")
+  @@index([status], map: "idx_leaves_status")
+  @@index([applied_to], map: "idx_leaves_applied_to")
+  @@index([approval_level], map: "idx_leaves_approval_level")
+}
+
+model password_reset_tokens {
+  id         Int       @id @default(autoincrement())
+  user_id    Int
+  token      String    @unique @db.VarChar(255)
+  expires_at DateTime  @db.Timestamp(6)
+  used       Boolean?  @default(false)
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+  users      users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([token], map: "idx_password_reset_token")
+  @@index([user_id], map: "idx_password_reset_user_id")
+}
+
+model password_history {
+  id            Int       @id @default(autoincrement())
+  user_id        Int
+  password_hash  String    @db.VarChar(255)
+  created_at     DateTime? @default(now()) @db.Timestamp(6)
+  users          users     @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([user_id], map: "idx_password_history_user_id")
+  @@index([user_id, created_at(sort: Desc)], map: "idx_password_history_created_at")
+}
+
+model payroll_runs {
+  id               Int                @id @default(autoincrement())
+  month            String             @db.VarChar(20)
+  year             Int
+  total_payout     Decimal?           @default(0) @db.Decimal(15, 2)
+  total_gross      Decimal?           @default(0) @db.Decimal(15, 2)
+  total_employees  Int?               @default(0)
+  working_days     Int?               @default(0)
+  status           String?            @default("DRAFT") @db.VarChar(20) // DRAFT, PENDING_APPROVAL, APPROVED, LOCKED, REJECTED
+  processed_by     Int?
+  approved_by      Int?
+  approved_at      DateTime?          @db.Timestamp(6)
+  rejection_reason String?
+  rejection_by     Int?
+  rejection_at     DateTime?          @db.Timestamp(6)
+  locked_at        DateTime?          @db.Timestamp(6)
+  created_at       DateTime?          @default(now()) @db.Timestamp(6)
+  updated_at       DateTime?          @default(now()) @db.Timestamp(6)
+  users            users?             @relation("PayrollProcessedBy", fields: [processed_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  approver         users?             @relation("PayrollApprovedBy", fields: [approved_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  rejector         users?             @relation("PayrollRejectedBy", fields: [rejection_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  payslips         payslips[]
+  payroll_approvals payroll_approvals[]
+
+  @@unique([month, year])
+  @@index([status], map: "idx_payroll_runs_status")
+}
+
+model payslips {
+  id                   Int           @id @default(autoincrement())
+  payroll_run_id       Int?
+  employee_id          Int?
+  basic_salary         Decimal?      @db.Decimal(10, 2)
+  hra                  Decimal?      @db.Decimal(10, 2)
+  allowances           Decimal?      @db.Decimal(10, 2)
+  gross_salary         Decimal?      @db.Decimal(10, 2)
+  adjusted_gross       Decimal?      @db.Decimal(10, 2) // After attendance/leave adjustments
+  pf_deduction         Decimal?      @db.Decimal(10, 2)
+  esi_deduction        Decimal?      @db.Decimal(10, 2)
+  pt_deduction         Decimal?      @db.Decimal(10, 2)
+  tds_deduction        Decimal?      @db.Decimal(10, 2)
+  lop_deduction        Decimal?      @default(0) @db.Decimal(10, 2) // Loss of Pay deduction
+  total_deductions     Decimal?      @db.Decimal(10, 2)
+  net_salary           Decimal?      @db.Decimal(10, 2)
+  payment_status       String?       @default("Pending") @db.VarChar(20)
+  // Attendance & Leave Details
+  total_working_days   Int?          @default(0)
+  present_days         Int?          @default(0)
+  absent_days          Int?          @default(0)
+  paid_leaves          Decimal?      @default(0) @db.Decimal(4, 2)
+  unpaid_leaves        Decimal?      @default(0) @db.Decimal(4, 2)
+  half_day_leaves      Decimal?      @default(0) @db.Decimal(4, 2)
+  // Metadata
+  calculation_details  Json?         // Store calculation breakdown
+  generated_at         DateTime?     @default(now()) @db.Timestamp(6)
+  employees            employees?    @relation(fields: [employee_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  payroll_runs         payroll_runs? @relation(fields: [payroll_run_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([employee_id], map: "idx_payslips_employee_id")
+  @@index([payroll_run_id], map: "idx_payslips_payroll_run_id")
+}
+
+model salary_structures {
+  id                Int        @id @default(autoincrement())
+  employee_id       Int?       @unique
+  basic_salary      Decimal    @db.Decimal(10, 2)
+  hra               Decimal?   @default(0) @db.Decimal(10, 2)
+  conveyance        Decimal?   @default(0) @db.Decimal(10, 2)
+  medical_allowance Decimal?   @default(0) @db.Decimal(10, 2)
+  special_allowance Decimal?   @default(0) @db.Decimal(10, 2)
+  effective_from    DateTime?  @db.Date // When this structure becomes effective
+  effective_to      DateTime?  @db.Date // When this structure expires (null = current)
+  version           Int?       @default(1) // Structure version number
+  created_at        DateTime?  @default(now()) @db.Timestamp(6)
+  updated_at        DateTime?  @default(now()) @db.Timestamp(6)
+  employees         employees? @relation(fields: [employee_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  
+  @@index([employee_id, effective_from], map: "idx_salary_structures_employee_effective")
+}
+
+model statutory_rules {
+  id              Int       @id @default(autoincrement())
+  rule_name       String    @unique @db.VarChar(100)
+  rule_type       String?   @db.VarChar(50) // PF, ESI, PT, TDS, LWF
+  value           Decimal?  @db.Decimal(15, 4) // For simple numeric rules
+  configuration   Json?     // JSONB for complex rules (PT slabs, TDS slabs, etc.)
+  state           String?   @db.VarChar(100) // For state-specific rules (PT, LWF)
+  description     String?
+  is_active       Boolean?  @default(true)
+  effective_from  DateTime? @db.Date
+  effective_to    DateTime? @db.Date
+  updated_by      Int?
+  updated_at      DateTime? @default(now()) @db.Timestamp(6)
+  updated_by_user users?    @relation("StatutoryRuleUpdatedBy", fields: [updated_by], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@index([rule_type], map: "idx_statutory_rules_type")
+  @@index([state], map: "idx_statutory_rules_state")
+  @@index([is_active], map: "idx_statutory_rules_active")
+}
+
+// ==================== PAYROLL PROFILE & TAX TABLES ====================
+
+/// Employee Payroll Profile - Stores employee-specific payroll and tax configurations
+model employee_payroll_profiles {
+  id                    Int       @id @default(autoincrement())
+  employee_id           Int       @unique
+  salary_structure_id   Int?      // Reference to salary_structures
+  tax_regime            String?   @default("NEW") @db.VarChar(20) // OLD or NEW
+  pf_opted_in           Boolean?  @default(true)
+  esi_applicable        Boolean?  @default(true)
+  // Tax Exemptions & Declarations (JSON)
+  exemptions            Json?     @default("{}") // { "80c": 150000, "80d": 25000, "hra": {...} }
+  previous_employment_tds Decimal? @default(0) @db.Decimal(10, 2) // TDS from previous employer
+  // Effective dates
+  effective_from        DateTime? @db.Date
+  created_at            DateTime? @default(now()) @db.Timestamp(6)
+  updated_at            DateTime? @default(now()) @db.Timestamp(6)
+  employees             employees @relation(fields: [employee_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([employee_id], map: "idx_employee_payroll_profiles_employee_id")
+  @@map("employee_payroll_profiles")
+}
+
+/// Payroll Approvals - Multi-level approval workflow
+model payroll_approvals {
+  id              Int          @id @default(autoincrement())
+  payroll_run_id  Int
+  approval_level  String       @db.VarChar(50) // manager, finance, hr_head
+  approver_id     Int?
+  status          String       @db.VarChar(20) // pending, approved, rejected
+  comments        String?
+  approved_at     DateTime?    @db.Timestamp(6)
+  created_at      DateTime?    @default(now()) @db.Timestamp(6)
+  payroll_runs    payroll_runs @relation(fields: [payroll_run_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  approver        users?       @relation("PayrollApprovalApprover", fields: [approver_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@index([payroll_run_id], map: "idx_payroll_approvals_payroll_run_id")
+  @@index([status], map: "idx_payroll_approvals_status")
+  @@index([approval_level], map: "idx_payroll_approvals_level")
+}
+
+/// Tax Year Summary - For Form 16 generation
+model tax_year_summaries {
+  id                      Int       @id @default(autoincrement())
+  employee_id             Int
+  financial_year          String    @db.VarChar(10) // e.g., "2024-25"
+  // Income Details
+  total_gross_salary      Decimal?  @default(0) @db.Decimal(12, 2)
+  total_taxable_income    Decimal?  @default(0) @db.Decimal(12, 2)
+  total_tds_deducted      Decimal?  @default(0) @db.Decimal(12, 2)
+  // Exemptions
+  hra_exemption           Decimal?  @default(0) @db.Decimal(12, 2)
+  section_80c             Decimal?  @default(0) @db.Decimal(12, 2)
+  section_80d             Decimal?  @default(0) @db.Decimal(12, 2)
+  other_exemptions        Json?     @default("{}")
+  // Form 16 Status
+  form16_generated        Boolean?  @default(false)
+  form16_generated_at     DateTime? @db.Timestamp(6)
+  // Metadata
+  created_at              DateTime? @default(now()) @db.Timestamp(6)
+  updated_at              DateTime? @default(now()) @db.Timestamp(6)
+  employees               employees @relation(fields: [employee_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@unique([employee_id, financial_year])
+  @@index([employee_id], map: "idx_tax_year_summaries_employee_id")
+  @@index([financial_year], map: "idx_tax_year_summaries_financial_year")
+  @@map("tax_year_summaries")
+}
+
+/// Payroll Audit Logs - Track all payroll changes
+model payroll_audit_logs {
+  id              Int       @id @default(autoincrement())
+  payroll_run_id  Int?
+  employee_id     Int?
+  action          String    @db.VarChar(50) // created, updated, approved, rejected, locked, unlocked
+  changed_by      Int?
+  changes         Json?     // Store what changed
+  comments        String?
+  created_at      DateTime? @default(now()) @db.Timestamp(6)
+  changed_by_user users?    @relation("PayrollAuditLogChangedBy", fields: [changed_by], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@index([payroll_run_id], map: "idx_payroll_audit_logs_payroll_run_id")
+  @@index([employee_id], map: "idx_payroll_audit_logs_employee_id")
+  @@index([action], map: "idx_payroll_audit_logs_action")
+  @@index([created_at], map: "idx_payroll_audit_logs_created_at")
+  @@map("payroll_audit_logs")
+}
+
+// ==================== RBAC TABLES ====================
+
+/// Permissions - Available modules/resources in the system
+model permissions {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique @db.VarChar(100)  // e.g., "users", "employees", "leaves"
+  description String?
+  module      String?   @db.VarChar(100)          // Optional grouping
+  is_active   Boolean?  @default(true)
+  created_at  DateTime? @default(now()) @db.Timestamp(6)
+  updated_at  DateTime? @default(now()) @db.Timestamp(6)
+}
+
+/// Roles - User roles with JSONB permissions
+model roles {
+  id          Int       @id @default(autoincrement())
+  name        String    @unique @db.VarChar(50)   // e.g., "admin", "hr", "employee"
+  description String?
+  permissions Json      @default("{}")            // JSONB: {"users": {"create": true, "read": true, ...}}
+  is_active   Boolean?  @default(true)
+  created_at  DateTime? @default(now()) @db.Timestamp(6)
+  updated_at  DateTime? @default(now()) @db.Timestamp(6)
+  users       users[]
+}
+
+/// This table contains check constraints and requires additional setup for migrations. Visit https://pris.ly/d/check-constraints for more info.
+model users {
+  id                    Int                     @id @default(autoincrement())
+  email                 String                  @unique @db.VarChar(255)
+  password              String                  @db.VarChar(255)
+  role                  String?                 @default("employee") @db.VarChar(50)  // Legacy field - kept for backward compatibility
+  role_id               Int?                    // New FK to roles table
+  is_active             Boolean?                @default(true)
+  must_change_password  Boolean?                @default(true)  // Force password change on first login
+  password_changed_at   DateTime?               @db.Timestamp(6)  // Track when password was last changed (for 90-day rotation)
+  locked_until          DateTime?               @db.Timestamp(6)  // Account lockout timestamp
+  failed_login_attempts  Int?                    @default(0)      // Count of failed login attempts
+  created_at            DateTime?               @default(now()) @db.Timestamp(6)
+  updated_at            DateTime?               @default(now()) @db.Timestamp(6)
+  mfa_enabled           Boolean?                @default(false)
+  mfa_secret            String?                 @db.VarChar(255)
+  mfa_backup_codes      String[]
+  roles                 roles?                  @relation(fields: [role_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  departments           departments[]
+  employees             employees[]
+  password_reset_tokens password_reset_tokens[]
+  password_history      password_history[]
+  payroll_runs          payroll_runs[] @relation("PayrollProcessedBy")
+  payroll_approved      payroll_runs[] @relation("PayrollApprovedBy")
+  payroll_rejected      payroll_runs[] @relation("PayrollRejectedBy")
+  payroll_approval_approver payroll_approvals[] @relation("PayrollApprovalApprover")
+  payroll_audit_changed payroll_audit_logs[] @relation("PayrollAuditLogChangedBy")
+  statutory_rules_updated statutory_rules[] @relation("StatutoryRuleUpdatedBy")
+  surveys               surveys[]
+  login_logs            login_logs[]
+  leave_policies_created leave_policies[] @relation("LeavePolicyCreatedBy")
+  leave_policies_updated leave_policies[] @relation("LeavePolicyUpdatedBy")
+  reporting_manager_for employees[] @relation("EmployeeReportingManager")
+  teams_managed         teams[] @relation("TeamManager")
+  teams_led             teams[] @relation("TeamLead")
+  leaves_applied_to     leaves[] @relation("LeaveAppliedTo")
+  leaves_manager_approved leaves[] @relation("LeaveManagerApprover")
+  leaves_hr_approved    leaves[] @relation("LeaveHRApprover")
+  leaves_approved       leaves[] @relation("LeaveApprover")
+  leaves_rejected       leaves[] @relation("LeaveRejector")
+  calendar_created      company_calendar[] @relation("CalendarCreatedBy")
+  calendar_updated      company_calendar[] @relation("CalendarUpdatedBy")
+
+  @@index([role_id], map: "idx_users_role_id")
+}
+
+model surveys {
+  id          Int       @id @default(autoincrement())
+  title       String    @db.VarChar(255)
+  description String?
+  is_active   Boolean?  @default(true)
+  created_by  Int?
+  created_at  DateTime? @default(now()) @db.Timestamp(6)
+  updated_at  DateTime? @default(now()) @db.Timestamp(6)
+  users       users?    @relation(fields: [created_by], references: [id], onDelete: NoAction, onUpdate: NoAction)
+  questions   survey_questions[]
+  responses   survey_responses[]
+}
+
+model survey_questions {
+  id            Int       @id @default(autoincrement())
+  survey_id     Int?
+  question_text String
+  type          String    @default("rating") @db.VarChar(50)
+  created_at    DateTime? @default(now()) @db.Timestamp(6)
+  surveys       surveys?  @relation(fields: [survey_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+}
+
+model survey_responses {
+  id          Int       @id @default(autoincrement())
+  survey_id   Int?
+  employee_id Int?
+  answers     Json
+  submitted_at DateTime? @default(now()) @db.Timestamp(6)
+  surveys     surveys?  @relation(fields: [survey_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  employees   employees? @relation(fields: [employee_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+model employee_feedback {
+  id          Int       @id @default(autoincrement())
+  employee_id Int?
+  category    String    @db.VarChar(50)
+  message     String
+  is_anonymous Boolean? @default(false)
+  status      String?   @default("Pending") @db.VarChar(50)
+  created_at  DateTime? @default(now()) @db.Timestamp(6)
+  employees   employees? @relation(fields: [employee_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+}
+
+// ==================== BIOMETRIC SYSTEM TABLES ====================
+
+/// Biometric Sessions - Main attendance tracking from biometric device
+model biometric_sessions {
+  id                   Int       @id @default(autoincrement())
+  employee_id          Int
+  date                 DateTime  @db.Date
+  login                DateTime? @db.Timestamp(6)
+  logout               DateTime? @db.Timestamp(6)
+  total_worked_minutes Int?      @default(0)
+  overtime_minutes     Int?      @default(0)
+  is_overnight_shift   Boolean?  @default(false)
+  auto_closed          Boolean?  @default(false)
+  status               String?   @default("present") @db.VarChar(50)
+  created_at           DateTime? @default(now()) @db.Timestamp(6)
+  updated_at           DateTime? @default(now()) @db.Timestamp(6)
+  
+  employees            employees @relation(fields: [employee_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  breaks               biometric_breaks[]
+  session_logs         biometric_session_logs[]
+
+  @@unique([employee_id, date])
+  @@index([date], map: "idx_biometric_sessions_date")
+  @@index([employee_id], map: "idx_biometric_sessions_employee_id")
+  @@index([logout], map: "idx_biometric_sessions_logout")
+  @@index([employee_id, date(sort: Desc), login(sort: Desc)], map: "idx_sessions_employee_date")
+  @@index([employee_id, login, logout], map: "idx_sessions_employee_login_logout")
+  // Note: Partial indexes are defined in migration SQL for performance
+}
+
+/// Biometric Breaks - Break periods within a session
+model biometric_breaks {
+  id           Int       @id @default(autoincrement())
+  session_id   Int
+  start_time   DateTime  @db.Timestamp(6)
+  end_time     DateTime? @db.Timestamp(6)
+  auto_created Boolean?  @default(false)
+  reason       String?   @db.VarChar(255)
+  created_at   DateTime? @default(now()) @db.Timestamp(6)
+  
+  session      biometric_sessions @relation(fields: [session_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([session_id], map: "idx_biometric_breaks_session_id")
+}
+
+/// Biometric Session Logs - Activity log for each session
+model biometric_session_logs {
+  id         Int       @id @default(autoincrement())
+  session_id Int
+  action     String    @db.VarChar(50)
+  timestamp  DateTime  @db.Timestamp(6)
+  details    String?
+  created_at DateTime? @default(now()) @db.Timestamp(6)
+  
+  session    biometric_sessions @relation(fields: [session_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([session_id], map: "idx_biometric_session_logs_session_id")
+}
+
+/// Biometric Logs - Raw punch data from device
+model biometric_logs {
+  id          Int       @id @default(autoincrement())
+  employee_id Int?
+  event       Int?      // 0=Check-IN, 1=Check-OUT, 4=Emergency
+  timestamp   DateTime  @db.Timestamp(6)
+  raw_data    String?
+  device_id   String?   @db.VarChar(100)
+  created_at  DateTime? @default(now()) @db.Timestamp(6)
+  
+  employees   employees? @relation(fields: [employee_id], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([employee_id], map: "idx_biometric_logs_employee_id")
+  @@index([timestamp], map: "idx_biometric_logs_timestamp")
+  @@index([employee_id, timestamp(sort: Desc)], map: "idx_logs_employee_timestamp")
+  @@index([device_id], map: "idx_logs_device_id")
+  // Note: Unique constraint with raw_data hash is handled in migration SQL
+}
+
+/// Employee Rosters - Shift schedule assignments
+model employee_rosters {
+  id          Int       @id @default(autoincrement())
+  employee_id Int       @unique
+  name        String    @db.VarChar(255)
+  pseudo_name String?   @db.VarChar(255)
+  department  String?   @db.VarChar(255)
+  is_active   Boolean?  @default(true)
+  created_at  DateTime? @default(now()) @db.Timestamp(6)
+  updated_at  DateTime? @default(now()) @db.Timestamp(6)
+  
+  employees   employees @relation(fields: [employee_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  schedules   roster_schedules[]
+
+  @@index([employee_id], map: "idx_employee_rosters_employee_id")
+}
+
+/// Roster Schedules - Daily shift timings for each roster
+model roster_schedules {
+  id          Int       @id @default(autoincrement())
+  roster_id   Int
+  day         String    @db.VarChar(20)  // Monday, Tuesday, etc.
+  date        DateTime? @db.Date         // Optional specific date
+  shift_start String?   @db.VarChar(20)  // e.g., "09:00AM"
+  shift_end   String?   @db.VarChar(20)  // e.g., "06:00PM"
+  is_week_off Boolean?  @default(false)
+  created_at  DateTime? @default(now()) @db.Timestamp(6)
+  
+  roster      employee_rosters @relation(fields: [roster_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([roster_id], map: "idx_roster_schedules_roster_id")
+  @@index([day], map: "idx_roster_schedules_day")
+}
+
+// ==================== LOGIN LOGS TABLE ====================
+
+/// Login Logs - Comprehensive authentication event logging
+model login_logs {
+  id            Int       @id @default(autoincrement())
+  
+  // User Identification (email removed for privacy, only user_id)
+  user_id       Int?
+  
+  // Event Information
+  event         String    @db.VarChar(50)   // LOGIN_ATTEMPT, LOGIN_SUCCESS, MFA_ENABLED, MFA_DISABLED, PASSWORD_CHANGED, etc.
+  status        String    @db.VarChar(20)    // SUCCESS, FAILURE
+  method        String?   @db.VarChar(50)   // TOTP, BACKUP_CODE, PASSWORD, etc.
+  
+  // Network & Device Information
+  ip_address    String?   @db.VarChar(45)   // IPv4 or IPv6
+  user_agent    String?   @db.Text          // Full browser/device user agent
+  device        String?   @db.VarChar(255)  // Parsed device info (e.g., "Chrome / Windows")
+  browser       String?   @db.VarChar(100)  // Browser name
+  os            String?   @db.VarChar(100)  // Operating system
+  device_type   String?   @db.VarChar(50)    // desktop, mobile, tablet
+  
+  // Location Information (optional, can be populated via IP geolocation)
+  country       String?   @db.VarChar(100)
+  region        String?   @db.VarChar(100)
+  city          String?   @db.VarChar(100)
+  latitude      Decimal?  @db.Decimal(10, 8)
+  longitude     Decimal?  @db.Decimal(11, 8)
+  
+  // Security & Context
+  session_id    String?   @db.VarChar(255)   // Session identifier
+  attempt_count Int?      @default(1)        // Number of attempts in this session
+  risk_score    Int?      @default(0)        // Calculated risk score (0-100)
+  alert_type    String?   @db.VarChar(50)    // BRUTE_FORCE, SUSPICIOUS_IP, MULTIPLE_FAILURES, etc.
+  reason        String?   @db.Text           // Failure reason or additional context
+  
+  // MFA Specific Fields
+  mfa_required  Boolean?  @default(false)
+  mfa_method    String?   @db.VarChar(50)    // TOTP, BACKUP_CODE, SMS, EMAIL
+  
+  // Timestamps
+  created_at    DateTime? @default(now()) @db.Timestamp(6)
+  
+  // Additional Metadata (JSONB for flexibility)
+  metadata      Json?     @default("{}")      // Additional context, custom fields
+  
+  // Relations
+  users         users?    @relation(fields: [user_id], references: [id], onDelete: SetNull, onUpdate: NoAction)
+
+  @@index([user_id], map: "idx_login_logs_user_id")
+  @@index([event], map: "idx_login_logs_event")
+  @@index([status], map: "idx_login_logs_status")
+  @@index([ip_address], map: "idx_login_logs_ip_address")
+  @@index([created_at], map: "idx_login_logs_created_at")
+  @@index([session_id], map: "idx_login_logs_session_id")
+  @@index([alert_type], map: "idx_login_logs_alert_type")
+  @@index([user_id, created_at(sort: Desc)], map: "idx_login_logs_user_created")
+  @@index([ip_address, created_at(sort: Desc)], map: "idx_login_logs_ip_created")
+  @@index([event, status], map: "idx_login_logs_event_status")
+}
+
+// ==================== EMPLOYEE LEAVE BALANCES TABLE ====================
+
+/// Employee Leave Balances - Tracks leave balance for each employee, leave type, and year
+model employee_leave_balances {
+  id                Int       @id @default(autoincrement())
+  employee_id       Int
+  leave_type        String    @db.VarChar(50)
+  year              Int
+  allocated         Decimal   @default(0) @db.Decimal(5, 2)
+  used              Decimal   @default(0) @db.Decimal(5, 2)
+  pending           Decimal   @default(0) @db.Decimal(5, 2)
+  available         Decimal   @default(0) @db.Decimal(5, 2)
+  last_calculated_at DateTime? @default(now()) @db.Timestamp(6)
+  created_at        DateTime? @default(now()) @db.Timestamp(6)
+  updated_at        DateTime? @default(now()) @db.Timestamp(6)
+  
+  employees         employees @relation(fields: [employee_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  
+  @@unique([employee_id, leave_type, year])
+  @@index([employee_id], map: "idx_employee_leave_balances_employee_id")
+  @@index([year], map: "idx_employee_leave_balances_year")
+  @@index([leave_type], map: "idx_employee_leave_balances_leave_type")
+  @@index([employee_id, year], map: "idx_employee_leave_balances_employee_year")
+  @@map("employee_leave_balances")
+}
+
+// ==================== LEAVE POLICIES TABLE ====================
+
+/// Leave Policies - Configurable leave policy definitions
+/// Admin/HR can modify these policies through UI
+model leave_policies {
+  id          Int       @id @default(autoincrement())
+  
+  // Core Identification
+  leave_type  String    @unique @db.VarChar(50)  // 'CL', 'SL', 'EL', etc.
+  display_name String   @db.VarChar(100)         // 'Casual Leave', 'Sick Leave'
+  description String?                            // Policy description
+  
+  // Status & Category
+  is_active   Boolean?  @default(true)
+  category    String?  @default("PAID") @db.VarChar(50)  // 'PAID', 'UNPAID', 'SPECIAL', 'INFORMATIONAL'
+  
+  // Configuration (JSONB for flexibility)
+  policy_config Json    @default("{}")            // All configurable settings
+  
+  // Audit Fields
+  created_by  Int?
+  updated_by  Int?
+  created_at  DateTime? @default(now()) @db.Timestamp(6)
+  updated_at  DateTime? @default(now()) @db.Timestamp(6)
+  
+  // Relations
+  created_by_user users? @relation("LeavePolicyCreatedBy", fields: [created_by], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  updated_by_user users? @relation("LeavePolicyUpdatedBy", fields: [updated_by], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  
+  @@index([leave_type], map: "idx_leave_policies_leave_type")
+  @@index([is_active], map: "idx_leave_policies_is_active")
+  @@index([category], map: "idx_leave_policies_category")
+  @@map("leave_policies")
+}
+
+model company_calendar {
+  id          Int       @id @default(autoincrement())
+  title       String    @db.VarChar(255)
+  description String?
+  date        DateTime  @db.Date
+  is_holiday  Boolean?  @default(true)
+  leave_type  String?   @db.VarChar(50)  // 'NATIONAL_HOLIDAY', 'RESTRICTED_HOLIDAY', 'FUNCTIONAL_HOLIDAY', etc.
+  created_by  Int?
+  updated_by  Int?
+  created_at  DateTime? @default(now()) @db.Timestamp(6)
+  updated_at  DateTime? @default(now()) @db.Timestamp(6)
+  
+  // Relations
+  created_by_user users? @relation("CalendarCreatedBy", fields: [created_by], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  updated_by_user users? @relation("CalendarUpdatedBy", fields: [updated_by], references: [id], onDelete: SetNull, onUpdate: NoAction)
+  
+  @@index([date], map: "idx_company_calendar_date")
+  @@index([is_holiday], map: "idx_company_calendar_is_holiday")
+  @@index([leave_type], map: "idx_company_calendar_leave_type")
+  @@map("company_calendar")
+}
+
+// ==================== OFFICE LOCATION CONFIGURATION TABLE ====================
+
+/// Office Location Configuration - Stores office location and allowed radius for attendance
+model office_location_config {
+  id          Int       @id @default(autoincrement())
+  name        String    @db.VarChar(255)  // Office name/location name
+  address     String?   @db.Text          // Office address
+  latitude    Decimal   @db.Decimal(10, 8)  // Office latitude
+  longitude   Decimal   @db.Decimal(11, 8)  // Office longitude
+  radius_meters Decimal @default(50) @db.Decimal(10, 2)  // Allowed radius in meters (default 50m)
+  is_active   Boolean?  @default(true)     // Enable/disable this location
+  created_at  DateTime? @default(now()) @db.Timestamp(6)
+  updated_at  DateTime? @default(now()) @db.Timestamp(6)
+  
+  @@index([is_active], map: "idx_office_location_config_is_active")
+  @@map("office_location_config")
+}

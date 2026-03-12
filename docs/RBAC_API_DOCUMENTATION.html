@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RBAC API Documentation - HRMS</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 950px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #fff;
+        }
+        h1 { color: #2c3e50; border-bottom: 3px solid #e74c3c; padding-bottom: 10px; margin-bottom: 20px; }
+        h2 { color: #c0392b; margin-top: 30px; margin-bottom: 15px; border-left: 4px solid #e74c3c; padding-left: 10px; }
+        h3 { color: #27ae60; margin-top: 20px; margin-bottom: 10px; }
+        h4 { color: #8e44ad; margin-top: 15px; margin-bottom: 8px; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background: #e74c3c; color: white; }
+        tr:nth-child(even) { background: #f9f9f9; }
+        code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-family: 'Consolas', monospace; font-size: 13px; }
+        pre { background: #2c3e50; color: #ecf0f1; padding: 15px; border-radius: 5px; overflow-x: auto; margin: 10px 0; font-size: 12px; }
+        .endpoint-box { background: #fdf2f2; border: 1px solid #e74c3c; border-radius: 5px; padding: 15px; margin: 10px 0; }
+        .method-get { color: #27ae60; font-weight: bold; }
+        .method-post { color: #f39c12; font-weight: bold; }
+        .method-put { color: #3498db; font-weight: bold; }
+        .method-delete { color: #e74c3c; font-weight: bold; }
+        .info { background: #d1ecf1; border: 1px solid #17a2b8; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .warning { background: #fff3cd; border: 1px solid #ffc107; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .success { background: #d4edda; border: 1px solid #28a745; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .header-info { display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 12px; color: #666; }
+        .perm-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin: 10px 0; }
+        .perm-cell { padding: 8px; text-align: center; border-radius: 4px; font-size: 12px; }
+        .perm-yes { background: #d4edda; color: #155724; }
+        .perm-no { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+
+<div class="header-info">
+    <span>HRMS RBAC System Documentation</span>
+    <span>Version 1.0 | December 2025</span>
+</div>
+
+<h1>🔐 RBAC API Documentation</h1>
+<p><strong>Role-Based Access Control System for HRMS</strong></p>
+
+<h2>1. System Overview</h2>
+
+<h3>1.1 What is RBAC?</h3>
+<p>Role-Based Access Control (RBAC) restricts system access based on roles assigned to users. Each role has a set of permissions that define what actions can be performed on which modules.</p>
+
+<h3>1.2 Key Components</h3>
+<table>
+    <tr><th>Component</th><th>Description</th></tr>
+    <tr><td><strong>Permissions</strong></td><td>Modules/resources in the system (users, employees, leaves, etc.)</td></tr>
+    <tr><td><strong>Roles</strong></td><td>Named sets of permissions (admin, hr, employee, etc.)</td></tr>
+    <tr><td><strong>Actions</strong></td><td>CRUD operations: create, read, update, delete, manage</td></tr>
+</table>
+
+<h3>1.3 Database Structure</h3>
+<pre>
+┌─────────────────┐       ┌─────────────────┐       ┌─────────────────┐
+│   permissions   │       │     roles       │       │     users       │
+├─────────────────┤       ├─────────────────┤       ├─────────────────┤
+│ id              │       │ id              │◄──────│ role_id (FK)    │
+│ name (unique)   │       │ name (unique)   │       │ email           │
+│ description     │       │ description     │       │ password        │
+│ module          │       │ permissions JSON│       │ ...             │
+└─────────────────┘       └─────────────────┘       └─────────────────┘
+
+Permissions JSON Structure:
+{
+  "users": { "create": true, "read": true, "update": true, "delete": false, "manage": true },
+  "employees": { "create": true, "read": true, "update": true, "delete": false, "manage": false },
+  ...
+}
+</pre>
+
+<h2>2. Default Roles & Permissions</h2>
+
+<h3>2.1 Default Roles</h3>
+<table>
+    <tr><th>Role</th><th>Description</th><th>Key Access</th></tr>
+    <tr><td><strong>admin</strong></td><td>System Administrator</td><td>Full access to all modules</td></tr>
+    <tr><td><strong>hr</strong></td><td>HR Manager</td><td>Full HR module access, read-only finance</td></tr>
+    <tr><td><strong>employee</strong></td><td>Regular Employee</td><td>Self-service: leaves, attendance, feedback</td></tr>
+    <tr><td><strong>payroll_admin</strong></td><td>Payroll Administrator</td><td>Full payroll access, read-only HR</td></tr>
+</table>
+
+<h3>2.2 Default Permissions (Modules)</h3>
+<table>
+    <tr><th>Module</th><th>Description</th><th>Category</th></tr>
+    <tr><td>users</td><td>User management</td><td>System</td></tr>
+    <tr><td>employees</td><td>Employee management</td><td>HR</td></tr>
+    <tr><td>departments</td><td>Department management</td><td>HR</td></tr>
+    <tr><td>leaves</td><td>Leave management</td><td>HR</td></tr>
+    <tr><td>attendance</td><td>Attendance management</td><td>HR</td></tr>
+    <tr><td>payroll</td><td>Payroll management</td><td>Finance</td></tr>
+    <tr><td>biometric</td><td>Biometric system</td><td>HR</td></tr>
+    <tr><td>timesheet</td><td>Timesheet management</td><td>HR</td></tr>
+    <tr><td>roster</td><td>Roster management</td><td>HR</td></tr>
+    <tr><td>surveys</td><td>Survey management</td><td>Engagement</td></tr>
+    <tr><td>feedback</td><td>Feedback management</td><td>Engagement</td></tr>
+    <tr><td>roles</td><td>Role management</td><td>System</td></tr>
+    <tr><td>permissions</td><td>Permission management</td><td>System</td></tr>
+</table>
+
+<h2>3. API Endpoints</h2>
+
+<h3>3.1 Role Management</h3>
+
+<div class="endpoint-box">
+    <p><span class="method-get">GET</span> <code>/api/roles</code></p>
+    <p><strong>Purpose:</strong> Get all roles</p>
+    <p><strong>Access:</strong> roles:read</p>
+</div>
+
+<div class="endpoint-box">
+    <p><span class="method-get">GET</span> <code>/api/roles/:id</code></p>
+    <p><strong>Purpose:</strong> Get role by ID with assigned users</p>
+    <p><strong>Access:</strong> roles:read</p>
+</div>
+
+<div class="endpoint-box">
+    <p><span class="method-post">POST</span> <code>/api/roles</code></p>
+    <p><strong>Purpose:</strong> Create a new role</p>
+    <p><strong>Access:</strong> roles:create</p>
+    <p><strong>Body:</strong></p>
+    <pre>{
+  "name": "manager",
+  "description": "Department Manager",
+  "permissions": {
+    "employees": { "create": false, "read": true, "update": true, "delete": false, "manage": false },
+    "leaves": { "create": false, "read": true, "update": true, "delete": false, "manage": true }
+  }
+}</pre>
+</div>
+
+<div class="endpoint-box">
+    <p><span class="method-put">PUT</span> <code>/api/roles/:id</code></p>
+    <p><strong>Purpose:</strong> Update role</p>
+    <p><strong>Access:</strong> roles:update</p>
+</div>
+
+<div class="endpoint-box">
+    <p><span class="method-put">PUT</span> <code>/api/roles/:id/permissions</code></p>
+    <p><strong>Purpose:</strong> Update role permissions</p>
+    <p><strong>Access:</strong> roles:manage</p>
+    <p><strong>Body:</strong></p>
+    <pre>{
+  "permissions": {
+    "employees": { "create": true, "read": true, "update": true, "delete": false, "manage": true }
+  }
+}</pre>
+</div>
+
+<div class="endpoint-box">
+    <p><span class="method-delete">DELETE</span> <code>/api/roles/:id</code></p>
+    <p><strong>Purpose:</strong> Delete role (cannot delete system roles or roles with users)</p>
+    <p><strong>Access:</strong> roles:delete</p>
+</div>
+
+<div class="endpoint-box">
+    <p><span class="method-get">GET</span> <code>/api/roles/permissions-matrix</code></p>
+    <p><strong>Purpose:</strong> Get complete role-permission matrix for UI</p>
+    <p><strong>Access:</strong> roles:read</p>
+</div>
+
+<div class="endpoint-box">
+    <p><span class="method-post">POST</span> <code>/api/roles/assign</code></p>
+    <p><strong>Purpose:</strong> Assign role to user</p>
+    <p><strong>Access:</strong> roles:manage</p>
+    <p><strong>Body:</strong></p>
+    <pre>{
+  "user_id": 5,
+  "role_id": 2
+}</pre>
+</div>
+
+<h3>3.2 Permission Management</h3>
+
+<div class="endpoint-box">
+    <p><span class="method-get">GET</span> <code>/api/permissions</code></p>
+    <p><strong>Purpose:</strong> Get all permissions</p>
+    <p><strong>Access:</strong> permissions:read</p>
+</div>
+
+<div class="endpoint-box">
+    <p><span class="method-get">GET</span> <code>/api/permissions/by-module</code></p>
+    <p><strong>Purpose:</strong> Get permissions grouped by module</p>
+    <p><strong>Access:</strong> permissions:read</p>
+</div>
+
+<div class="endpoint-box">
+    <p><span class="method-post">POST</span> <code>/api/permissions</code></p>
+    <p><strong>Purpose:</strong> Create a new permission/module</p>
+    <p><strong>Access:</strong> permissions:create</p>
+    <p><strong>Body:</strong></p>
+    <pre>{
+  "name": "reports",
+  "description": "Report generation",
+  "module": "Analytics"
+}</pre>
+</div>
+
+<div class="endpoint-box">
+    <p><span class="method-put">PUT</span> <code>/api/permissions/:id</code></p>
+    <p><strong>Purpose:</strong> Update permission</p>
+    <p><strong>Access:</strong> permissions:update</p>
+</div>
+
+<div class="endpoint-box">
+    <p><span class="method-delete">DELETE</span> <code>/api/permissions/:id</code></p>
+    <p><strong>Purpose:</strong> Delete permission (cannot delete core permissions)</p>
+    <p><strong>Access:</strong> permissions:delete</p>
+</div>
+
+<h2>4. Using RBAC in Routes</h2>
+
+<h3>4.1 Middleware Functions</h3>
+<pre>
+const { verifyToken, requirePermission, requireAnyPermission } = require('../middleware/auth');
+
+// Single permission check
+router.get('/employees', verifyToken, requirePermission('employees', 'read'), getEmployees);
+router.post('/employees', verifyToken, requirePermission('employees', 'create'), createEmployee);
+router.delete('/employees/:id', verifyToken, requirePermission('employees', 'delete'), deleteEmployee);
+
+// Auto-detect action from HTTP method
+router.get('/leaves', verifyToken, requirePermission('leaves'), getLeaves);  // Checks 'read'
+router.post('/leaves', verifyToken, requirePermission('leaves'), createLeave);  // Checks 'create'
+
+// Any of multiple permissions
+router.get('/reports', verifyToken, requireAnyPermission(['reports:read', 'payroll:read']), getReports);
+</pre>
+
+<h3>4.2 Permission Actions</h3>
+<table>
+    <tr><th>Action</th><th>HTTP Method</th><th>Description</th></tr>
+    <tr><td><code>create</code></td><td>POST</td><td>Create new resources</td></tr>
+    <tr><td><code>read</code></td><td>GET</td><td>View resources</td></tr>
+    <tr><td><code>update</code></td><td>PUT/PATCH</td><td>Modify resources</td></tr>
+    <tr><td><code>delete</code></td><td>DELETE</td><td>Remove resources</td></tr>
+    <tr><td><code>manage</code></td><td>Any</td><td>Full control (approve, reject, etc.)</td></tr>
+</table>
+
+<h2>5. Setup & Migration</h2>
+
+<h3>5.1 Run Migration</h3>
+<pre>
+cd backend_hrms
+npx prisma migrate dev --name add_rbac_system
+</pre>
+
+<h3>5.2 Seed Default Data</h3>
+<pre>
+node scripts/seedRbac.js
+</pre>
+
+<h3>5.3 Regenerate Prisma Client</h3>
+<pre>
+npx prisma generate
+</pre>
+
+<h2>6. Example API Calls</h2>
+
+<h3>6.1 Get All Roles</h3>
+<pre>
+curl -X GET "http://localhost:5000/api/roles" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+</pre>
+
+<h4>Response:</h4>
+<pre>
+{
+  "success": true,
+  "count": 4,
+  "data": [
+    {
+      "id": 1,
+      "name": "admin",
+      "description": "System Administrator with full access",
+      "permissions": { "users": { "create": true, ... }, ... },
+      "user_count": 2
+    },
+    ...
+  ]
+}
+</pre>
+
+<h3>6.2 Create Custom Role</h3>
+<pre>
+curl -X POST "http://localhost:5000/api/roles" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "team_lead",
+    "description": "Team Leader with limited HR access",
+    "permissions": {
+      "employees": { "create": false, "read": true, "update": false, "delete": false, "manage": false },
+      "leaves": { "create": false, "read": true, "update": false, "delete": false, "manage": true },
+      "attendance": { "create": false, "read": true, "update": false, "delete": false, "manage": false }
+    }
+  }'
+</pre>
+
+<h3>6.3 Assign Role to User</h3>
+<pre>
+curl -X POST "http://localhost:5000/api/roles/assign" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "user_id": 5,
+    "role_id": 2
+  }'
+</pre>
+
+<h2>7. Error Responses</h2>
+
+<table>
+    <tr><th>Status</th><th>Error</th><th>Description</th></tr>
+    <tr><td>401</td><td>No token provided</td><td>JWT token missing</td></tr>
+    <tr><td>401</td><td>Token expired</td><td>JWT token has expired</td></tr>
+    <tr><td>403</td><td>No permissions for module 'X'</td><td>User's role has no access to module</td></tr>
+    <tr><td>403</td><td>No 'create' permission for module 'X'</td><td>User can't perform action on module</td></tr>
+</table>
+
+<hr>
+
+<div style="text-align: center; margin-top: 40px; color: #666;">
+    <p><strong>HRMS RBAC System Documentation</strong></p>
+    <p>Version 1.0 | December 2025</p>
+</div>
+
+</body>
+</html>
+

@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Biometric System Tables - Detailed Explanation</title>
+    <style>
+        @page {
+            margin: 2cm;
+            size: A4;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            padding: 40px;
+            background: #fff;
+            max-width: 210mm;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            border-bottom: 4px solid #3498db;
+            padding-bottom: 15px;
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+        
+        h2 {
+            color: #2980b9;
+            margin-top: 35px;
+            margin-bottom: 20px;
+            border-left: 5px solid #3498db;
+            padding-left: 15px;
+            font-size: 22px;
+            page-break-after: avoid;
+        }
+        
+        h3 {
+            color: #27ae60;
+            margin-top: 25px;
+            margin-bottom: 15px;
+            font-size: 18px;
+            page-break-after: avoid;
+        }
+        
+        h4 {
+            color: #34495e;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .header-section {
+            background: #ecf0f1;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            border-left: 5px solid #3498db;
+        }
+        
+        .event-codes {
+            background: #e8f5e9;
+            border: 2px solid #4caf50;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        
+        .event-codes table {
+            width: 100%;
+            margin-top: 15px;
+        }
+        
+        .event-codes th {
+            background: #4caf50;
+            color: white;
+            padding: 12px;
+        }
+        
+        .event-codes td {
+            padding: 10px;
+            border-bottom: 1px solid #c8e6c9;
+        }
+        
+        .main-table {
+            background: #fff3cd;
+            border: 3px solid #ffc107;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            page-break-inside: avoid;
+        }
+        
+        .table-explanation {
+            background: #e3f2fd;
+            border: 2px solid #2196f3;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            page-break-inside: avoid;
+        }
+        
+        .table-explanation h4 {
+            color: #1976d2;
+            margin-bottom: 15px;
+        }
+        
+        .table-explanation ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+        
+        .table-explanation li {
+            margin-bottom: 8px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            page-break-inside: avoid;
+        }
+        
+        th, td {
+            border: 1px solid #ddd;
+            padding: 12px;
+            text-align: left;
+        }
+        
+        th {
+            background: #3498db;
+            color: white;
+            font-weight: bold;
+        }
+        
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        
+        code {
+            background: #f4f4f4;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 13px;
+            color: #e74c3c;
+        }
+        
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 15px 0;
+            font-size: 13px;
+            page-break-inside: avoid;
+        }
+        
+        .example-box {
+            background: #f5f5f5;
+            border-left: 4px solid #9e9e9e;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            page-break-inside: avoid;
+        }
+        
+        .relationship-box {
+            background: #f3e5f5;
+            border: 2px solid #9c27b0;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            page-break-inside: avoid;
+        }
+        
+        .summary-table {
+            background: #fff;
+            border: 2px solid #607d8b;
+            margin: 25px 0;
+        }
+        
+        .summary-table th {
+            background: #607d8b;
+        }
+        
+        .flow-box {
+            background: #e0f2f1;
+            border: 2px solid #009688;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            page-break-inside: avoid;
+        }
+        
+        .highlight {
+            background: #ffeb3b;
+            padding: 2px 6px;
+            font-weight: bold;
+        }
+        
+        .footer {
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 2px solid #ddd;
+            text-align: center;
+            color: #666;
+            font-size: 12px;
+        }
+        
+        @media print {
+            body {
+                padding: 0;
+            }
+            
+            h2 {
+                page-break-before: auto;
+            }
+            
+            .table-explanation,
+            .main-table,
+            .example-box {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="header-section">
+    <h1>🔐 Biometric System Tables - Detailed Explanation</h1>
+    <p><strong>HRMS Backend - Database Schema Documentation</strong></p>
+    <p style="margin-top: 10px; color: #666;">Version 2.0 | December 2024</p>
+</div>
+
+<h2>1. Event Codes Confirmation</h2>
+
+<div class="event-codes">
+    <h3>✅ Event Type Codes</h3>
+    <p>The biometric device sends event codes to identify the type of punch:</p>
+    
+    <table>
+        <tr>
+            <th>Event Code</th>
+            <th>Meaning</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><code>0</code></td>
+            <td><strong>Check-IN / LOGIN</strong></td>
+            <td>Employee punches in (starts work session)</td>
+        </tr>
+        <tr>
+            <td><code>1</code></td>
+            <td><strong>Check-OUT / LOGOUT</strong></td>
+            <td>Employee punches out (ends work session)</td>
+        </tr>
+        <tr>
+            <td><code>4</code></td>
+            <td><strong>Emergency</strong></td>
+            <td>Emergency punch (rare, used for special cases)</td>
+        </tr>
+    </table>
+    
+    <p style="margin-top: 15px;"><strong>Example:</strong></p>
+    <pre>50    2024-12-17    09:00:00    0    ← LOGIN (Employee starts work)
+50    2024-12-17    18:00:00    1    ← LOGOUT (Employee ends work)</pre>
+</div>
+
+<h2>2. Four Biometric Tables Explained</h2>
+
+<h3>2.1 📊 biometric_sessions (MAIN TABLE)</h3>
+
+<div class="main-table">
+    <h4>🎯 Purpose</h4>
+    <p>This is the <span class="highlight">MOST IMPORTANT TABLE</span> - it stores one attendance session per employee per day.</p>
+    
+    <h4>💾 What It Contains:</h4>
+    <ul>
+        <li><strong>Employee ID</strong> - Which employee</li>
+        <li><strong>Date</strong> - The workday (YYYY-MM-DD)</li>
+        <li><strong>Login Time</strong> - When employee punched in</li>
+        <li><strong>Logout Time</strong> - When employee punched out (NULL if still active)</li>
+        <li><strong>Total Worked Minutes</strong> - Work hours excluding breaks</li>
+        <li><strong>Overtime Minutes</strong> - Time beyond 8h 45m standard shift</li>
+        <li><strong>Is Overnight Shift</strong> - Whether login/logout span different dates</li>
+        <li><strong>Auto Closed</strong> - Whether session was automatically closed by system</li>
+        <li><strong>Status</strong> - "present", "absent", etc.</li>
+    </ul>
+    
+    <h4>📝 Example Row:</h4>
+    <div class="example-box">
+        <pre>
+Employee ID: 50
+Date: 2024-12-17
+Login: 2024-12-17 09:00:00
+Logout: 2024-12-17 18:00:00
+Total Worked: 540 minutes (9 hours)
+Overtime: 15 minutes
+Status: Present
+        </pre>
+    </div>
+    
+    <h4>🔍 When This Table Is Used:</h4>
+    <ul>
+        <li>✅ Attendance reports (daily/monthly)</li>
+        <li>✅ Timesheet generation</li>
+        <li>✅ Payroll calculations</li>
+        <li>✅ Daily attendance dashboard</li>
+        <li>✅ Monthly summaries</li>
+    </ul>
+    
+    <p><strong>Key Point:</strong> This is what you query for attendance reports. <span class="highlight">This is the MAIN table!</span></p>
+</div>
+
+<h3>2.2 📋 biometric_logs (Raw Data Table)</h3>
+
+<div class="table-explanation">
+    <h4>🎯 Purpose</h4>
+    <p>Stores <strong>EVERY raw punch</strong> received from the biometric device (complete audit trail).</p>
+    
+    <h4>💾 What It Contains:</h4>
+    <ul>
+        <li><strong>Employee ID</strong> - Which employee punched</li>
+        <li><strong>Event Type</strong> - 0 (Login), 1 (Logout), 4 (Emergency)</li>
+        <li><strong>Exact Timestamp</strong> - Precise date and time of punch</li>
+        <li><strong>Raw Data String</strong> - Exact format received from device</li>
+        <li><strong>Device ID</strong> - Which biometric device sent this punch</li>
+        <li><strong>Created At</strong> - When record was inserted</li>
+    </ul>
+    
+    <h4>📝 Example Rows:</h4>
+    <div class="example-box">
+        <pre>
+Row 1:
+  Employee ID: 50
+  Event: 0 (LOGIN)
+  Timestamp: 2024-12-17 09:00:00
+  Device: DEVICE_001
+  Raw Data: "50    2024-12-17    09:00:00    0"
+
+Row 2:
+  Employee ID: 50
+  Event: 1 (LOGOUT)
+  Timestamp: 2024-12-17 18:00:00
+  Device: DEVICE_001
+  Raw Data: "50    2024-12-17    18:00:00    1"
+        </pre>
+    </div>
+    
+    <h4>🔍 Why This Table Exists:</h4>
+    <ul>
+        <li>✅ <strong>Complete Audit Trail</strong> - Every punch is logged, even duplicates</li>
+        <li>✅ <strong>Debugging</strong> - See exactly what device sent</li>
+        <li>✅ <strong>Duplicate Detection</strong> - System checks this for duplicate punches</li>
+        <li>✅ <strong>Recovery</strong> - If sessions get corrupted, can rebuild from logs</li>
+    </ul>
+    
+    <p><strong>Key Point:</strong> Multiple punches per day can exist here. This is the raw data before processing into sessions.</p>
+</div>
+
+<h3>2.3 ☕ biometric_breaks (Break Periods Table)</h3>
+
+<div class="table-explanation">
+    <h4>🎯 Purpose</h4>
+    <p>Stores break times within a work session (lunch, tea breaks, etc.).</p>
+    
+    <h4>💾 What It Contains:</h4>
+    <ul>
+        <li><strong>Session ID</strong> - Links to biometric_sessions (which session this break belongs to)</li>
+        <li><strong>Break Start Time</strong> - When break started</li>
+        <li><strong>Break End Time</strong> - When break ended (NULL if break still ongoing)</li>
+        <li><strong>Auto Created</strong> - Whether break was automatically created by system</li>
+        <li><strong>Reason</strong> - Optional description (e.g., "Lunch break", "Tea break")</li>
+    </ul>
+    
+    <h4>📝 Example:</h4>
+    <div class="example-box">
+        <pre>
+Session ID: 123 (Employee 50's session on 2024-12-17)
+
+Break 1:
+  Start: 2024-12-17 12:00:00
+  End: 2024-12-17 13:00:00
+  Reason: "Lunch break"
+  Auto Created: false
+
+Break 2:
+  Start: 2024-12-17 16:00:00
+  End: 2024-12-17 16:15:00
+  Reason: "Tea break"
+  Auto Created: false
+        </pre>
+    </div>
+    
+    <h4>🔍 Why This Table Exists:</h4>
+    <ul>
+        <li>✅ <strong>Break Tracking</strong> - Breaks are excluded from worked time calculation</li>
+        <li>✅ <strong>Multiple Breaks</strong> - One session can have multiple breaks</li>
+        <li>✅ <strong>Overtime Calculation</strong> - Only counts actual work time (excludes breaks)</li>
+        <li>✅ <strong>Accurate Reporting</strong> - Shows break patterns for analysis</li>
+    </ul>
+    
+    <p><strong>Key Point:</strong> One session can have multiple breaks (one-to-many relationship).</p>
+</div>
+
+<h3>2.4 📝 biometric_session_logs (Activity Log Table)</h3>
+
+<div class="table-explanation">
+    <h4>🎯 Purpose</h4>
+    <p>Records <strong>every action/event</strong> that happens to a session (audit trail of session lifecycle).</p>
+    
+    <h4>💾 What It Contains:</h4>
+    <ul>
+        <li><strong>Session ID</strong> - Links to biometric_sessions</li>
+        <li><strong>Action Type</strong> - What happened (e.g., "LOGIN_NEW", "LOGOUT", "AUTO_CLOSED")</li>
+        <li><strong>Timestamp</strong> - When this action occurred</li>
+        <li><strong>Details</strong> - Optional text description explaining what happened</li>
+    </ul>
+    
+    <h4>📝 Example Entries for One Session:</h4>
+    <div class="example-box">
+        <pre>
+Session ID: 123 (Employee 50, Date: 2024-12-17)
+
+Entry 1:
+  Action: "LOGIN_NEW"
+  Timestamp: 2024-12-17 09:00:00
+  Details: "First punch - New session created"
+
+Entry 2:
+  Action: "LOGOUT"
+  Timestamp: 2024-12-17 18:00:00
+  Details: "Employee clocked out"
+
+(If auto-closed, would have:)
+Entry 3:
+  Action: "AUTO_CLOSED_INACTIVITY"
+  Timestamp: 2024-12-17 14:00:00
+  Details: "Closed after 300 minutes of inactivity"
+        </pre>
+    </div>
+    
+    <h4>🔍 Why This Table Exists:</h4>
+    <ul>
+        <li>✅ <strong>Audit Trail</strong> - Complete history of what happened to each session</li>
+        <li>✅ <strong>Debugging</strong> - See why session was auto-closed or modified</li>
+        <li>✅ <strong>Track Unusual Events</strong> - Monitor system behavior</li>
+        <li>✅ <strong>Monitoring & Analytics</strong> - Understand system patterns</li>
+    </ul>
+    
+    <p><strong>Key Point:</strong> Every change to a session is logged here. Multiple actions per session.</p>
+</div>
+
+<h2>3. Table Relationships</h2>
+
+<div class="relationship-box">
+    <h3>🔗 How Tables Are Connected</h3>
+    <pre>
+biometric_sessions (MAIN TABLE - 1 per employee per day)
+    │
+    ├──→ biometric_logs (Many raw punches)
+    │     └── Every punch from device stored here
+    │
+    ├──→ biometric_breaks (Many breaks per session)
+    │     └── Lunch, tea breaks, etc.
+    │
+    └──→ biometric_session_logs (Many actions per session)
+          └── LOGIN, LOGOUT, AUTO_CLOSED, etc.
+    </pre>
+    
+    <p style="margin-top: 15px;"><strong>Key Relationships:</strong></p>
+    <ul>
+        <li><code>biometric_sessions.employee_id</code> → <code>employees.id</code></li>
+        <li><code>biometric_breaks.session_id</code> → <code>biometric_sessions.id</code></li>
+        <li><code>biometric_session_logs.session_id</code> → <code>biometric_sessions.id</code></li>
+        <li><code>biometric_logs.employee_id</code> → <code>employees.id</code></li>
+    </ul>
+</div>
+
+<h2>4. Real-World Example Flow</h2>
+
+<div class="flow-box">
+    <h3>📅 Employee 50's Day - Step by Step</h3>
+    
+    <h4>Step 1: Employee punches IN at 9:00 AM</h4>
+    <div class="example-box">
+        <p><strong>1. biometric_logs gets:</strong></p>
+        <pre>Row: Employee 50, Event 0, 2024-12-17 09:00:00, 
+     Raw: "50    2024-12-17    09:00:00    0"</pre>
+        
+        <p><strong>2. biometric_sessions gets:</strong></p>
+        <pre>Row: Employee 50, Date: 2024-12-17, 
+     Login: 09:00 AM, Logout: NULL (session active)</pre>
+        
+        <p><strong>3. biometric_session_logs gets:</strong></p>
+        <pre>Row: Session ID, Action: "LOGIN_NEW", 
+     Details: "First punch - New session created"</pre>
+    </div>
+    
+    <h4>Step 2: Employee takes lunch break (12:00 PM - 1:00 PM)</h4>
+    <div class="example-box">
+        <p><strong>biometric_breaks gets:</strong></p>
+        <pre>Row: Session ID, Start: 12:00 PM, End: 1:00 PM, 
+     Reason: "Lunch break"</pre>
+    </div>
+    
+    <h4>Step 3: Employee punches OUT at 6:00 PM</h4>
+    <div class="example-box">
+        <p><strong>1. biometric_logs gets:</strong></p>
+        <pre>Row: Employee 50, Event 1, 2024-12-17 18:00:00, 
+     Raw: "50    2024-12-17    18:00:00    1"</pre>
+        
+        <p><strong>2. biometric_sessions updates:</strong></p>
+        <pre>Logout: 06:00 PM
+Worked: 540 minutes (9 hours - 1 hour break)
+Overtime: 15 minutes (540 - 525 standard shift)</pre>
+        
+        <p><strong>3. biometric_session_logs gets:</strong></p>
+        <pre>Row: Action: "LOGOUT", 
+     Details: "Employee clocked out"</pre>
+    </div>
+</div>
+
+<h2>5. Quick Summary Table</h2>
+
+<table class="summary-table">
+    <tr>
+        <th>Table Name</th>
+        <th>Purpose</th>
+        <th>Contains</th>
+        <th>When Used</th>
+    </tr>
+    <tr>
+        <td><code>biometric_sessions</code></td>
+        <td><strong>MAIN</strong> - Attendance record</td>
+        <td>One row per employee per day (login, logout, hours worked, overtime)</td>
+        <td>Reports, payroll, timesheets, daily summaries</td>
+    </tr>
+    <tr>
+        <td><code>biometric_logs</code></td>
+        <td>Raw punch data</td>
+        <td>Every punch from device (complete audit trail)</td>
+        <td>Audit, debugging, duplicate detection, recovery</td>
+    </tr>
+    <tr>
+        <td><code>biometric_breaks</code></td>
+        <td>Break periods</td>
+        <td>Break times within a session (start, end, reason)</td>
+        <td>Overtime calculation (excludes break time)</td>
+    </tr>
+    <tr>
+        <td><code>biometric_session_logs</code></td>
+        <td>Activity history</td>
+        <td>Actions on sessions (LOGIN, LOGOUT, AUTO_CLOSED, etc.)</td>
+        <td>Audit, monitoring, debugging, analytics</td>
+    </tr>
+</table>
+
+<h2>6. Key Takeaways</h2>
+
+<div class="main-table">
+    <ul style="font-size: 16px; line-height: 2;">
+        <li><strong>biometric_sessions</strong> is the <span class="highlight">MAIN TABLE</span> - this is what you query for attendance reports</li>
+        <li>Other tables support it: logs (raw data), breaks (time tracking), session_logs (audit)</li>
+        <li>One session per employee per day (unique constraint on employee_id + date)</li>
+        <li>Multiple punches can exist in biometric_logs, but they're processed into one session</li>
+        <li>Breaks are tracked separately and excluded from worked time calculations</li>
+        <li>All session changes are logged in biometric_session_logs for complete audit trail</li>
+    </ul>
+</div>
+
+<div class="footer">
+    <p><strong>HRMS Biometric System - Database Tables Documentation</strong></p>
+    <p>Version 2.0 | December 2024</p>
+    <p style="margin-top: 10px;">To save as PDF: File → Print → Save as PDF (or Ctrl+P → Save as PDF)</p>
+</div>
+
+</body>
+</html>
+

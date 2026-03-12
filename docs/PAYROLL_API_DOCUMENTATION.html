@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Payroll Module API Documentation - HRMS</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #fff;
+        }
+        h1 { color: #2c3e50; border-bottom: 3px solid #9b59b6; padding-bottom: 10px; margin-bottom: 20px; }
+        h2 { color: #8e44ad; margin-top: 30px; margin-bottom: 15px; border-left: 4px solid #9b59b6; padding-left: 10px; }
+        h3 { color: #2980b9; margin-top: 20px; margin-bottom: 10px; }
+        h4 { color: #27ae60; margin-top: 15px; margin-bottom: 8px; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background: #9b59b6; color: white; }
+        tr:nth-child(even) { background: #f9f9f9; }
+        code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-family: 'Consolas', monospace; font-size: 13px; color: #c7254e; }
+        pre { background: #2c3e50; color: #ecf0f1; padding: 15px; border-radius: 5px; overflow-x: auto; margin: 10px 0; font-size: 12px; }
+        .endpoint-box { background: #f5eef8; border: 1px solid #9b59b6; border-radius: 5px; padding: 15px; margin: 10px 0; }
+        .method-get { color: #27ae60; font-weight: bold; }
+        .method-post { color: #f39c12; font-weight: bold; }
+        .method-put { color: #3498db; font-weight: bold; }
+        .method-delete { color: #e74c3c; font-weight: bold; }
+        .note { background: #fff3cd; border: 1px solid #ffc107; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .info { background: #d1ecf1; border: 1px solid #17a2b8; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .warning { background: #f8d7da; border: 1px solid #dc3545; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .success { background: #d4edda; border: 1px solid #28a745; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .diagram { background: #f8f9fa; border: 2px dashed #6c757d; padding: 15px; margin: 15px 0; font-family: 'Consolas', monospace; white-space: pre; overflow-x: auto; font-size: 11px; }
+        .page-break { page-break-after: always; }
+        .toc { background: #f8f9fa; padding: 20px; border-radius: 5px; margin-bottom: 30px; }
+        .toc ul { list-style: none; padding-left: 20px; }
+        .toc a { color: #9b59b6; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+        .header-info { display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 12px; color: #666; }
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 3px; font-size: 11px; font-weight: bold; margin-left: 5px; }
+        .badge-required { background: #e74c3c; color: white; }
+        .badge-optional { background: #3498db; color: white; }
+        .badge-pk { background: #f39c12; color: white; }
+        .badge-fk { background: #9b59b6; color: white; }
+        .payload-section { background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 5px; padding: 15px; margin: 15px 0; }
+        .payload-title { color: #495057; font-weight: bold; margin-bottom: 10px; border-bottom: 1px solid #dee2e6; padding-bottom: 5px; }
+        .payslip-box { background: #fff; border: 2px solid #9b59b6; border-radius: 8px; padding: 20px; margin: 15px 0; font-family: 'Consolas', monospace; }
+        .payslip-header { text-align: center; border-bottom: 2px solid #9b59b6; padding-bottom: 10px; margin-bottom: 15px; }
+        @media print { body { padding: 0; font-size: 11px; } pre { font-size: 10px; } .no-print { display: none; } }
+    </style>
+</head>
+<body>
+
+<div class="header-info">
+    <span>HRMS Payroll Module Documentation</span>
+    <span>Version 2.0 | January 2026</span>
+</div>
+
+<h1>💰 Payroll Module API Documentation</h1>
+<p><strong>Backend HRMS - Enterprise Payroll System with Full Indian Compliance</strong></p>
+<p>Complete payroll processing system with attendance/leave integration, approval workflow, configurable statutory deductions, and Form 16 support.</p>
+
+<div class="success">
+    <strong>✨ New Features in v2.0:</strong>
+    <ul style="margin: 10px 0 0 20px;">
+        <li>✅ Attendance & Leave Integration (LOP calculation)</li>
+        <li>✅ Multi-level Approval Workflow</li>
+        <li>✅ Employee Payroll Profiles (Tax regime, exemptions)</li>
+        <li>✅ Fully Configurable Statutory Rules (PF, ESI, PT, TDS)</li>
+        <li>✅ Professional Tax with State-specific Slabs</li>
+        <li>✅ Proper Income Tax Calculation (Old/New regime)</li>
+        <li>✅ Tax Year Summary (Form 16 ready)</li>
+        <li>✅ Payroll Audit Trail</li>
+        <li>✅ Payroll Lock Mechanism</li>
+    </ul>
+</div>
+
+<div class="toc">
+    <h3>📑 Table of Contents</h3>
+    <ul>
+        <li><a href="#overview">1. Module Overview</a></li>
+        <li><a href="#schema">2. Database Schema</a></li>
+        <li><a href="#flow">3. Payroll Processing Flow</a></li>
+        <li><a href="#calculations">4. Statutory Calculations</a></li>
+        <li><a href="#endpoints">5. API Endpoints</a></li>
+        <li><a href="#payloads">6. Complete Payloads</a></li>
+        <li><a href="#errors">7. Error Responses</a></li>
+        <li><a href="#roles">8. Role-Based Access</a></li>
+    </ul>
+</div>
+
+<div class="page-break"></div>
+
+<h2 id="overview">1. Module Overview</h2>
+
+<h3>What is the Payroll Module?</h3>
+<p>The Payroll module is a comprehensive salary processing system designed for Indian companies. It handles monthly salary calculation with attendance/leave integration, statutory deductions (PF, ESI, PT, TDS), approval workflows, and tax management for Form 16 generation.</p>
+
+<h3>Key Features</h3>
+<table>
+    <tr><th>Feature</th><th>Description</th></tr>
+    <tr><td>Attendance-Based Payroll</td><td>Integrates with attendance module - calculates LOP for absent days</td></tr>
+    <tr><td>Leave Integration</td><td>Paid leaves = No LOP, Unpaid leaves = LOP deduction</td></tr>
+    <tr><td>Monthly Payroll Run</td><td>Process payroll for all active employees with one click</td></tr>
+    <tr><td>Approval Workflow</td><td>DRAFT → PENDING_APPROVAL → APPROVED → LOCKED</td></tr>
+    <tr><td>Salary Structure</td><td>Versioned salary structures with effective dates</td></tr>
+    <tr><td>Configurable Statutory Rules</td><td>All deductions (PF, ESI, PT, TDS) configurable via admin panel</td></tr>
+    <tr><td>State-specific PT</td><td>Professional Tax with state-specific slab configuration</td></tr>
+    <tr><td>Income Tax Calculation</td><td>Proper tax slabs for both OLD and NEW tax regimes</td></tr>
+    <tr><td>Employee Profiles</td><td>Tax regime selection, exemptions (80C, 80D, HRA)</td></tr>
+    <tr><td>Form 16 Support</td><td>Tax year summary for Form 16 generation</td></tr>
+    <tr><td>Audit Trail</td><td>Complete history of all payroll actions</td></tr>
+    <tr><td>Payroll Lock</td><td>Lock payroll to prevent modifications</td></tr>
+</table>
+
+<h3>Payroll Components</h3>
+<div class="diagram">
+┌─────────────────────────────────────────────────────────────────────┐
+│                    SALARY COMPONENTS & CALCULATION                  │
+├─────────────────────────────────────────────────────────────────────┤
+│                                                                     │
+│   EARNINGS (+)                        DEDUCTIONS (-)                │
+│   ════════════                        ══════════════                │
+│                                                                     │
+│   ┌─────────────────────┐             ┌─────────────────────┐       │
+│   │ Basic Salary        │             │ PF (Provident Fund) │       │
+│   │ (Configurable)      │             │ Configurable %      │       │
+│   └─────────────────────┘             │ (Max ₹15,000 basis) │       │
+│                                        └─────────────────────┘       │
+│   ┌─────────────────────┐                                         │
+│   │ HRA (House Rent     │             ┌─────────────────────┐       │
+│   │ Allowance)          │             │ ESI (Employee State │       │
+│   └─────────────────────┘             │ Insurance)          │       │
+│                                        │ Configurable %      │       │
+│   ┌─────────────────────┐             │ (if Gross ≤ ₹21k)   │       │
+│   │ Conveyance          │             └─────────────────────┘       │
+│   └─────────────────────┘                                         │
+│                                        ┌─────────────────────┐       │
+│   ┌─────────────────────┐             │ PT (Professional    │       │
+│   │ Medical Allowance   │             │ Tax)                │       │
+│   └─────────────────────┘             │ State-specific slabs│       │
+│                                        └─────────────────────┘       │
+│   ┌─────────────────────┐                                         │
+│   │ Special Allowance   │             ┌─────────────────────┐       │
+│   └─────────────────────┘             │ TDS (Tax Deducted   │       │
+│                                        │ at Source)          │       │
+│                                        │ Old/New regime slabs│       │
+│                                        └─────────────────────┘       │
+│                                        ┌─────────────────────┐       │
+│                                        │ LOP (Loss of Pay)   │       │
+│                                        │ Unpaid leaves       │       │
+│                                        └─────────────────────┘       │
+│                                                                     │
+│   ═══════════════════════════════════════════════════════════════   │
+│                                                                     │
+│   GROSS SALARY = Basic + HRA + Conveyance + Medical + Special      │
+│   ADJUSTED GROSS = Gross - LOP Deduction                           │
+│   TOTAL DEDUCTIONS = PF + ESI + PT + TDS + LOP                     │
+│   NET SALARY = ADJUSTED GROSS - TOTAL DEDUCTIONS                   │
+│                                                                     │
+└─────────────────────────────────────────────────────────────────────┘
+</div>
+
+<div class="page-break"></div>
+
+<h2 id="schema">2. Database Schema</h2>
+
+<h3>Table: <code>payroll_runs</code> (Enhanced)</h3>
+<table>
+    <tr><th>Column</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>id</code> <span class="badge badge-pk">PK</span></td><td>INTEGER</td><td>Unique ID</td></tr>
+    <tr><td><code>month</code></td><td>VARCHAR(20)</td><td>Month name (e.g., "December")</td></tr>
+    <tr><td><code>year</code></td><td>INTEGER</td><td>Year (e.g., 2025)</td></tr>
+    <tr><td><code>total_payout</code></td><td>DECIMAL(15,2)</td><td>Sum of all net salaries</td></tr>
+    <tr><td><code>total_gross</code></td><td>DECIMAL(15,2)</td><td>Sum of all gross salaries</td></tr>
+    <tr><td><code>total_employees</code></td><td>INTEGER</td><td>Number of employees processed</td></tr>
+    <tr><td><code>working_days</code></td><td>INTEGER</td><td>Total working days in month</td></tr>
+    <tr><td><code>status</code></td><td>VARCHAR(20)</td><td>DRAFT, PENDING_APPROVAL, APPROVED, LOCKED, REJECTED</td></tr>
+    <tr><td><code>processed_by</code></td><td>INTEGER FK</td><td>User who created payroll</td></tr>
+    <tr><td><code>approved_by</code></td><td>INTEGER FK</td><td>User who approved</td></tr>
+    <tr><td><code>approved_at</code></td><td>TIMESTAMP</td><td>Approval timestamp</td></tr>
+    <tr><td><code>rejection_reason</code></td><td>TEXT</td><td>Reason for rejection</td></tr>
+    <tr><td><code>locked_at</code></td><td>TIMESTAMP</td><td>Lock timestamp</td></tr>
+</table>
+
+<h3>Table: <code>payslips</code> (Enhanced with Attendance/Leave)</h3>
+<table>
+    <tr><th>Column</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>id</code></td><td>INTEGER PK</td><td>Payslip ID</td></tr>
+    <tr><td><code>payroll_run_id</code></td><td>INTEGER FK</td><td>Links to payroll run</td></tr>
+    <tr><td><code>employee_id</code></td><td>INTEGER FK</td><td>Employee reference</td></tr>
+    <tr><td><code>basic_salary</code></td><td>DECIMAL(10,2)</td><td>Basic salary</td></tr>
+    <tr><td><code>hra</code></td><td>DECIMAL(10,2)</td><td>House Rent Allowance</td></tr>
+    <tr><td><code>allowances</code></td><td>DECIMAL(10,2)</td><td>Total allowances</td></tr>
+    <tr><td><code>gross_salary</code></td><td>DECIMAL(10,2)</td><td>Total before adjustments</td></tr>
+    <tr><td><code>adjusted_gross</code></td><td>DECIMAL(10,2)</td><td>Gross after LOP deduction</td></tr>
+    <tr><td><code>pf_deduction</code></td><td>DECIMAL(10,2)</td><td>PF deduction</td></tr>
+    <tr><td><code>esi_deduction</code></td><td>DECIMAL(10,2)</td><td>ESI deduction</td></tr>
+    <tr><td><code>pt_deduction</code></td><td>DECIMAL(10,2)</td><td>Professional Tax</td></tr>
+    <tr><td><code>tds_deduction</code></td><td>DECIMAL(10,2)</td><td>Tax Deducted at Source</td></tr>
+    <tr><td><code>lop_deduction</code></td><td>DECIMAL(10,2)</td><td>Loss of Pay (unpaid leaves)</td></tr>
+    <tr><td><code>total_deductions</code></td><td>DECIMAL(10,2)</td><td>Sum of all deductions</td></tr>
+    <tr><td><code>net_salary</code></td><td>DECIMAL(10,2)</td><td>Take-home pay</td></tr>
+    <tr><td><code>total_working_days</code></td><td>INTEGER</td><td>Working days in month</td></tr>
+    <tr><td><code>present_days</code></td><td>INTEGER</td><td>Days present (from attendance)</td></tr>
+    <tr><td><code>absent_days</code></td><td>INTEGER</td><td>Days absent</td></tr>
+    <tr><td><code>paid_leaves</code></td><td>DECIMAL(4,2)</td><td>Paid leave days</td></tr>
+    <tr><td><code>unpaid_leaves</code></td><td>DECIMAL(4,2)</td><td>Unpaid leave days</td></tr>
+    <tr><td><code>half_day_leaves</code></td><td>DECIMAL(4,2)</td><td>Half-day leaves</td></tr>
+    <tr><td><code>calculation_details</code></td><td>JSONB</td><td>Calculation breakdown</td></tr>
+</table>
+
+<h3>Table: <code>employee_payroll_profiles</code> (New)</h3>
+<table>
+    <tr><th>Column</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>id</code></td><td>INTEGER PK</td><td>Profile ID</td></tr>
+    <tr><td><code>employee_id</code></td><td>INTEGER FK</td><td>Employee reference (unique)</td></tr>
+    <tr><td><code>tax_regime</code></td><td>VARCHAR(20)</td><td>OLD or NEW</td></tr>
+    <tr><td><code>pf_opted_in</code></td><td>BOOLEAN</td><td>Whether employee opted for PF</td></tr>
+    <tr><td><code>esi_applicable</code></td><td>BOOLEAN</td><td>Whether ESI is applicable</td></tr>
+    <tr><td><code>exemptions</code></td><td>JSONB</td><td>Tax exemptions {80c, 80d, hra}</td></tr>
+    <tr><td><code>previous_employment_tds</code></td><td>DECIMAL(10,2)</td><td>TDS from previous employer</td></tr>
+</table>
+
+<h3>Table: <code>statutory_rules</code> (Enhanced with JSON Configuration)</h3>
+<table>
+    <tr><th>Column</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>id</code></td><td>INTEGER PK</td><td>Rule ID</td></tr>
+    <tr><td><code>rule_name</code></td><td>VARCHAR(100) UNIQUE</td><td>e.g., PF_EMPLOYEE_RATE</td></tr>
+    <tr><td><code>rule_type</code></td><td>VARCHAR(50)</td><td>PF, ESI, PT, TDS</td></tr>
+    <tr><td><code>value</code></td><td>DECIMAL(15,4)</td><td>Simple numeric value</td></tr>
+    <tr><td><code>configuration</code></td><td>JSONB</td><td>Complex rules (PT slabs, TDS slabs)</td></tr>
+    <tr><td><code>state</code></td><td>VARCHAR(100)</td><td>State for state-specific rules</td></tr>
+    <tr><td><code>effective_from</code></td><td>DATE</td><td>Rule effective date</td></tr>
+</table>
+
+<h3>Table: <code>payroll_approvals</code> (New)</h3>
+<table>
+    <tr><th>Column</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>id</code></td><td>INTEGER PK</td><td>Approval ID</td></tr>
+    <tr><td><code>payroll_run_id</code></td><td>INTEGER FK</td><td>Payroll run reference</td></tr>
+    <tr><td><code>approval_level</code></td><td>VARCHAR(50)</td><td>manager, finance, hr_head</td></tr>
+    <tr><td><code>approver_id</code></td><td>INTEGER FK</td><td>User who approved</td></tr>
+    <tr><td><code>status</code></td><td>VARCHAR(20)</td><td>pending, approved, rejected</td></tr>
+    <tr><td><code>comments</code></td><td>TEXT</td><td>Approval comments</td></tr>
+</table>
+
+<h3>Table: <code>tax_year_summaries</code> (New - For Form 16)</h3>
+<table>
+    <tr><th>Column</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>id</code></td><td>INTEGER PK</td><td>Summary ID</td></tr>
+    <tr><td><code>employee_id</code></td><td>INTEGER FK</td><td>Employee reference</td></tr>
+    <tr><td><code>financial_year</code></td><td>VARCHAR(10)</td><td>e.g., "2024-25"</td></tr>
+    <tr><td><code>total_gross_salary</code></td><td>DECIMAL(12,2)</td><td>Annual gross salary</td></tr>
+    <tr><td><code>total_taxable_income</code></td><td>DECIMAL(12,2)</td><td>Annual taxable income</td></tr>
+    <tr><td><code>total_tds_deducted</code></td><td>DECIMAL(12,2)</td><td>Annual TDS</td></tr>
+    <tr><td><code>hra_exemption</code></td><td>DECIMAL(12,2)</td><td>HRA exemption claimed</td></tr>
+    <tr><td><code>section_80c</code></td><td>DECIMAL(12,2)</td><td>80C deduction</td></tr>
+    <tr><td><code>section_80d</code></td><td>DECIMAL(12,2)</td><td>80D deduction</td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<h2 id="flow">3. Payroll Processing Flow</h2>
+
+<div class="diagram">
+┌─────────────────────────────────────────────────────────────────────────────┐
+│              COMPLETE PAYROLL PROCESSING FLOW (v2.0)                         │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+STEP 1: SETUP PHASE (One-time per employee)
+═══════════════════════════════════════════
+
+   ┌──────────────────┐       ┌─────────────────────────────────┐
+   │     HR/ADMIN     │       │ POST /api/payroll/structure     │
+   │                  │───────│                                 │
+   └──────────────────┘       │ Body: {                         │
+                              │   employee_id: 2,               │
+                              │   basic_salary: 50000,          │
+                              │   hra: 20000,                   │
+                              │   conveyance: 1600,             │
+                              │   medical_allowance: 5000,      │
+                              │   special_allowance: 10000      │
+                              │ }                               │
+                              └─────────────────────────────────┘
+
+   ┌──────────────────┐       ┌─────────────────────────────────┐
+   │     HR/ADMIN     │       │ POST /api/payroll/profile       │
+   │                  │───────│                                 │
+   └──────────────────┘       │ Body: {                         │
+                              │   employee_id: 2,               │
+                              │   tax_regime: "NEW",            │
+                              │   pf_opted_in: true,            │
+                              │   esi_applicable: true,         │
+                              │   exemptions: {                 │
+                              │     "80c": 150000,              │
+                              │     "80d": 25000,               │
+                              │     "hra": {                    │
+                              │       "rent_paid": 24000,       │
+                              │       "city_type": "metro"      │
+                              │     }                           │
+                              │   }                             │
+                              │ }                               │
+                              └─────────────────────────────────┘
+
+
+STEP 2: MONTHLY PAYROLL RUN (With Approval Workflow)
+═════════════════════════════════════════════════════
+
+   2.1 CREATE DRAFT
+   ────────────────
+   POST /api/payroll/run
+   {
+     "month": "December",
+     "year": 2025
+   }
+   
+   ┌──────────────────────────────────────────────────────────┐
+   │ FOR EACH EMPLOYEE:                                       │
+   │ 1. Get salary structure                                  │
+   │ 2. Calculate working days (exclude weekends, holidays)   │
+   │ 3. Get attendance records (check_in_time)                │
+   │ 4. Get approved leaves                                   │
+   │ 5. Categorize: Paid leaves (no LOP) vs Unpaid (LOP)     │
+   │ 6. Calculate LOP = (Unpaid + Half-day) × Per-day salary │
+   │ 7. Calculate Gross = Basic + HRA + Allowances           │
+   │ 8. Calculate Adjusted Gross = Gross - LOP               │
+   │ 9. Get statutory rules from DB                          │
+   │ 10. Calculate PF (from statutory_rules)                 │
+   │ 11. Calculate ESI (from statutory_rules)                │
+   │ 12. Calculate PT (state-specific slabs from JSON)       │
+   │ 13. Calculate TDS (income tax slabs from JSON)          │
+   │ 14. Calculate Net = Adjusted Gross - All Deductions     │
+   │ 15. Create payslip with all details                     │
+   └──────────────────────────────────────────────────────────┘
+   
+   Status: DRAFT
+
+   2.2 SUBMIT FOR APPROVAL
+   ───────────────────────
+   POST /api/payroll/submit/:runId
+   
+   Status: PENDING_APPROVAL
+   Creates approval entries for: manager, finance
+
+   2.3 APPROVE (Multi-level)
+   ──────────────────────────
+   POST /api/payroll/approve/:runId
+   {
+     "approval_level": "finance",
+     "comments": "Approved"
+   }
+   
+   If all approvals received:
+   Status: APPROVED
+
+   2.4 LOCK (Final Step)
+   ─────────────────────
+   POST /api/payroll/lock/:runId
+   
+   Status: LOCKED (Immutable)
+
+   2.5 OPTIONAL: REJECT (for corrections)
+   ───────────────────────────────────────
+   POST /api/payroll/reject/:runId
+   {
+     "rejection_reason": "Need to correct attendance"
+   }
+   
+   Status: REJECTED (can be corrected and resubmitted)
+</div>
+
+<div class="info">
+    <strong>💡 Key Points:</strong>
+    <ul style="margin: 10px 0 0 20px;">
+        <li>Attendance is checked from <code>attendance</code> table (check_in_time)</li>
+        <li>Leaves are checked from <code>leaves</code> table (status='APPROVED')</li>
+        <li>Leave category (PAID/UNPAID) comes from <code>leave_policies</code> table</li>
+        <li>All statutory calculations read from <code>statutory_rules</code> table</li>
+        <li>No hardcoded values - everything is configurable</li>
+    </ul>
+</div>
+
+<div class="page-break"></div>
+
+<h2 id="calculations">4. Statutory Calculations (All Configurable)</h2>
+
+<h3>Calculation Flow</h3>
+<div class="diagram">
+STATUTORY CALCULATIONS - FULLY DATA-DRIVEN
+═══════════════════════════════════════════
+
+All calculations read from statutory_rules table:
+
+1. PF (PROVIDENT FUND)
+   ───────────────────
+   Rule: PF_EMPLOYEE_RATE (value: 0.12 = 12%)
+   Rule: PF_EMPLOYER_RATE (value: 0.12 = 12%)
+   Rule: PF_WAGE_LIMIT (value: 15000)
+   Rule: PF_APPLY_ON (value: 0 = BASIC, 1 = GROSS)
+   
+   Calculation:
+   - PF Basis = MIN(Basic Salary, PF_WAGE_LIMIT)
+   - Employee PF = PF Basis × PF_EMPLOYEE_RATE
+   - Employer PF = PF Basis × PF_EMPLOYER_RATE
+   
+   Example: Basic = ₹40,000
+   - PF Basis = MIN(₹40,000, ₹15,000) = ₹15,000
+   - Employee PF = ₹15,000 × 0.12 = ₹1,800
+   - Employer PF = ₹15,000 × 0.12 = ₹1,800
+
+2. ESI (EMPLOYEE STATE INSURANCE)
+   ────────────────────────────────
+   Rule: ESI_EMPLOYEE_RATE (value: 0.0075 = 0.75%)
+   Rule: ESI_EMPLOYER_RATE (value: 0.0325 = 3.25%)
+   Rule: ESI_WAGE_LIMIT (value: 21000)
+   
+   Calculation:
+   - IF Adjusted Gross ≤ ESI_WAGE_LIMIT:
+        Employee ESI = Adjusted Gross × ESI_EMPLOYEE_RATE
+        Employer ESI = Adjusted Gross × ESI_EMPLOYER_RATE
+   - ELSE: ESI = ₹0 (not applicable)
+   
+   Example: Adjusted Gross = ₹20,000
+   - Employee ESI = ₹20,000 × 0.0075 = ₹150
+   - Employer ESI = ₹20,000 × 0.0325 = ₹650
+
+3. PROFESSIONAL TAX (PT) - State-specific
+   ───────────────────────────────────────
+   Rule: PROFESSIONAL_TAX (configuration: JSON with slabs)
+   
+   Configuration Example:
+   {
+     "states": {
+       "Karnataka": {
+         "slabs": [
+           {"from": 0, "to": 10000, "amount": 0},
+           {"from": 10001, "to": 15000, "amount": 150},
+           {"from": 15001, "to": null, "amount": 200}
+         ]
+       }
+     }
+   }
+   
+   Calculation:
+   - Get employee state from employees.state
+   - Match slab based on Adjusted Gross
+   - Return slab amount
+   
+   Example: Adjusted Gross = ₹80,000, State = Karnataka
+   - PT = ₹200 (from slab: 15001 to null)
+
+4. TDS (TAX DEDUCTED AT SOURCE) - Income Tax
+   ──────────────────────────────────────────
+   Rule: TDS_CALCULATION (configuration: JSON with tax slabs)
+   
+   Configuration includes:
+   - Standard deduction (₹50,000/year)
+   - Tax slabs for OLD regime
+   - Tax slabs for NEW regime
+   
+   Calculation:
+   - Get employee tax_regime from employee_payroll_profiles
+   - Get exemptions from employee_payroll_profiles.exemptions
+   - Calculate monthly taxable income:
+        Taxable = Adjusted Gross - (Standard Deduction/12) - HRA Exemption - 80C - 80D
+   - Calculate annual taxable = Monthly Taxable × 12
+   - Apply tax slabs progressively
+   - Monthly TDS = Annual Tax / 12
+   
+   Example (NEW Regime):
+   - Adjusted Gross = ₹80,000/month = ₹9,60,000/year
+   - Standard Deduction = ₹50,000
+   - Exemptions = ₹1,75,000 (HRA + 80C)
+   - Taxable = ₹9,60,000 - ₹50,000 - ₹1,75,000 = ₹7,35,000
+   - Tax: 
+      * 0-3L: 0% = ₹0
+      * 3-7L: 5% of ₹4L = ₹20,000
+      * 7-7.35L: 10% of ₹35,000 = ₹3,500
+   - Total Tax = ₹23,500/year
+   - Monthly TDS = ₹23,500 / 12 = ₹1,958
+
+5. LOP (LOSS OF PAY)
+   ──────────────────
+   Based on attendance and leaves:
+   
+   - Get working days (exclude weekends, holidays)
+   - Get present days (from attendance.check_in_time)
+   - Get approved leaves
+   - Categorize leaves:
+      * PAID category → No deduction
+      * UNPAID category → Full deduction
+      * Half-day → 50% deduction
+   
+   Calculation:
+   - Per-day salary = Monthly Gross / Working Days
+   - LOP = (Unpaid Leaves × Per-day) + (Half-day Leaves × Per-day/2)
+   
+   Example:
+   - Monthly Gross = ₹80,000
+   - Working Days = 22
+   - Per-day = ₹80,000 / 22 = ₹3,636.36
+   - Unpaid Leaves = 2 days
+   - Half-day Leaves = 1 day
+   - LOP = (2 × ₹3,636.36) + (1 × ₹1,818.18) = ₹9,090.90
+</div>
+
+<div class="page-break"></div>
+
+<h2 id="endpoints">5. API Endpoints</h2>
+
+<h3>Endpoints Summary</h3>
+<table>
+    <tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+    <tr><td><span class="method-post">POST</span></td><td><code>/api/payroll/run</code></td><td>HR/Admin</td><td>Create payroll draft</td></tr>
+    <tr><td><span class="method-post">POST</span></td><td><code>/api/payroll/submit/:runId</code></td><td>HR/Admin</td><td>Submit for approval</td></tr>
+    <tr><td><span class="method-post">POST</span></td><td><code>/api/payroll/approve/:runId</code></td><td>HR/Admin</td><td>Approve payroll</td></tr>
+    <tr><td><span class="method-post">POST</span></td><td><code>/api/payroll/reject/:runId</code></td><td>HR/Admin</td><td>Reject payroll</td></tr>
+    <tr><td><span class="method-post">POST</span></td><td><code>/api/payroll/lock/:runId</code></td><td>HR/Admin</td><td>Lock payroll (final)</td></tr>
+    <tr><td><span class="method-post">POST</span></td><td><code>/api/payroll/unlock/:runId</code></td><td>Admin</td><td>Unlock for corrections</td></tr>
+    <tr><td><span class="method-get">GET</span></td><td><code>/api/payroll/runs</code></td><td>HR/Admin</td><td>Get payroll history</td></tr>
+    <tr><td><span class="method-get">GET</span></td><td><code>/api/payroll/preview/:runId</code></td><td>HR/Admin</td><td>Preview payroll</td></tr>
+    <tr><td><span class="method-post">POST</span></td><td><code>/api/payroll/structure</code></td><td>HR/Admin</td><td>Create/Update salary structure</td></tr>
+    <tr><td><span class="method-post">POST</span></td><td><code>/api/payroll/profile</code></td><td>HR/Admin</td><td>Create/Update employee payroll profile</td></tr>
+    <tr><td><span class="method-get">GET</span></td><td><code>/api/payroll/profile/:employeeId</code></td><td>HR/Admin</td><td>Get employee profile</td></tr>
+    <tr><td><span class="method-get">GET</span></td><td><code>/api/payroll/employee/:employeeId</code></td><td>All</td><td>Get employee payslips</td></tr>
+    <tr><td><span class="method-get">GET</span></td><td><code>/api/payroll/payslip/:id</code></td><td>All</td><td>Get specific payslip</td></tr>
+    <tr><td><span class="method-get">GET</span></td><td><code>/api/payroll/statutory</code></td><td>HR/Admin</td><td>Get statutory rules</td></tr>
+    <tr><td><span class="method-put">PUT</span></td><td><code>/api/payroll/statutory</code></td><td>HR/Admin</td><td>Update statutory rule</td></tr>
+    <tr><td><span class="method-get">GET</span></td><td><code>/api/payroll/tax-summary/:employeeId/:year?</code></td><td>HR/Admin</td><td>Get tax summary (Form 16)</td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<h2 id="payloads">6. Complete Payloads</h2>
+
+<!-- CREATE PAYROLL DRAFT -->
+<div class="payload-section">
+    <div class="payload-title">🚀 POST /api/payroll/run - Create Payroll Draft</div>
+    
+    <h4>Request</h4>
+    <pre>
+curl -X POST "http://localhost:5000/api/payroll/run" \
+  -H "Authorization: Bearer HR_OR_ADMIN_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "month": "December",
+    "year": 2025
+  }'
+    </pre>
+    
+    <h4>Success Response (200 OK)</h4>
+    <pre>
+{
+  "message": "Payroll draft created successfully",
+  "runId": 12,
+  "totalPayout": 425000.00,
+  "totalGross": 480000.00,
+  "totalEmployees": 5,
+  "workingDays": 22,
+  "status": "DRAFT"
+}
+    </pre>
+    
+    <div class="warning">
+        <strong>⚠️ Important:</strong> This creates a DRAFT. Must submit for approval before processing.
+    </div>
+</div>
+
+<!-- SUBMIT FOR APPROVAL -->
+<div class="payload-section">
+    <div class="payload-title">📤 POST /api/payroll/submit/:runId - Submit for Approval</div>
+    
+    <h4>Request</h4>
+    <pre>
+curl -X POST "http://localhost:5000/api/payroll/submit/12" \
+  -H "Authorization: Bearer HR_OR_ADMIN_JWT_TOKEN"
+    </pre>
+    
+    <h4>Success Response (200 OK)</h4>
+    <pre>
+{
+  "message": "Payroll submitted for approval",
+  "payrollRun": {
+    "id": 12,
+    "month": "December",
+    "year": 2025,
+    "status": "PENDING_APPROVAL"
+  }
+}
+    </pre>
+</div>
+
+<!-- APPROVE PAYROLL -->
+<div class="payload-section">
+    <div class="payload-title">✅ POST /api/payroll/approve/:runId - Approve Payroll</div>
+    
+    <h4>Request</h4>
+    <pre>
+curl -X POST "http://localhost:5000/api/payroll/approve/12" \
+  -H "Authorization: Bearer HR_OR_ADMIN_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "approval_level": "finance",
+    "comments": "Approved after review"
+  }'
+    </pre>
+</div>
+
+<!-- LOCK PAYROLL -->
+<div class="payload-section">
+    <div class="payload-title">🔒 POST /api/payroll/lock/:runId - Lock Payroll</div>
+    
+    <h4>Request</h4>
+    <pre>
+curl -X POST "http://localhost:5000/api/payroll/lock/12" \
+  -H "Authorization: Bearer HR_OR_ADMIN_JWT_TOKEN"
+    </pre>
+    
+    <div class="warning">
+        <strong>⚠️ Warning:</strong> Once locked, payroll cannot be modified. Use unlock endpoint for corrections (Admin only).
+    </div>
+</div>
+
+<!-- UPDATE SALARY STRUCTURE -->
+<div class="payload-section">
+    <div class="payload-title">💼 POST /api/payroll/structure - Create/Update Salary Structure</div>
+    
+    <h4>Request</h4>
+    <pre>
+curl -X POST "http://localhost:5000/api/payroll/structure" \
+  -H "Authorization: Bearer HR_OR_ADMIN_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "employee_id": 2,
+    "basic_salary": 50000,
+    "hra": 20000,
+    "conveyance": 1600,
+    "medical_allowance": 5000,
+    "special_allowance": 10000,
+    "effective_from": "2025-01-01"
+  }'
+    </pre>
+</div>
+
+<!-- UPDATE EMPLOYEE PROFILE -->
+<div class="payload-section">
+    <div class="payload-title">👤 POST /api/payroll/profile - Create/Update Employee Payroll Profile</div>
+    
+    <h4>Request</h4>
+    <pre>
+curl -X POST "http://localhost:5000/api/payroll/profile" \
+  -H "Authorization: Bearer HR_OR_ADMIN_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "employee_id": 2,
+    "tax_regime": "NEW",
+    "pf_opted_in": true,
+    "esi_applicable": true,
+    "exemptions": {
+      "80c": 150000,
+      "80d": 25000,
+      "hra": {
+        "rent_paid": 24000,
+        "city_type": "metro"
+      }
+    },
+    "previous_employment_tds": 5000,
+    "effective_from": "2025-01-01"
+  }'
+    </pre>
+</div>
+
+<!-- UPDATE STATUTORY RULE -->
+<div class="payload-section">
+    <div class="payload-title">⚙️ PUT /api/payroll/statutory - Update Statutory Rule</div>
+    
+    <h4>Request - Simple Rule (PF Rate)</h4>
+    <pre>
+curl -X PUT "http://localhost:5000/api/payroll/statutory" \
+  -H "Authorization: Bearer HR_OR_ADMIN_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "rule_name": "PF_WAGE_LIMIT",
+    "value": 18000
+  }'
+    </pre>
+    
+    <h4>Request - Complex Rule (Professional Tax with Slabs)</h4>
+    <pre>
+curl -X PUT "http://localhost:5000/api/payroll/statutory" \
+  -H "Authorization: Bearer HR_OR_ADMIN_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "rule_name": "PROFESSIONAL_TAX",
+    "configuration": {
+      "states": {
+        "Karnataka": {
+          "slabs": [
+            {"from": 0, "to": 10000, "amount": 0},
+            {"from": 10001, "to": 15000, "amount": 150},
+            {"from": 15001, "to": null, "amount": 200}
+          ]
+        }
+      }
+    }
+  }'
+    </pre>
+</div>
+
+<!-- GET PAYSLIP WITH ATTENDANCE DETAILS -->
+<div class="payload-section">
+    <div class="payload-title">🧾 GET /api/payroll/payslip/:id - Get Payslip Details</div>
+    
+    <h4>Success Response (200 OK)</h4>
+    <pre>
+{
+  "payslip": {
+    "id": 25,
+    "employee_id": 2,
+    "basic_salary": "50000.00",
+    "hra": "20000.00",
+    "allowances": "16600.00",
+    "gross_salary": "86600.00",
+    "adjusted_gross": "77509.10",
+    "pf_deduction": "1800.00",
+    "esi_deduction": "0.00",
+    "pt_deduction": "200.00",
+    "tds_deduction": "1958.33",
+    "lop_deduction": "9090.90",
+    "total_deductions": "12859.23",
+    "net_salary": "64649.87",
+    "total_working_days": 22,
+    "present_days": 19,
+    "absent_days": 1,
+    "paid_leaves": 2.00,
+    "unpaid_leaves": 2.00,
+    "half_day_leaves": 1.00,
+    "calculation_details": {
+      "working_days": 22,
+      "present_days": 19,
+      "paid_leaves": 2,
+      "unpaid_leaves": 2,
+      "half_day_leaves": 1,
+      "lop_deduction": 9090.90,
+      "deductions": {
+        "pf": 1800,
+        "esi": 0,
+        "pt": 200,
+        "tds": 1958.33,
+        "lop": 9090.90
+      }
+    },
+    "month": "December",
+    "year": 2025,
+    "payroll_status": "LOCKED",
+    "employee": {
+      "first_name": "Shylesh",
+      "last_name": "Kumar",
+      "employee_code": "EMP002",
+      "designation": "Software Developer",
+      "department": "Engineering",
+      "pan_number": "ABCDE1234F"
+    }
+  }
+}
+    </pre>
+</div>
+
+<!-- GET TAX SUMMARY -->
+<div class="payload-section">
+    <div class="payload-title">📊 GET /api/payroll/tax-summary/:employeeId/:year? - Get Tax Summary for Form 16</div>
+    
+    <h4>Request</h4>
+    <pre>
+curl -X GET "http://localhost:5000/api/payroll/tax-summary/2/2024-25" \
+  -H "Authorization: Bearer HR_OR_ADMIN_JWT_TOKEN"
+    </pre>
+    
+    <h4>Success Response (200 OK)</h4>
+    <pre>
+{
+  "taxSummary": {
+    "id": 5,
+    "employee_id": 2,
+    "financial_year": "2024-25",
+    "total_gross_salary": "1039200.00",
+    "total_taxable_income": "753200.00",
+    "total_tds_deducted": "23499.96",
+    "hra_exemption": "144000.00",
+    "section_80c": "150000.00",
+    "section_80d": "25000.00",
+    "other_exemptions": {},
+    "form16_generated": false
+  }
+}
+    </pre>
+</div>
+
+<div class="page-break"></div>
+
+<h2 id="errors">7. Error Responses</h2>
+
+<table>
+    <tr><th>Status Code</th><th>Error</th><th>Cause</th></tr>
+    <tr><td>400</td><td>Payroll already exists for this month</td><td>Duplicate payroll run attempt</td></tr>
+    <tr><td>400</td><td>Payroll is locked for this month</td><td>Trying to modify locked payroll</td></tr>
+    <tr><td>400</td><td>Payroll cannot be submitted. Current status: LOCKED</td><td>Invalid status transition</td></tr>
+    <tr><td>400</td><td>Payroll must be APPROVED before locking</td><td>Locking without approval</td></tr>
+    <tr><td>400</td><td>Unlock reason is required</td><td>Missing unlock reason</td></tr>
+    <tr><td>401</td><td>No token provided</td><td>Missing Authorization header</td></tr>
+    <tr><td>403</td><td>User role is not authorized</td><td>Non-HR/Admin trying admin action</td></tr>
+    <tr><td>403</td><td>Unauthorized</td><td>Employee trying to view another's payslip</td></tr>
+    <tr><td>404</td><td>Payroll run not found</td><td>Invalid payroll run ID</td></tr>
+    <tr><td>404</td><td>Employee not found</td><td>Invalid employee ID</td></tr>
+    <tr><td>404</td><td>Payslip not found</td><td>Invalid payslip ID</td></tr>
+    <tr><td>500</td><td>Error processing payroll</td><td>Server/database error</td></tr>
+</table>
+
+<h2 id="roles">8. Role-Based Access</h2>
+
+<table>
+    <tr><th>Action</th><th>Employee</th><th>HR</th><th>Admin</th></tr>
+    <tr><td>View Own Payslips</td><td>✅</td><td>✅</td><td>✅</td></tr>
+    <tr><td>View All Payslips</td><td>❌</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Create Payroll Draft</td><td>❌</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Submit for Approval</td><td>❌</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Approve Payroll</td><td>❌</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Reject Payroll</td><td>❌</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Lock Payroll</td><td>❌</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Unlock Payroll</td><td>❌</td><td>❌</td><td>✅</td></tr>
+    <tr><td>View Payroll Runs</td><td>❌</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Manage Salary Structure</td><td>❌</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Manage Employee Profiles</td><td>❌</td><td>✅</td><td>✅</td></tr>
+    <tr><td>View Statutory Rules</td><td>❌</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Update Statutory Rules</td><td>❌</td><td>✅</td><td>✅</td></tr>
+    <tr><td>View Tax Summary</td><td>❌</td><td>✅</td><td>✅</td></tr>
+</table>
+
+<hr>
+
+<div style="text-align: center; margin-top: 40px; color: #666;">
+    <p><strong>HRMS Payroll Module Documentation</strong></p>
+    <p>Version 2.0 | Generated January 2026</p>
+    <p>© HRMS System - Enterprise Payroll Solution</p>
+</div>
+
+<div class="no-print" style="margin-top: 30px; padding: 20px; background: #f5eef8; border-radius: 5px;">
+    <h3>📥 How to Save as PDF</h3>
+    <ol>
+        <li>Press <strong>Ctrl + P</strong> (or Cmd + P on Mac)</li>
+        <li>Select <strong>"Save as PDF"</strong> as the destination</li>
+        <li>Click <strong>Save</strong></li>
+    </ol>
+</div>
+
+</body>
+</html>

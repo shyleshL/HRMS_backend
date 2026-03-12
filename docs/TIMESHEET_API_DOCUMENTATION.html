@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Timesheet API Documentation - HRMS</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #fff;
+        }
+        h1 {
+            color: #2c3e50;
+            border-bottom: 3px solid #9b59b6;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        h2 {
+            color: #8e44ad;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            border-left: 4px solid #9b59b6;
+            padding-left: 10px;
+        }
+        h3 {
+            color: #27ae60;
+            margin-top: 20px;
+            margin-bottom: 10px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        th {
+            background: #9b59b6;
+            color: white;
+        }
+        tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+        code {
+            background: #f4f4f4;
+            padding: 2px 6px;
+            border-radius: 3px;
+            font-family: 'Consolas', monospace;
+            font-size: 13px;
+        }
+        pre {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 5px;
+            overflow-x: auto;
+            margin: 10px 0;
+            font-size: 12px;
+        }
+        .endpoint-box {
+            background: #f5eef8;
+            border: 1px solid #9b59b6;
+            border-radius: 5px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+        .method-get { color: #27ae60; font-weight: bold; }
+        .info {
+            background: #d1ecf1;
+            border: 1px solid #17a2b8;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .header-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 12px;
+            color: #666;
+        }
+        .related-docs {
+            background: #e8f4fd;
+            border: 1px solid #2196F3;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 20px 0;
+        }
+        .related-docs ul {
+            margin-left: 20px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header-info">
+    <span>HRMS Timesheet API Documentation</span>
+    <span>Version 1.0 | December 2025</span>
+</div>
+
+<h1>📊 Timesheet API Documentation</h1>
+<p><strong>Backend HRMS - Daily & Monthly Timesheet Generation</strong></p>
+
+<div class="related-docs">
+    <h3>📚 Related Documentation</h3>
+    <ul>
+        <li><a href="BIOMETRIC_API_DOCUMENTATION.html">Biometric API Documentation</a> - Device communication & Attendance</li>
+        <li><strong>This Document:</strong> Daily/Monthly timesheet generation</li>
+        <li><a href="ROSTER_API_DOCUMENTATION.html">Roster API Documentation</a> - Roster CRUD & upload</li>
+    </ul>
+</div>
+
+<h2>1. Overview</h2>
+
+<p>The Timesheet API generates timesheet reports from biometric session data:</p>
+<ul>
+    <li><strong>Daily Timesheet:</strong> Detailed attendance for a specific date with late detection</li>
+    <li><strong>Monthly Timesheet:</strong> Summary of attendance, work hours, overtime for a month</li>
+</ul>
+
+<h3>1.1 Key Features</h3>
+<table>
+    <tr>
+        <th>Feature</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td>Late Detection</td>
+        <td>Compares login time against employee's roster schedule</td>
+    </tr>
+    <tr>
+        <td>Overtime Calculation</td>
+        <td>Work beyond 8h 45m (525 minutes) is overtime</td>
+    </tr>
+    <tr>
+        <td>Role-Based Access</td>
+        <td>Employees see only their data; HR/Admin see all</td>
+    </tr>
+    <tr>
+        <td>Overnight Shift Detection</td>
+        <td>Identifies sessions spanning midnight</td>
+    </tr>
+</table>
+
+<h2>2. API Endpoints</h2>
+
+<h3>2.1 Daily Timesheet</h3>
+
+<div class="endpoint-box">
+    <p><span class="method-get">GET</span> <code>/api/timesheet/daily</code></p>
+    <p><strong>Purpose:</strong> Get daily timesheet report with late detection</p>
+    <p><strong>Auth:</strong> JWT Token required</p>
+    <p><strong>Query Parameters:</strong></p>
+    <table>
+        <tr>
+            <th>Parameter</th>
+            <th>Type</th>
+            <th>Required</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><code>date</code></td>
+            <td>string</td>
+            <td>No</td>
+            <td>Date in YYYY-MM-DD format. Defaults to today</td>
+        </tr>
+    </table>
+</div>
+
+<h4>Example Request:</h4>
+<pre>
+curl -X GET "http://localhost:5000/api/timesheet/daily?date=2025-12-17" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+</pre>
+
+<h4>Example Response:</h4>
+<pre>
+{
+  "success": true,
+  "count": 2,
+  "date": "2025-12-17",
+  "data": [
+    {
+      "id": 1,
+      "employee_id": 1,
+      "name": "Admin User",
+      "employee_code": "EMP001",
+      "biometric_id": 1001,
+      "department": "Human Resources",
+      "date": "2025-12-17",
+      "login_time": "09:05:00",
+      "logout_time": "18:30:00",
+      "shift_start_time": "09:00AM",
+      "total_work_duration": "9h 25m",
+      "overtime_duration": "0h 40m",
+      "has_overtime": true,
+      "late_login": true,
+      "late_by_minutes": 5,
+      "is_overnight_shift": false,
+      "auto_closed": false,
+      "status": "Completed"
+    },
+    {
+      "id": 2,
+      "employee_id": 2,
+      "name": "Shylesh Kumar",
+      "employee_code": "EMP002",
+      "biometric_id": 1002,
+      "department": "Engineering",
+      "date": "2025-12-17",
+      "login_time": "10:15:00",
+      "logout_time": null,
+      "shift_start_time": "10:00AM",
+      "total_work_duration": "0h 00m",
+      "overtime_duration": "0h 00m",
+      "has_overtime": false,
+      "late_login": true,
+      "late_by_minutes": 15,
+      "is_overnight_shift": false,
+      "auto_closed": false,
+      "status": "Active"
+    }
+  ]
+}
+</pre>
+
+<h3>2.2 Monthly Timesheet</h3>
+
+<div class="endpoint-box">
+    <p><span class="method-get">GET</span> <code>/api/timesheet/monthly</code></p>
+    <p><strong>Purpose:</strong> Get monthly timesheet summary with overtime totals</p>
+    <p><strong>Auth:</strong> JWT Token required</p>
+    <p><strong>Query Parameters:</strong></p>
+    <table>
+        <tr>
+            <th>Parameter</th>
+            <th>Type</th>
+            <th>Required</th>
+            <th>Description</th>
+        </tr>
+        <tr>
+            <td><code>month</code></td>
+            <td>number</td>
+            <td>No</td>
+            <td>Month (1-12). Defaults to current month</td>
+        </tr>
+        <tr>
+            <td><code>year</code></td>
+            <td>number</td>
+            <td>No</td>
+            <td>Year. Defaults to current year</td>
+        </tr>
+        <tr>
+            <td><code>employeeId</code></td>
+            <td>number</td>
+            <td>No</td>
+            <td>Filter by employee ID. Use "all" for all employees</td>
+        </tr>
+    </table>
+</div>
+
+<h4>Example Request:</h4>
+<pre>
+curl -X GET "http://localhost:5000/api/timesheet/monthly?month=12&year=2025" \
+  -H "Authorization: Bearer YOUR_JWT_TOKEN"
+</pre>
+
+<h4>Example Response:</h4>
+<pre>
+{
+  "success": true,
+  "count": 2,
+  "month": 12,
+  "year": 2025,
+  "month_name": "December",
+  "total_days_in_month": 31,
+  "data": [
+    {
+      "employee_id": 1,
+      "name": "Admin User",
+      "employee_code": "EMP001",
+      "biometric_id": 1001,
+      "department": "Human Resources",
+      "total_days": 20,
+      "present_days": 20,
+      "absent_days": 11,
+      "total_work_hours": "185.50",
+      "total_overtime_hours": "12.25",
+      "late_days": 3,
+      "overnight_shifts": 0,
+      "average_work_hours": "9.28",
+      "attendance_percentage": "64.5",
+      "daily_data": [
+        {
+          "date": "2025-12-01",
+          "login_time": "09:00:00",
+          "logout_time": "18:00:00",
+          "work_hours": "9.00",
+          "overtime_hours": "0.25",
+          "status": "Completed"
+        }
+      ]
+    }
+  ]
+}
+</pre>
+
+<h2>3. Response Fields Explained</h2>
+
+<h3>3.1 Daily Timesheet Fields</h3>
+<table>
+    <tr>
+        <th>Field</th>
+        <th>Type</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td><code>login_time</code></td>
+        <td>string</td>
+        <td>Time employee clocked in (HH:mm:ss)</td>
+    </tr>
+    <tr>
+        <td><code>logout_time</code></td>
+        <td>string/null</td>
+        <td>Time employee clocked out (null if still active)</td>
+    </tr>
+    <tr>
+        <td><code>shift_start_time</code></td>
+        <td>string/null</td>
+        <td>Expected shift start from roster</td>
+    </tr>
+    <tr>
+        <td><code>total_work_duration</code></td>
+        <td>string</td>
+        <td>Total work time formatted (e.g., "9h 25m")</td>
+    </tr>
+    <tr>
+        <td><code>overtime_duration</code></td>
+        <td>string</td>
+        <td>Overtime formatted (e.g., "0h 40m")</td>
+    </tr>
+    <tr>
+        <td><code>late_login</code></td>
+        <td>boolean</td>
+        <td>True if logged in after shift start</td>
+    </tr>
+    <tr>
+        <td><code>late_by_minutes</code></td>
+        <td>number</td>
+        <td>Minutes late (0 if not late)</td>
+    </tr>
+    <tr>
+        <td><code>status</code></td>
+        <td>string</td>
+        <td>"Active" (still clocked in) or "Completed"</td>
+    </tr>
+</table>
+
+<h3>3.2 Monthly Timesheet Fields</h3>
+<table>
+    <tr>
+        <th>Field</th>
+        <th>Type</th>
+        <th>Description</th>
+    </tr>
+    <tr>
+        <td><code>present_days</code></td>
+        <td>number</td>
+        <td>Days with biometric sessions</td>
+    </tr>
+    <tr>
+        <td><code>absent_days</code></td>
+        <td>number</td>
+        <td>Days without sessions (calculated)</td>
+    </tr>
+    <tr>
+        <td><code>total_work_hours</code></td>
+        <td>string</td>
+        <td>Sum of all work hours in month</td>
+    </tr>
+    <tr>
+        <td><code>total_overtime_hours</code></td>
+        <td>string</td>
+        <td>Sum of all overtime hours</td>
+    </tr>
+    <tr>
+        <td><code>average_work_hours</code></td>
+        <td>string</td>
+        <td>Average hours per present day</td>
+    </tr>
+    <tr>
+        <td><code>attendance_percentage</code></td>
+        <td>string</td>
+        <td>Present days / total days × 100</td>
+    </tr>
+    <tr>
+        <td><code>daily_data</code></td>
+        <td>array</td>
+        <td>Detailed data for each day</td>
+    </tr>
+</table>
+
+<h2>4. Role-Based Access</h2>
+
+<div class="info">
+    <strong>Access Control:</strong>
+    <ul>
+        <li><strong>Employee Role:</strong> Can only see their own timesheet data</li>
+        <li><strong>HR/Admin Role:</strong> Can see all employees' timesheet data</li>
+    </ul>
+</div>
+
+<h2>5. Late Detection Logic</h2>
+
+<p>Late detection compares the employee's login time against their roster schedule:</p>
+
+<pre>
+if (login_time > shift_start_time) {
+    late_login = true;
+    late_by_minutes = login_time - shift_start_time (in minutes);
+}
+</pre>
+
+<div class="info">
+    <strong>Note:</strong> Late detection requires a roster to be set up for the employee. 
+    See <a href="ROSTER_API_DOCUMENTATION.html">Roster API Documentation</a> for roster setup.
+</div>
+
+<hr>
+
+<div style="text-align: center; margin-top: 40px; color: #666;">
+    <p><strong>HRMS Timesheet API Documentation</strong></p>
+    <p>Version 1.0 | December 2025</p>
+</div>
+
+</body>
+</html>
+

@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MFA API Documentation - HRMS</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #fff;
+        }
+        h1 { color: #2c3e50; border-bottom: 3px solid #9b59b6; padding-bottom: 10px; margin-bottom: 20px; }
+        h2 { color: #8e44ad; margin-top: 35px; margin-bottom: 15px; border-left: 4px solid #9b59b6; padding-left: 10px; }
+        h3 { color: #27ae60; margin-top: 25px; margin-bottom: 10px; }
+        h4 { color: #2980b9; margin-top: 15px; margin-bottom: 8px; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 13px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background: #9b59b6; color: white; }
+        tr:nth-child(even) { background: #f9f9f9; }
+        code { background: #ecf0f1; padding: 2px 6px; border-radius: 3px; font-family: 'Consolas', monospace; font-size: 12px; color: #c0392b; }
+        pre { background: #2c3e50; color: #ecf0f1; padding: 15px; border-radius: 5px; overflow-x: auto; margin: 10px 0; font-size: 12px; line-height: 1.4; }
+        .endpoint-box { background: #f5eef8; border: 1px solid #9b59b6; border-radius: 5px; padding: 15px; margin: 15px 0; }
+        .method-get { background: #27ae60; color: white; padding: 3px 8px; border-radius: 3px; font-weight: bold; font-size: 12px; }
+        .method-post { background: #f39c12; color: white; padding: 3px 8px; border-radius: 3px; font-weight: bold; font-size: 12px; }
+        .method-put { background: #3498db; color: white; padding: 3px 8px; border-radius: 3px; font-weight: bold; font-size: 12px; }
+        .method-delete { background: #e74c3c; color: white; padding: 3px 8px; border-radius: 3px; font-weight: bold; font-size: 12px; }
+        .info { background: #d1ecf1; border: 1px solid #17a2b8; padding: 12px; border-radius: 5px; margin: 10px 0; }
+        .warning { background: #fff3cd; border: 1px solid #ffc107; padding: 12px; border-radius: 5px; margin: 10px 0; }
+        .success { background: #d4edda; border: 1px solid #28a745; padding: 12px; border-radius: 5px; margin: 10px 0; }
+        .danger { background: #f8d7da; border: 1px solid #dc3545; padding: 12px; border-radius: 5px; margin: 10px 0; }
+        .flow-diagram { background: #f8f9fa; border: 2px solid #dee2e6; padding: 20px; border-radius: 8px; margin: 20px 0; text-align: center; }
+        .flow-step { display: inline-block; padding: 12px 18px; background: #9b59b6; color: white; border-radius: 25px; margin: 5px; font-size: 13px; }
+        .flow-arrow { font-size: 24px; color: #9b59b6; margin: 0 5px; vertical-align: middle; }
+        .header-info { display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 12px; color: #666; }
+        .toc { background: #f8f9fa; padding: 20px; border-radius: 5px; margin-bottom: 30px; }
+        .toc ul { list-style: none; }
+        .toc li { margin: 8px 0; }
+        .toc a { color: #9b59b6; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="header-info">
+    <span>HRMS Multi-Factor Authentication API</span>
+    <span>Version 1.0 | September 2025</span>
+</div>
+
+<h1>🔐 MFA API Documentation</h1>
+<p><strong>Complete guide to Multi-Factor Authentication with Microsoft Authenticator</strong></p>
+
+<div class="toc">
+    <strong>📋 Table of Contents</strong>
+    <ul>
+        <li><a href="#overview">1. Overview</a></li>
+        <li><a href="#setup">2. MFA Setup Flow</a></li>
+        <li><a href="#login">3. Two-Step Login Flow</a></li>
+        <li><a href="#endpoints">4. API Endpoints</a></li>
+        <li><a href="#testing">5. Testing in Postman</a></li>
+        <li><a href="#security">6. Security Features</a></li>
+        <li><a href="#troubleshooting">7. Troubleshooting</a></li>
+    </ul>
+</div>
+
+<h2 id="overview">1. Overview</h2>
+
+<div class="success">
+    <strong>✅ No Microsoft Setup Required!</strong><br>
+    Microsoft Authenticator uses TOTP (Time-based One-Time Password) - an open standard.<br>
+    • No Microsoft API keys needed<br>
+    • No Azure AD configuration required<br>
+    • No Microsoft account setup needed<br>
+    • Works with any TOTP-compatible authenticator app (Microsoft Authenticator, Google Authenticator, Authy, etc.)
+</div>
+
+<h3>1.1 What is MFA?</h3>
+<p>Multi-Factor Authentication (MFA) adds an extra layer of security by requiring users to provide a second form of verification in addition to their password. This significantly reduces the risk of unauthorized access.</p>
+
+<h3>1.2 How It Works</h3>
+<p>The system uses TOTP (Time-based One-Time Password) standard (RFC 6238), which generates 6-digit codes that change every 30 seconds. Users scan a QR code with their authenticator app, and the app generates codes that must be entered during login.</p>
+
+<h2 id="setup">2. MFA Setup Flow</h2>
+
+<h3>2.1 Step 1: Initiate MFA Setup</h3>
+<div class="endpoint-box">
+    <span class="method-post">POST</span> <code>/api/mfa/setup</code><br>
+    <strong>Auth Required:</strong> Yes (Bearer token)
+</div>
+
+<h4>Request Headers:</h4>
+<table>
+    <tr><th>Header</th><th>Value</th></tr>
+    <tr><td>Authorization</td><td>Bearer {token}</td></tr>
+    <tr><td>Content-Type</td><td>application/json</td></tr>
+</table>
+
+<h4>Response (200 OK):</h4>
+<pre>{
+  "message": "MFA setup initiated",
+  "secret": "JBSWY3DPEHPK3PXP",
+  "qrCode": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAA...",
+  "manualEntry": "JBSWY3DPEHPK3PXP"
+}</pre>
+
+<h4>Action Required:</h4>
+<ol>
+    <li>Scan the QR code with Microsoft Authenticator app, OR</li>
+    <li>Manually enter the secret code into your authenticator app</li>
+</ol>
+
+<h3>2.2 Step 2: Verify and Enable MFA</h3>
+<div class="endpoint-box">
+    <span class="method-post">POST</span> <code>/api/mfa/verify</code><br>
+    <strong>Auth Required:</strong> Yes (Bearer token)
+</div>
+
+<h4>Request Body:</h4>
+<pre>{
+  "token": "123456"
+}</pre>
+
+<h4>Response (200 OK):</h4>
+<pre>{
+  "message": "MFA enabled successfully",
+  "backupCodes": ["ABC123", "DEF456", "GHI789", ...]
+}</pre>
+
+<div class="warning">
+    <strong>⚠️ Important:</strong> Save the backup codes securely! They are also sent via email, but you should store them in a safe place. Each backup code can only be used once.
+</div>
+
+<h2 id="login">3. Two-Step Login Flow</h2>
+
+<h3>3.1 Step 1: Initial Login (Email + Password)</h3>
+<div class="endpoint-box">
+    <span class="method-post">POST</span> <code>/api/auth/login</code><br>
+    <strong>Auth Required:</strong> No
+</div>
+
+<h4>Request Body:</h4>
+<pre>{
+  "email": "user@example.com",
+  "password": "password123"
+}</pre>
+
+<h4>Response (if MFA enabled):</h4>
+<pre>{
+  "mfa_required": true,
+  "user_id": 1,
+  "email": "user@example.com",
+  "session_id": "sess_1234567890_abc123",
+  "message": "MFA verification required"
+}</pre>
+
+<h4>Response (if MFA NOT enabled):</h4>
+<pre>{
+  "message": "Login successful",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": 1,
+    "email": "user@example.com",
+    "role": "employee",
+    ...
+  }
+}</pre>
+
+<h3>3.2 Step 2: MFA Verification</h3>
+<div class="endpoint-box">
+    <span class="method-post">POST</span> <code>/api/mfa/verify-login</code><br>
+    <strong>Auth Required:</strong> No (Public endpoint for login flow)
+</div>
+
+<h4>Request Body:</h4>
+<pre>{
+  "userId": 1,
+  "token": "123456",
+  "session_id": "sess_1234567890_abc123"  // Optional, from Step 1
+}</pre>
+
+<h4>Response (200 OK - Success):</h4>
+<pre>{
+  "message": "Login successful",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": 1,
+    "email": "user@example.com",
+    "role": "employee",
+    "role_id": 2,
+    "permissions": {...},
+    "employee": {...}
+  }
+}</pre>
+
+<h4>Response (401 Unauthorized - Invalid Code):</h4>
+<pre>{
+  "error": "Invalid verification code. Please check your Microsoft Authenticator app and try again."
+}</pre>
+
+<h3>3.3 Using Backup Codes</h3>
+<p><strong>Same endpoint, different flag!</strong> The <code>/api/mfa/verify-login</code> endpoint handles both TOTP codes (from Microsoft Authenticator) and backup codes. Simply add the <code>isBackupCode: true</code> flag when using a backup code.</p>
+
+<h4>Option A: Using TOTP Code (from Microsoft Authenticator app)</h4>
+<div class="endpoint-box">
+    <span class="method-post">POST</span> <code>/api/mfa/verify-login</code>
+</div>
+<pre>{
+  "userId": 1,
+  "token": "123456",  // 6-digit code from authenticator app
+  "session_id": "sess_1234567890_abc123"  // Optional
+}</pre>
+
+<h4>Option B: Using Backup Code</h4>
+<div class="endpoint-box">
+    <span class="method-post">POST</span> <code>/api/mfa/verify-login</code>
+</div>
+<pre>{
+  "userId": 1,
+  "token": "ABC123XY",  // Backup code (8 characters, alphanumeric)
+  "isBackupCode": true,  // ⚠️ IMPORTANT: Must be true for backup codes
+  "session_id": "sess_1234567890_abc123"  // Optional
+}</pre>
+
+<div class="info">
+    <strong>💡 Key Points:</strong>
+    <ul>
+        <li><strong>Same endpoint</strong> - <code>/api/mfa/verify-login</code> handles both types</li>
+        <li><strong>Same request format</strong> - Just add <code>isBackupCode: true</code> for backup codes</li>
+        <li><strong>Automatic detection</strong> - The endpoint verifies against TOTP if flag is missing/false, or against backup codes if flag is true</li>
+        <li><strong>One-time use</strong> - Backup codes are automatically removed after successful use</li>
+        <li><strong>Same response</strong> - Both return JWT token on success</li>
+    </ul>
+</div>
+
+<div class="warning">
+    <strong>⚠️ Important:</strong>
+    <ul>
+        <li>Backup codes are generated when you enable MFA via <code>/api/mfa/verify</code></li>
+        <li>Each backup code can only be used <strong>once</strong></li>
+        <li>After use, the backup code is permanently removed from your account</li>
+        <li>If you run out of backup codes, use <code>/api/mfa/backup-codes</code> to regenerate (requires authentication)</li>
+        <li>Always save backup codes securely - they are also sent via email</li>
+    </ul>
+</div>
+
+<div class="flow-diagram">
+    <div class="flow-step">User Login</div>
+    <span class="flow-arrow">↓</span>
+    <div class="flow-step">POST /api/auth/login</div>
+    <span class="flow-arrow">↓</span>
+    <div class="flow-step">✅ Password Valid?</div>
+    <span class="flow-arrow">↓</span>
+    <div class="flow-step">❓ MFA Enabled?</div>
+    <span class="flow-arrow">↓</span>
+    <div class="flow-step">Return: mfa_required</div>
+    <span class="flow-arrow">↓</span>
+    <div class="flow-step">Get Code from App<br/>(or use Backup Code)</div>
+    <span class="flow-arrow">↓</span>
+    <div class="flow-step">POST /api/mfa/verify-login<br/>(same endpoint for both)</div>
+    <span class="flow-arrow">↓</span>
+    <div class="flow-step">✅ Code Valid?<br/>(TOTP or Backup)</div>
+    <span class="flow-arrow">↓</span>
+    <div class="flow-step">Generate JWT Token</div>
+    <span class="flow-arrow">↓</span>
+    <div class="flow-step">✅ Login Complete!</div>
+</div>
+
+<h2 id="endpoints">4. API Endpoints</h2>
+
+<table>
+    <tr><th>Endpoint</th><th>Method</th><th>Auth</th><th>Description</th></tr>
+    <tr><td><code>/api/mfa/setup</code></td><td>POST</td><td>Yes</td><td>Generate MFA secret and QR code</td></tr>
+    <tr><td><code>/api/mfa/verify</code></td><td>POST</td><td>Yes</td><td>Verify code and enable MFA</td></tr>
+    <tr><td><code>/api/mfa/verify-login</code></td><td>POST</td><td>No</td><td>Verify MFA code during login</td></tr>
+    <tr><td><code>/api/mfa/disable</code></td><td>POST</td><td>Yes</td><td>Disable MFA (requires password)</td></tr>
+    <tr><td><code>/api/mfa/backup-codes</code></td><td>POST</td><td>Yes</td><td>Regenerate backup codes</td></tr>
+</table>
+
+<h2 id="testing">5. Testing in Postman</h2>
+
+<h3>5.1 Complete Login Flow Test</h3>
+
+<ol>
+    <li><strong>First Request - Login:</strong>
+        <pre>POST http://localhost:3000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "user@example.com",
+  "password": "password123"
+}</pre>
+    </li>
+    <li><strong>Response:</strong>
+        <pre>{
+  "mfa_required": true,
+  "user_id": 1,
+  "email": "user@example.com",
+  "session_id": "sess_1234567890_abc123",
+  "message": "MFA verification required"
+}</pre>
+    </li>
+    <li><strong>Option A - Using TOTP Code:</strong> Open Microsoft Authenticator app on your phone and get the 6-digit code</li>
+    <li><strong>Option B - Using Backup Code:</strong> Use one of your saved backup codes (8 characters, alphanumeric)</li>
+    <li><strong>Second Request - Verify MFA (TOTP Code):</strong>
+        <pre>POST http://localhost:3000/api/mfa/verify-login
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "token": "123456"
+}</pre>
+        <em>(Replace 123456 with actual code from Microsoft Authenticator)</em>
+    </li>
+    <li><strong>OR - Verify MFA (Backup Code):</strong>
+        <pre>POST http://localhost:3000/api/mfa/verify-login
+Content-Type: application/json
+
+{
+  "userId": 1,
+  "token": "ABC123XY",
+  "isBackupCode": true
+}</pre>
+        <em>(Replace ABC123XY with your actual backup code)</em>
+    </li>
+    <li><strong>Response:</strong>
+        <pre>{
+  "message": "Login successful",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {...}
+}</pre>
+    </li>
+    <li><strong>Use the token</strong> for authenticated requests:
+        <pre>GET http://localhost:3000/api/users
+Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...</pre>
+    </li>
+</ol>
+
+<h2 id="security">6. Security Features</h2>
+
+<table>
+    <tr><th>Feature</th><th>Description</th></tr>
+    <tr><td><strong>Time-based Codes</strong></td><td>Codes change every 30 seconds</td></tr>
+    <tr><td><strong>Window Tolerance</strong></td><td>Allows 2 time steps (±60 seconds) for clock sync</td></tr>
+    <tr><td><strong>Backup Codes</strong></td><td>10 one-time use codes for emergency access</td></tr>
+    <tr><td><strong>Rate Limiting</strong></td><td>Invalid attempts are logged and tracked</td></tr>
+    <tr><td><strong>Password Required</strong></td><td>To disable MFA, password confirmation needed</td></tr>
+    <tr><td><strong>Session Tracking</strong></td><td>All login attempts tracked with session IDs</td></tr>
+    <tr><td><strong>Risk Scoring</strong></td><td>Automatic risk calculation for suspicious activity</td></tr>
+</table>
+
+<h2 id="troubleshooting">7. Troubleshooting</h2>
+
+<h3>7.1 Common Issues</h3>
+
+<div class="danger">
+    <strong>Issue: "Invalid verification code"</strong><br>
+    <strong>Solutions:</strong>
+    <ul>
+        <li>Check phone time is accurate (sync with internet time)</li>
+        <li>Code might have expired (30-second window) - try waiting for next code</li>
+        <li>Verify you're using the correct account in Microsoft Authenticator</li>
+        <li>Ensure you're entering all 6 digits</li>
+    </ul>
+</div>
+
+<div class="warning">
+    <strong>Issue: "User not found or MFA not enabled"</strong><br>
+    <strong>Solutions:</strong>
+    <ul>
+        <li>User must have MFA enabled first</li>
+        <li>Run <code>POST /api/mfa/setup</code> and <code>POST /api/mfa/verify</code> first</li>
+        <li>Check that user account is active</li>
+    </ul>
+</div>
+
+<div class="info">
+    <strong>Issue: Codes not working</strong><br>
+    <strong>Solutions:</strong>
+    <ul>
+        <li>Ensure phone time is synced with internet time</li>
+        <li>Check you're scanning the correct QR code</li>
+        <li>Verify secret was entered correctly if manual entry</li>
+        <li>Try removing and re-adding the account in Microsoft Authenticator</li>
+    </ul>
+</div>
+
+<h3>7.2 Important Notes</h3>
+<ul>
+    <li><strong>Codes expire every 30 seconds</strong> - Enter quickly</li>
+    <li><strong>Backup codes are one-time use</strong> - Save them securely</li>
+    <li><strong>Clock sync matters</strong> - Ensure phone time is accurate</li>
+    <li><strong>Window tolerance</strong> - Allows codes from ±60 seconds</li>
+    <li><strong>No Microsoft account needed</strong> - Just the Microsoft Authenticator app</li>
+</ul>
+
+<div class="success">
+    <strong>✅ Implementation Complete!</strong><br>
+    The two-step login flow is fully implemented and ready for production use.
+</div>
+
+</body>
+</html>
+

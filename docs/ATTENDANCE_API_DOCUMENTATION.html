@@ -1,0 +1,1075 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Attendance Module API Documentation - HRMS</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #fff;
+        }
+        h1 { color: #2c3e50; border-bottom: 3px solid #27ae60; padding-bottom: 10px; margin-bottom: 20px; }
+        h2 { color: #27ae60; margin-top: 30px; margin-bottom: 15px; border-left: 4px solid #27ae60; padding-left: 10px; }
+        h3 { color: #2980b9; margin-top: 20px; margin-bottom: 10px; }
+        h4 { color: #8e44ad; margin-top: 15px; margin-bottom: 8px; }
+        table { width: 100%; border-collapse: collapse; margin: 15px 0; font-size: 14px; }
+        th, td { border: 1px solid #ddd; padding: 10px; text-align: left; }
+        th { background: #27ae60; color: white; }
+        tr:nth-child(even) { background: #f9f9f9; }
+        code { background: #f4f4f4; padding: 2px 6px; border-radius: 3px; font-family: 'Consolas', monospace; font-size: 13px; color: #c7254e; }
+        pre { background: #2c3e50; color: #ecf0f1; padding: 15px; border-radius: 5px; overflow-x: auto; margin: 10px 0; font-size: 12px; }
+        .endpoint-box { background: #e8f8f5; border: 1px solid #27ae60; border-radius: 5px; padding: 15px; margin: 10px 0; }
+        .method-get { color: #27ae60; font-weight: bold; }
+        .method-post { color: #f39c12; font-weight: bold; }
+        .method-put { color: #3498db; font-weight: bold; }
+        .method-delete { color: #e74c3c; font-weight: bold; }
+        .note { background: #fff3cd; border: 1px solid #ffc107; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .info { background: #d1ecf1; border: 1px solid #17a2b8; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .warning { background: #f8d7da; border: 1px solid #dc3545; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .success { background: #d4edda; border: 1px solid #28a745; padding: 10px; border-radius: 5px; margin: 10px 0; }
+        .diagram { background: #f8f9fa; border: 2px dashed #6c757d; padding: 15px; margin: 15px 0; font-family: 'Consolas', monospace; white-space: pre; overflow-x: auto; font-size: 11px; }
+        .page-break { page-break-after: always; }
+        .toc { background: #f8f9fa; padding: 20px; border-radius: 5px; margin-bottom: 30px; }
+        .toc ul { list-style: none; padding-left: 20px; }
+        .toc a { color: #27ae60; text-decoration: none; }
+        .toc a:hover { text-decoration: underline; }
+        .header-info { display: flex; justify-content: space-between; margin-bottom: 20px; font-size: 12px; color: #666; }
+        .badge { display: inline-block; padding: 3px 8px; border-radius: 3px; font-size: 11px; font-weight: bold; margin-left: 5px; }
+        .badge-required { background: #e74c3c; color: white; }
+        .badge-optional { background: #3498db; color: white; }
+        .badge-pk { background: #f39c12; color: white; }
+        .badge-fk { background: #9b59b6; color: white; }
+        .payload-section { background: #f8f9fa; border: 1px solid #dee2e6; border-radius: 5px; padding: 15px; margin: 15px 0; }
+        .payload-title { color: #495057; font-weight: bold; margin-bottom: 10px; border-bottom: 1px solid #dee2e6; padding-bottom: 5px; }
+        @media print { body { padding: 0; font-size: 11px; } pre { font-size: 10px; } .no-print { display: none; } }
+    </style>
+</head>
+<body>
+
+<div class="header-info">
+    <span>HRMS Attendance Module Documentation</span>
+    <span>Version 2.0 | December 2025</span>
+</div>
+
+<h1>📅 Attendance Module API Documentation</h1>
+<p><strong>Backend HRMS - PostgreSQL Implementation</strong></p>
+<p>Advanced attendance tracking system with location-based geofencing and face recognition for secure employee clock-in/clock-out operations.</p>
+
+<div class="toc">
+    <h3>📑 Table of Contents</h3>
+    <ul>
+        <li><a href="#overview">1. Module Overview</a></li>
+        <li><a href="#independence">2. Module Independence</a></li>
+        <li><a href="#schema">3. Database Schema</a></li>
+        <li><a href="#flow">4. System Flow</a></li>
+        <li><a href="#endpoints">5. API Endpoints</a></li>
+        <li><a href="#location">6. Location-Based Geofencing</a></li>
+        <li><a href="#face">7. Face Recognition</a></li>
+        <li><a href="#payloads">8. Complete Payloads</a></li>
+        <li><a href="#errors">9. Error Responses</a></li>
+        <li><a href="#roles">10. Role-Based Access</a></li>
+    </ul>
+</div>
+
+<div class="page-break"></div>
+
+<h2 id="overview">1. Module Overview</h2>
+
+<h3>What is the Attendance Module?</h3>
+<p>The Attendance module is a <strong>simple, manual attendance tracking system</strong> that allows employees to clock in/out through the application interface.</p>
+
+<h3>Key Features</h3>
+<table>
+    <tr><th>Feature</th><th>Description</th></tr>
+    <tr><td>Clock In/Out</td><td>Employees can clock in and out through API</td></tr>
+    <tr><td>Location-Based Geofencing</td><td>Clock-in only allowed within configured office radius (default 50m)</td></tr>
+    <tr><td>Face Recognition</td><td>Microsoft Azure Face API integration for secure verification</td></tr>
+    <tr><td>Two-Step Verification</td><td>Location check → Face verification → Clock-in</td></tr>
+    <tr><td>Work Hours Calculation</td><td>Automatically calculates hours between check-in and check-out</td></tr>
+    <tr><td>Status Tracking</td><td>Present, Absent, Half-day, Leave</td></tr>
+    <tr><td>Manual Override</td><td>HR/Admin can manually mark attendance</td></tr>
+    <tr><td>Date Filtering</td><td>Query attendance by date range</td></tr>
+    <tr><td>Statistics</td><td>Daily attendance summary</td></tr>
+    <tr><td>Office Location Management</td><td>Configure office location and allowed radius</td></tr>
+</table>
+
+<h2 id="independence">2. Module Independence</h2>
+
+<div class="info">
+    <strong>🔍 Is Attendance Independent from Biometric?</strong><br><br>
+    <strong>YES!</strong> The Attendance module is <strong>completely independent</strong> from the Biometric module.
+</div>
+
+<h3>Key Differences</h3>
+<table>
+    <tr><th>Aspect</th><th>Attendance Module</th><th>Biometric Module</th></tr>
+    <tr><td><strong>Data Source</strong></td><td>Manual (User clicks clock-in/out)</td><td>Automatic (Device sends punch data)</td></tr>
+    <tr><td><strong>Table</strong></td><td><code>attendance</code></td><td><code>biometric_sessions</code></td></tr>
+    <tr><td><strong>Break Tracking</strong></td><td>Not supported</td><td>Supported (separate table)</td></tr>
+    <tr><td><strong>Overtime Calculation</strong></td><td>Not automatic</td><td>Automatic (beyond 8h 45m)</td></tr>
+    <tr><td><strong>Best For</strong></td><td>Small teams, remote work</td><td>Large offices with physical devices</td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<h2 id="schema">3. Database Schema</h2>
+
+<h3>Table: <code>attendance</code></h3>
+<table>
+    <tr><th>Column</th><th>Type</th><th>Constraints</th><th>Description</th></tr>
+    <tr><td><code>id</code> <span class="badge badge-pk">PK</span></td><td>INTEGER</td><td>PRIMARY KEY, AUTO INCREMENT</td><td>Unique attendance record ID</td></tr>
+    <tr><td><code>employee_id</code> <span class="badge badge-fk">FK</span></td><td>INTEGER</td><td>FK → employees.id</td><td>Employee reference</td></tr>
+    <tr><td><code>date</code> <span class="badge badge-required">Required</span></td><td>DATE</td><td>NOT NULL</td><td>Attendance date</td></tr>
+    <tr><td><code>check_in_time</code></td><td>TIMESTAMP</td><td>NULLABLE</td><td>Clock-in timestamp</td></tr>
+    <tr><td><code>check_out_time</code></td><td>TIMESTAMP</td><td>NULLABLE</td><td>Clock-out timestamp</td></tr>
+    <tr><td><code>status</code></td><td>VARCHAR(50)</td><td>DEFAULT 'Present'</td><td>Present, Absent, Half-day, Leave</td></tr>
+    <tr><td><code>work_hours</code></td><td>DECIMAL(4,2)</td><td>NULLABLE</td><td>Calculated work hours</td></tr>
+    <tr><td><code>check_in_latitude</code></td><td>DECIMAL(10,8)</td><td>NULLABLE</td><td>GPS latitude at clock-in</td></tr>
+    <tr><td><code>check_in_longitude</code></td><td>DECIMAL(11,8)</td><td>NULLABLE</td><td>GPS longitude at clock-in</td></tr>
+    <tr><td><code>check_out_latitude</code></td><td>DECIMAL(10,8)</td><td>NULLABLE</td><td>GPS latitude at clock-out</td></tr>
+    <tr><td><code>check_out_longitude</code></td><td>DECIMAL(11,8)</td><td>NULLABLE</td><td>GPS longitude at clock-out</td></tr>
+    <tr><td><code>notes</code></td><td>TEXT</td><td>NULLABLE</td><td>Additional notes</td></tr>
+    <tr><td><code>created_at</code></td><td>TIMESTAMP</td><td>DEFAULT now()</td><td>Record creation time</td></tr>
+    <tr><td><code>updated_at</code></td><td>TIMESTAMP</td><td>DEFAULT now()</td><td>Last update time</td></tr>
+</table>
+
+<div class="note">
+    <strong>UNIQUE Constraint:</strong> <code>(employee_id, date)</code> - Only one attendance record per employee per day.
+</div>
+
+<h3>Prisma Schema</h3>
+<pre>
+model attendance {
+  id             Int        @id @default(autoincrement())
+  employee_id    Int?
+  date           DateTime   @db.Date
+  check_in_time  DateTime?  @db.Timestamp(6)
+  check_out_time DateTime?  @db.Timestamp(6)
+  status         String?    @default("Present") @db.VarChar(50)
+  work_hours     Decimal?   @db.Decimal(4, 2)
+  check_in_latitude  Decimal?  @db.Decimal(10, 8)
+  check_in_longitude Decimal?  @db.Decimal(11, 8)
+  check_out_latitude  Decimal?  @db.Decimal(10, 8)
+  check_out_longitude Decimal?  @db.Decimal(11, 8)
+  notes          String?
+  created_at     DateTime?  @default(now()) @db.Timestamp(6)
+  updated_at     DateTime?  @default(now()) @db.Timestamp(6)
+  employees      employees? @relation(fields: [employee_id], references: [id], onDelete: Cascade)
+
+  @@unique([employee_id, date])
+}
+</pre>
+
+<div class="page-break"></div>
+
+<h2 id="flow">4. System Flow</h2>
+
+<div class="diagram">
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                        ATTENDANCE SYSTEM FLOW                                │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+CLOCK-IN FLOW (Two-Step with Location & Face Recognition):
+═══════════════════════════════════════════════════════════
+     ┌──────────────┐          ┌──────────────────────────┐
+     │   Employee   │──────────│  POST /api/attendance/    │
+     │  Clicks      │          │      clock-in             │
+     │  Clock-In    │          │  (with latitude/longitude)│
+     │  + Location  │          └────────────┬─────────────┘
+     └──────────────┘                       │
+                                            ▼
+                              ┌──────────────────────────┐
+                              │ Validate Location        │
+                              │ (within office radius?)  │
+                              └────────────┬─────────────┘
+                                           │
+                    ┌──────────────────────┼──────────────────────┐
+                    │ OUTSIDE              │                      │ WITHIN
+                    ▼                      │                      ▼
+         ┌──────────────────┐              │         ┌──────────────────────┐
+         │ Return Error:    │              │         │ Check if face        │
+         │ "Not within      │              │         │ verification required│
+         │  office location"│              │         └────────────┬─────────┘
+         └──────────────────┘              │                    │
+                                           │                    ▼
+                                           │         ┌──────────────────────┐
+                                           │         │ If Azure Face API    │
+                                           │         │ configured:           │
+                                           │         │ Return:               │
+                                           │         │ face_verification_   │
+                                           │         │ required: true       │
+                                           │         └────────────┬─────────┘
+                                           │                    │
+                                           │                    ▼
+                                           │         ┌──────────────────────┐
+                                           │         │ Frontend shows face  │
+                                           │         │ capture screen        │
+                                           │         └────────────┬─────────┘
+                                           │                    │
+                                           │                    ▼
+                                           │         ┌──────────────────────┐
+                                           │         │ POST /api/face/verify│
+                                           │         │ (with face image)   │
+                                           │         └────────────┬─────────┘
+                                           │                    │
+                    ┌──────────────────────┼────────────────────┼──────────────────────┐
+                    │                      │                    │                      │
+                    │                      │        ┌───────────┴──────────┐          │
+                    │                      │        │ Face Verified?         │          │
+                    │                      │        └───────────┬──────────┘          │
+                    │                      │                    │                      │
+                    │                      │        ┌───────────┴──────────┐          │
+                    │                      │        │ NO                     │ YES      │
+                    │                      │        ▼                        │          │
+                    │                      │ ┌──────────────────┐           │          │
+                    │                      │ │ Return Error:    │           │          │
+                    │                      │ │ "Face verification│           │          │
+                    │                      │ │  failed"         │           │          │
+                    │                      │ └──────────────────┘           │          │
+                    │                      │                                │          │
+                    │                      │                                ▼          │
+                    │                      │                    ┌──────────────────────┐
+                    │                      │                    │ POST /api/attendance/│
+                    │                      │                    │ clock-in-final       │
+                    │                      │                    └────────────┬─────────┘
+                    │                      │                                 │
+                    │                      │                                 ▼
+                    │                      │                    ┌──────────────────────┐
+                    │                      │                    │ Create attendance    │
+                    │                      │                    │ record with:         │
+                    │                      │                    │ - check_in_time: NOW │
+                    │                      │                    │ - location coords    │
+                    │                      │                    │ - status: 'Present'   │
+                    │                      │                    └──────────────────────┘
+
+CLOCK-OUT FLOW:
+════════════════
+     ┌──────────────┐          ┌──────────────────────────┐
+     │   Employee   │──────────│  POST /api/attendance/   │
+     │  Clicks      │          │      clock-out           │
+     │  Clock-Out   │          └────────────┬─────────────┘
+     └──────────────┘                       │
+                                            ▼
+                              ┌──────────────────────────┐
+                              │ Find today's attendance  │
+                              │ record                   │
+                              └────────────┬─────────────┘
+                                           │
+              ┌────────────────────────────┼────────────────────────────┐
+              │ No Record                  │                            │ Record Found
+              ▼                            │                            ▼
+   ┌──────────────────┐                    │              ┌──────────────────────┐
+   │ Return Error:    │                    │              │ Update attendance:   │
+   │ "No check-in     │                    │              │ - check_out_time: NOW│
+   │  record found"   │                    │              │ - work_hours: CALC   │
+   └──────────────────┘                    │              └──────────────────────┘
+
+WORK HOURS CALCULATION:
+═══════════════════════
+    work_hours = (check_out_time - check_in_time) / (1000 * 60 * 60)
+    
+    Example: 
+    - Check-in:  09:00:00
+    - Check-out: 18:00:00
+    - Work hours: 9.00 hours
+</div>
+
+<div class="page-break"></div>
+
+<h2 id="endpoints">5. API Endpoints</h2>
+
+<h3>Endpoints Summary</h3>
+<table>
+    <tr><th>Method</th><th>Endpoint</th><th>Auth</th><th>Description</th></tr>
+    <tr><td><span class="method-get">GET</span></td><td><code>/api/attendance</code></td><td>JWT</td><td>Get all attendance records</td></tr>
+    <tr><td><span class="method-get">GET</span></td><td><code>/api/attendance/stats</code></td><td>JWT</td><td>Get attendance statistics</td></tr>
+    <tr><td><span class="method-get">GET</span></td><td><code>/api/attendance/:id</code></td><td>JWT</td><td>Get attendance by ID</td></tr>
+    <tr><td><span class="method-post">POST</span></td><td><code>/api/attendance/clock-in</code></td><td>JWT</td><td>Clock in Step 1: Location verification</td></tr>
+    <tr><td><span class="method-post">POST</span></td><td><code>/api/attendance/clock-in-final</code></td><td>JWT</td><td>Clock in Step 2: Final clock-in after face verification</td></tr>
+    <tr><td><span class="method-post">POST</span></td><td><code>/api/attendance/clock-out</code></td><td>JWT</td><td>Clock out for today</td></tr>
+    <tr><td><span class="method-post">POST</span></td><td><code>/api/face/register</code></td><td>JWT</td><td>Register employee face</td></tr>
+    <tr><td><span class="method-post">POST</span></td><td><code>/api/face/verify</code></td><td>JWT</td><td>Verify face for clock-in</td></tr>
+    <tr><td><span class="method-get">GET</span></td><td><code>/api/office-location</code></td><td>JWT + HR/Admin</td><td>Get all office locations</td></tr>
+    <tr><td><span class="method-get">GET</span></td><td><code>/api/office-location/active</code></td><td>JWT</td><td>Get active office location</td></tr>
+    <tr><td><span class="method-post">POST</span></td><td><code>/api/office-location</code></td><td>JWT + HR/Admin</td><td>Create office location</td></tr>
+    <tr><td><span class="method-put">PUT</span></td><td><code>/api/office-location/:id</code></td><td>JWT + HR/Admin</td><td>Update office location</td></tr>
+    <tr><td><span class="method-delete">DELETE</span></td><td><code>/api/office-location/:id</code></td><td>JWT + HR/Admin</td><td>Delete office location</td></tr>
+    <tr><td><span class="method-post">POST</span></td><td><code>/api/attendance/mark</code></td><td>JWT + HR/Admin</td><td>Manually mark attendance</td></tr>
+    <tr><td><span class="method-put">PUT</span></td><td><code>/api/attendance/:id</code></td><td>JWT + HR/Admin</td><td>Update attendance record</td></tr>
+    <tr><td><span class="method-delete">DELETE</span></td><td><code>/api/attendance/:id</code></td><td>JWT + HR/Admin</td><td>Delete attendance record</td></tr>
+</table>
+
+<div class="page-break"></div>
+
+<h2 id="location">6. Location-Based Geofencing</h2>
+
+<h3>Overview</h3>
+<p>The attendance system now includes <strong>location-based geofencing</strong> to ensure employees can only clock in when they are physically present at the office location.</p>
+
+<div class="info">
+    <strong>🔒 How It Works:</strong><br><br>
+    <ol>
+        <li>Office location (latitude, longitude) and allowed radius (in meters) are configured in the database</li>
+        <li>When an employee attempts to clock in, they must provide their current GPS coordinates</li>
+        <li>The system calculates the distance between employee location and office location using the Haversine formula</li>
+        <li>Clock-in is only allowed if the employee is within the configured radius (default: 50 meters)</li>
+        <li>Location coordinates are stored with each attendance record</li>
+    </ol>
+</div>
+
+<h3>Office Location Configuration</h3>
+<p>HR/Admin can configure office locations through the API. Multiple locations can be configured, but only one can be active at a time.</p>
+
+<h4>Table: <code>office_location_config</code></h4>
+<table>
+    <tr><th>Column</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>id</code></td><td>INTEGER</td><td>Primary key</td></tr>
+    <tr><td><code>name</code></td><td>VARCHAR(255)</td><td>Office name/location name</td></tr>
+    <tr><td><code>address</code></td><td>TEXT</td><td>Office address</td></tr>
+    <tr><td><code>latitude</code></td><td>DECIMAL(10,8)</td><td>Office latitude</td></tr>
+    <tr><td><code>longitude</code></td><td>DECIMAL(11,8)</td><td>Office longitude</td></tr>
+    <tr><td><code>radius_meters</code></td><td>DECIMAL(10,2)</td><td>Allowed radius in meters (default: 50)</td></tr>
+    <tr><td><code>is_active</code></td><td>BOOLEAN</td><td>Whether this location is active</td></tr>
+</table>
+
+<div class="warning">
+    <strong>⚠️ Important:</strong> Only one office location can be active at a time. Activating a new location automatically deactivates all others.
+</div>
+
+<h2 id="face">7. Face Recognition Integration</h2>
+
+<h3>Overview</h3>
+<p>The attendance system integrates with <strong>Microsoft Azure Face API</strong> (free tier: 30,000 transactions/month) to provide secure face recognition for clock-in verification.</p>
+
+<div class="info">
+    <strong>🔐 How It Works:</strong><br><br>
+    <ol>
+        <li><strong>Registration:</strong> Employee registers their face once using <code>POST /api/face/register</code></li>
+        <li><strong>Verification:</strong> During clock-in, after location verification, employee's face is verified</li>
+        <li><strong>Verification Process:</strong>
+            <ul>
+                <li>Face is detected in the captured image</li>
+                <li>Face is compared against registered employee face</li>
+                <li>Minimum confidence threshold: 60%</li>
+                <li>If verified, clock-in proceeds</li>
+            </ul>
+        </li>
+    </ol>
+</div>
+
+<h3>Employee Face Fields</h3>
+<p>Face recognition data is stored in the <code>employees</code> table:</p>
+<table>
+    <tr><th>Field</th><th>Type</th><th>Description</th></tr>
+    <tr><td><code>face_id</code></td><td>VARCHAR(255)</td><td>Azure Face API persistedFaceId</td></tr>
+    <tr><td><code>face_person_id</code></td><td>VARCHAR(255)</td><td>Azure Face API personId</td></tr>
+    <tr><td><code>face_registered</code></td><td>BOOLEAN</td><td>Whether face is registered</td></tr>
+</table>
+
+<h3>Environment Variables Required</h3>
+<pre>
+AZURE_FACE_API_ENDPOINT=https://&lt;your-resource-name&gt;.cognitiveservices.azure.com/
+AZURE_FACE_API_KEY=&lt;your-subscription-key&gt;
+AZURE_FACE_DETECTION_MODEL=detection_03
+AZURE_FACE_RECOGNITION_MODEL=recognition_04
+</pre>
+
+<div class="note">
+    <strong>💡 Note:</strong> If Azure Face API is not configured, the system will skip face verification and only require location verification.
+</div>
+
+<div class="page-break"></div>
+
+<h2 id="payloads">8. Complete Payloads</h2>
+
+<!-- CLOCK IN STEP 1 -->
+<div class="payload-section">
+    <div class="payload-title">📥 POST /api/attendance/clock-in - Clock In (Step 1: Location Verification)</div>
+    
+    <h4>Request</h4>
+    <pre>
+curl -X POST "http://localhost:5000/api/attendance/clock-in" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "latitude": 28.6139,
+    "longitude": 77.2090,
+    "employee_id": 5
+  }'
+    </pre>
+    
+    <h4>Request Body Parameters</h4>
+    <table>
+        <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+        <tr><td><code>latitude</code></td><td>number</td><td>Yes</td><td>Employee's current latitude (-90 to 90)</td></tr>
+        <tr><td><code>longitude</code></td><td>number</td><td>Yes</td><td>Employee's current longitude (-180 to 180)</td></tr>
+        <tr><td><code>employee_id</code></td><td>integer</td><td>No</td><td>For HR/Admin clocking in another employee</td></tr>
+    </table>
+    
+    <h4>Success Response - Face Verification Required (200 OK)</h4>
+    <p>If Azure Face API is configured and employee has registered face:</p>
+    <pre>
+{
+  "message": "Location verified. Face verification required.",
+  "location_verified": true,
+  "face_verification_required": true,
+  "employee_id": 2
+}
+    </pre>
+    
+    <h4>Success Response - Clock-In Complete (201 Created)</h4>
+    <p>If Azure Face API is not configured or face not registered:</p>
+    <pre>
+{
+  "message": "Clocked in successfully",
+  "attendance": {
+    "id": 142,
+    "employee_id": 2,
+    "date": "2025-12-18T00:00:00.000Z",
+    "check_in_time": "2025-12-18T09:15:30.456Z",
+    "check_out_time": null,
+    "check_in_latitude": 28.6139,
+    "check_in_longitude": 77.2090,
+    "status": "Present",
+    "work_hours": null,
+    "notes": null,
+    "created_at": "2025-12-18T09:15:30.456Z",
+    "updated_at": "2025-12-18T09:15:30.456Z"
+  }
+}
+    </pre>
+    
+    <h4>Error Response - Location Out of Range (403 Forbidden)</h4>
+    <pre>
+{
+  "error": "You are not within the allowed office location. You are 125 meters away. Required: within 50 meters.",
+  "distance": 125,
+  "required_radius": 50
+}
+    </pre>
+    
+    <h4>Error Response - Location Not Configured (400 Bad Request)</h4>
+    <pre>
+{
+  "error": "Office location is not configured. Please contact administrator."
+}
+    </pre>
+    
+    <h4>Error Response - Already Clocked In (400 Bad Request)</h4>
+    <pre>
+{
+  "error": "Already clocked in today",
+  "attendance": {
+    "id": 142,
+    "employee_id": 2,
+    "date": "2025-12-18T00:00:00.000Z",
+    "check_in_time": "2025-12-18T09:15:30.456Z",
+    "check_out_time": null,
+    "status": "Present"
+  }
+}
+    </pre>
+</div>
+
+<!-- CLOCK IN STEP 2 -->
+<div class="payload-section">
+    <div class="payload-title">✅ POST /api/attendance/clock-in-final - Final Clock-In (Step 2: After Face Verification)</div>
+    
+    <h4>Request</h4>
+    <pre>
+curl -X POST "http://localhost:5000/api/attendance/clock-in-final" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "latitude": 28.6139,
+    "longitude": 77.2090,
+    "employee_id": 2
+  }'
+    </pre>
+    
+    <p><strong>Note:</strong> This endpoint is called after successful face verification. Location coordinates are optional but recommended.</p>
+    
+    <h4>Success Response (201 Created)</h4>
+    <pre>
+{
+  "message": "Clocked in successfully",
+  "attendance": {
+    "id": 142,
+    "employee_id": 2,
+    "date": "2025-12-18T00:00:00.000Z",
+    "check_in_time": "2025-12-18T09:15:30.456Z",
+    "check_out_time": null,
+    "check_in_latitude": 28.6139,
+    "check_in_longitude": 77.2090,
+    "status": "Present",
+    "work_hours": null,
+    "notes": null,
+    "created_at": "2025-12-18T09:15:30.456Z",
+    "updated_at": "2025-12-18T09:15:30.456Z"
+  }
+}
+    </pre>
+</div>
+
+<!-- CLOCK OUT -->
+<div class="payload-section">
+    <div class="payload-title">📤 POST /api/attendance/clock-out - Clock Out</div>
+    
+    <h4>Request</h4>
+    <pre>
+curl -X POST "http://localhost:5000/api/attendance/clock-out" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "latitude": 28.6139,
+    "longitude": 77.2090
+  }'
+    </pre>
+    
+    <p><strong>Request Body (Optional):</strong></p>
+    <pre>
+{
+  "latitude": 28.6139,    // Optional: GPS latitude at clock-out
+  "longitude": 77.2090,   // Optional: GPS longitude at clock-out
+  "employee_id": 5        // Optional: For HR/Admin clocking out another employee
+}
+    </pre>
+    
+    <h4>Success Response (200 OK)</h4>
+    <pre>
+{
+  "message": "Clocked out successfully",
+  "attendance": {
+    "id": 142,
+    "employee_id": 2,
+    "date": "2025-12-18T00:00:00.000Z",
+    "check_in_time": "2025-12-18T09:15:30.456Z",
+    "check_out_time": "2025-12-18T18:30:45.123Z",
+    "check_out_latitude": 28.6139,
+    "check_out_longitude": 77.2090,
+    "status": "Present",
+    "work_hours": 9.25,
+    "notes": null,
+    "created_at": "2025-12-18T09:15:30.456Z",
+    "updated_at": "2025-12-18T18:30:45.123Z"
+  }
+}
+    </pre>
+    
+    <h4>Error Response - No Check-in (400)</h4>
+    <pre>
+{
+  "error": "No check-in record found for today"
+}
+    </pre>
+    
+    <h4>Error Response - Already Clocked Out (400)</h4>
+    <pre>
+{
+  "error": "Already clocked out today"
+}
+    </pre>
+</div>
+
+<!-- GET ALL ATTENDANCE -->
+<div class="payload-section">
+    <div class="payload-title">📋 GET /api/attendance - Get All Attendance</div>
+    
+    <h4>Request with Filters</h4>
+    <pre>
+curl -X GET "http://localhost:5000/api/attendance?start_date=2025-12-01&end_date=2025-12-18&status=Present" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+    </pre>
+    
+    <h4>Query Parameters</h4>
+    <table>
+        <tr><th>Parameter</th><th>Type</th><th>Description</th></tr>
+        <tr><td><code>employee_id</code></td><td>integer</td><td>Filter by employee (HR/Admin only)</td></tr>
+        <tr><td><code>date</code></td><td>date</td><td>Specific date (YYYY-MM-DD)</td></tr>
+        <tr><td><code>start_date</code></td><td>date</td><td>Date range start</td></tr>
+        <tr><td><code>end_date</code></td><td>date</td><td>Date range end</td></tr>
+        <tr><td><code>status</code></td><td>string</td><td>Present, Absent, Half-day, Leave</td></tr>
+    </table>
+    
+    <h4>Success Response (200 OK)</h4>
+    <pre>
+{
+  "attendance": [
+    {
+      "id": 142,
+      "employee_id": 2,
+      "date": "2025-12-18T00:00:00.000Z",
+      "check_in_time": "2025-12-18T09:15:30.456Z",
+      "check_out_time": "2025-12-18T18:30:45.123Z",
+      "status": "Present",
+      "work_hours": "9.25",
+      "notes": null,
+      "created_at": "2025-12-18T09:15:30.456Z",
+      "updated_at": "2025-12-18T18:30:45.123Z",
+      "employee_name": "Shylesh Kumar",
+      "employee_code": "EMP002",
+      "department_name": "Engineering"
+    },
+    {
+      "id": 141,
+      "employee_id": 1,
+      "date": "2025-12-18T00:00:00.000Z",
+      "check_in_time": "2025-12-18T08:55:00.000Z",
+      "check_out_time": "2025-12-18T17:30:00.000Z",
+      "status": "Present",
+      "work_hours": "8.58",
+      "notes": null,
+      "created_at": "2025-12-18T08:55:00.000Z",
+      "updated_at": "2025-12-18T17:30:00.000Z",
+      "employee_name": "Admin User",
+      "employee_code": "EMP001",
+      "department_name": "Human Resources"
+    }
+  ]
+}
+    </pre>
+</div>
+
+<!-- GET ATTENDANCE BY ID -->
+<div class="payload-section">
+    <div class="payload-title">🔍 GET /api/attendance/:id - Get Attendance by ID</div>
+    
+    <h4>Request</h4>
+    <pre>
+curl -X GET "http://localhost:5000/api/attendance/142" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+    </pre>
+    
+    <h4>Success Response (200 OK)</h4>
+    <pre>
+{
+  "attendance": {
+    "id": 142,
+    "employee_id": 2,
+    "date": "2025-12-18T00:00:00.000Z",
+    "check_in_time": "2025-12-18T09:15:30.456Z",
+    "check_out_time": "2025-12-18T18:30:45.123Z",
+    "status": "Present",
+    "work_hours": "9.25",
+    "notes": null,
+    "created_at": "2025-12-18T09:15:30.456Z",
+    "updated_at": "2025-12-18T18:30:45.123Z",
+    "employee_name": "Shylesh Kumar",
+    "employee_code": "EMP002",
+    "department_name": "Engineering"
+  }
+}
+    </pre>
+    
+    <h4>Error Response (404 Not Found)</h4>
+    <pre>
+{
+  "error": "Attendance record not found"
+}
+    </pre>
+</div>
+
+<!-- MARK ATTENDANCE -->
+<div class="payload-section">
+    <div class="payload-title">✏️ POST /api/attendance/mark - Mark Attendance (HR/Admin)</div>
+    
+    <h4>Request</h4>
+    <pre>
+curl -X POST "http://localhost:5000/api/attendance/mark" \
+  -H "Authorization: Bearer HR_OR_ADMIN_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "employee_id": 3,
+    "date": "2025-12-17",
+    "status": "Present",
+    "check_in_time": "2025-12-17T09:00:00.000Z",
+    "check_out_time": "2025-12-17T18:00:00.000Z",
+    "work_hours": 9.0,
+    "notes": "Manually marked by HR - forgot to clock in"
+  }'
+    </pre>
+    
+    <h4>Request Body Parameters</h4>
+    <table>
+        <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+        <tr><td><code>employee_id</code></td><td>integer</td><td>Yes</td><td>Employee ID</td></tr>
+        <tr><td><code>date</code></td><td>date</td><td>Yes</td><td>Date to mark (YYYY-MM-DD)</td></tr>
+        <tr><td><code>status</code></td><td>string</td><td>Yes</td><td>Present, Absent, Half-day, Leave</td></tr>
+        <tr><td><code>check_in_time</code></td><td>timestamp</td><td>No</td><td>Check-in time</td></tr>
+        <tr><td><code>check_out_time</code></td><td>timestamp</td><td>No</td><td>Check-out time</td></tr>
+        <tr><td><code>work_hours</code></td><td>number</td><td>No</td><td>Work hours</td></tr>
+        <tr><td><code>notes</code></td><td>string</td><td>No</td><td>Additional notes</td></tr>
+    </table>
+    
+    <h4>Success Response - New Record (201 Created)</h4>
+    <pre>
+{
+  "message": "Attendance marked successfully",
+  "attendance": {
+    "id": 143,
+    "employee_id": 3,
+    "date": "2025-12-17T00:00:00.000Z",
+    "check_in_time": "2025-12-17T09:00:00.000Z",
+    "check_out_time": "2025-12-17T18:00:00.000Z",
+    "status": "Present",
+    "work_hours": "9.00",
+    "notes": "Manually marked by HR - forgot to clock in",
+    "created_at": "2025-12-18T10:30:00.000Z",
+    "updated_at": "2025-12-18T10:30:00.000Z"
+  }
+}
+    </pre>
+    
+    <h4>Success Response - Updated Existing (200 OK)</h4>
+    <pre>
+{
+  "message": "Attendance updated successfully",
+  "attendance": {
+    "id": 140,
+    "employee_id": 3,
+    "date": "2025-12-17T00:00:00.000Z",
+    "status": "Present",
+    ...
+  }
+}
+    </pre>
+</div>
+
+<!-- UPDATE ATTENDANCE -->
+<div class="payload-section">
+    <div class="payload-title">🔄 PUT /api/attendance/:id - Update Attendance (HR/Admin)</div>
+    
+    <h4>Request</h4>
+    <pre>
+curl -X PUT "http://localhost:5000/api/attendance/142" \
+  -H "Authorization: Bearer HR_OR_ADMIN_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "status": "Half-day",
+    "check_out_time": "2025-12-18T13:00:00.000Z",
+    "work_hours": 4.0,
+    "notes": "Left early due to emergency"
+  }'
+    </pre>
+    
+    <h4>Success Response (200 OK)</h4>
+    <pre>
+{
+  "message": "Attendance updated successfully",
+  "attendance": {
+    "id": 142,
+    "employee_id": 2,
+    "date": "2025-12-18T00:00:00.000Z",
+    "check_in_time": "2025-12-18T09:15:30.456Z",
+    "check_out_time": "2025-12-18T13:00:00.000Z",
+    "status": "Half-day",
+    "work_hours": "4.00",
+    "notes": "Left early due to emergency",
+    "created_at": "2025-12-18T09:15:30.456Z",
+    "updated_at": "2025-12-18T14:00:00.000Z"
+  }
+}
+    </pre>
+</div>
+
+<!-- DELETE ATTENDANCE -->
+<div class="payload-section">
+    <div class="payload-title">🗑️ DELETE /api/attendance/:id - Delete Attendance (HR/Admin)</div>
+    
+    <h4>Request</h4>
+    <pre>
+curl -X DELETE "http://localhost:5000/api/attendance/142" \
+  -H "Authorization: Bearer HR_OR_ADMIN_JWT_TOKEN"
+    </pre>
+    
+    <h4>Success Response (200 OK)</h4>
+    <pre>
+{
+  "message": "Attendance deleted successfully"
+}
+    </pre>
+    
+    <h4>Error Response (404 Not Found)</h4>
+    <pre>
+{
+  "error": "Attendance record not found"
+}
+    </pre>
+</div>
+
+<!-- GET STATS -->
+<div class="payload-section">
+    <div class="payload-title">📊 GET /api/attendance/stats - Get Statistics</div>
+    
+    <h4>Request</h4>
+    <pre>
+curl -X GET "http://localhost:5000/api/attendance/stats" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+    </pre>
+    
+    <h4>Success Response (200 OK)</h4>
+    <pre>
+{
+  "stats": {
+    "present_today": 45,
+    "absent_today": 3,
+    "half_day_today": 2,
+    "on_leave_today": 5,
+    "avg_work_hours_today": 8.25
+  }
+}
+    </pre>
+</div>
+
+<!-- FACE REGISTER -->
+<div class="payload-section">
+    <div class="payload-title">👤 POST /api/face/register - Register Employee Face</div>
+    
+    <h4>Request</h4>
+    <pre>
+curl -X POST "http://localhost:5000/api/face/register" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "employee_id": 2,
+    "image": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ..."
+  }'
+    </pre>
+    
+    <h4>Request Body Parameters</h4>
+    <table>
+        <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+        <tr><td><code>image</code></td><td>string</td><td>Yes</td><td>Base64 encoded image or data URL</td></tr>
+        <tr><td><code>employee_id</code></td><td>integer</td><td>No</td><td>For HR/Admin registering another employee</td></tr>
+    </table>
+    
+    <h4>Success Response (201 Created)</h4>
+    <pre>
+{
+  "message": "Face registered successfully",
+  "face_id": "abc123-def456-ghi789",
+  "person_id": "person-uuid-123"
+}
+    </pre>
+    
+    <h4>Error Response - No Face Detected (400 Bad Request)</h4>
+    <pre>
+{
+  "error": "No face detected in the image. Please ensure your face is clearly visible."
+}
+    </pre>
+    
+    <h4>Error Response - Multiple Faces (400 Bad Request)</h4>
+    <pre>
+{
+  "error": "Multiple faces detected. Please provide an image with only your face."
+}
+    </pre>
+    
+    <h4>Error Response - Face Already Registered (400 Bad Request)</h4>
+    <pre>
+{
+  "error": "Face is already registered. To update, please contact administrator."
+}
+    </pre>
+</div>
+
+<!-- FACE VERIFY -->
+<div class="payload-section">
+    <div class="payload-title">🔍 POST /api/face/verify - Verify Face for Clock-In</div>
+    
+    <h4>Request</h4>
+    <pre>
+curl -X POST "http://localhost:5000/api/face/verify" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "employee_id": 2,
+    "image": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQ..."
+  }'
+    </pre>
+    
+    <h4>Request Body Parameters</h4>
+    <table>
+        <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+        <tr><td><code>image</code></td><td>string</td><td>Yes</td><td>Base64 encoded image or data URL</td></tr>
+        <tr><td><code>employee_id</code></td><td>integer</td><td>No</td><td>For HR/Admin verifying another employee</td></tr>
+    </table>
+    
+    <h4>Success Response (200 OK)</h4>
+    <pre>
+{
+  "message": "Face verified successfully",
+  "verified": true,
+  "confidence": 0.85,
+  "employee_id": 2,
+  "proceed_to_clock_in": true
+}
+    </pre>
+    
+    <h4>Error Response - Face Not Registered (400 Bad Request)</h4>
+    <pre>
+{
+  "error": "Face is not registered. Please register your face first.",
+  "requires_registration": true
+}
+    </pre>
+    
+    <h4>Error Response - Verification Failed (403 Forbidden)</h4>
+    <pre>
+{
+  "error": "Face verification failed. Face does not match registered profile. Confidence: 45.2%",
+  "verified": false,
+  "confidence": 0.452
+}
+    </pre>
+</div>
+
+<!-- OFFICE LOCATION ENDPOINTS -->
+<div class="payload-section">
+    <div class="payload-title">📍 GET /api/office-location/active - Get Active Office Location</div>
+    
+    <h4>Request</h4>
+    <pre>
+curl -X GET "http://localhost:5000/api/office-location/active" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+    </pre>
+    
+    <h4>Success Response (200 OK)</h4>
+    <pre>
+{
+  "location": {
+    "id": 1,
+    "name": "Main Office",
+    "address": "123 Office Street, City, State",
+    "latitude": "28.61390000",
+    "longitude": "77.20900000",
+    "radius_meters": "50.00",
+    "is_active": true,
+    "created_at": "2025-12-18T10:00:00.000Z",
+    "updated_at": "2025-12-18T10:00:00.000Z"
+  }
+}
+    </pre>
+</div>
+
+<div class="payload-section">
+    <div class="payload-title">📍 POST /api/office-location - Create Office Location (HR/Admin)</div>
+    
+    <h4>Request</h4>
+    <pre>
+curl -X POST "http://localhost:5000/api/office-location" \
+  -H "Authorization: Bearer HR_OR_ADMIN_JWT_TOKEN" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Main Office",
+    "address": "123 Office Street, City, State",
+    "latitude": 28.6139,
+    "longitude": 77.2090,
+    "radius_meters": 50,
+    "is_active": true
+  }'
+    </pre>
+    
+    <h4>Request Body Parameters</h4>
+    <table>
+        <tr><th>Field</th><th>Type</th><th>Required</th><th>Description</th></tr>
+        <tr><td><code>name</code></td><td>string</td><td>Yes</td><td>Office name</td></tr>
+        <tr><td><code>latitude</code></td><td>number</td><td>Yes</td><td>Office latitude (-90 to 90)</td></tr>
+        <tr><td><code>longitude</code></td><td>number</td><td>Yes</td><td>Office longitude (-180 to 180)</td></tr>
+        <tr><td><code>radius_meters</code></td><td>number</td><td>No</td><td>Allowed radius in meters (default: 50)</td></tr>
+        <tr><td><code>address</code></td><td>string</td><td>No</td><td>Office address</td></tr>
+        <tr><td><code>is_active</code></td><td>boolean</td><td>No</td><td>Set as active location (default: true)</td></tr>
+    </table>
+    
+    <h4>Success Response (201 Created)</h4>
+    <pre>
+{
+  "message": "Office location created successfully",
+  "location": {
+    "id": 1,
+    "name": "Main Office",
+    "address": "123 Office Street, City, State",
+    "latitude": "28.61390000",
+    "longitude": "77.20900000",
+    "radius_meters": "50.00",
+    "is_active": true,
+    "created_at": "2025-12-18T10:00:00.000Z",
+    "updated_at": "2025-12-18T10:00:00.000Z"
+  }
+}
+    </pre>
+</div>
+
+<div class="page-break"></div>
+
+<h2 id="errors">9. Error Responses</h2>
+
+<table>
+    <tr><th>Status Code</th><th>Error</th><th>Cause</th></tr>
+    <tr><td>400</td><td>Already clocked in today</td><td>Employee already has check-in for today</td></tr>
+    <tr><td>400</td><td>Already clocked out today</td><td>Employee already clocked out</td></tr>
+    <tr><td>400</td><td>Location coordinates are required</td><td>Missing latitude/longitude in clock-in request</td></tr>
+    <tr><td>400</td><td>Invalid location coordinates</td><td>Latitude/longitude out of valid range</td></tr>
+    <tr><td>400</td><td>Office location is not configured</td><td>No active office location in database</td></tr>
+    <tr><td>400</td><td>No check-in record found for today</td><td>Trying to clock out without clock-in</td></tr>
+    <tr><td>400</td><td>Employee profile not found</td><td>User has no employee record</td></tr>
+    <tr><td>400</td><td>Face is not registered</td><td>Employee hasn't registered face yet</td></tr>
+    <tr><td>400</td><td>No face detected in the image</td><td>Face recognition couldn't detect a face</td></tr>
+    <tr><td>400</td><td>Multiple faces detected</td><td>Image contains more than one face</td></tr>
+    <tr><td>400</td><td>Face quality is too low</td><td>Image quality insufficient for recognition</td></tr>
+    <tr><td>403</td><td>You are not within the allowed office location</td><td>Employee location outside configured radius</td></tr>
+    <tr><td>403</td><td>Face verification failed</td><td>Face doesn't match registered profile</td></tr>
+    <tr><td>503</td><td>Face recognition service is not configured</td><td>Azure Face API credentials missing</td></tr>
+    <tr><td>400</td><td>Employee ID, date, and status are required</td><td>Missing required fields in mark attendance</td></tr>
+    <tr><td>400</td><td>No fields to update</td><td>Empty update request</td></tr>
+    <tr><td>401</td><td>No token provided</td><td>Missing Authorization header</td></tr>
+    <tr><td>403</td><td>Access denied. HR or Admin role required</td><td>Non-HR/Admin trying restricted action</td></tr>
+    <tr><td>404</td><td>Attendance record not found</td><td>Invalid attendance ID</td></tr>
+    <tr><td>500</td><td>Error fetching/clocking/marking attendance</td><td>Server/database error</td></tr>
+</table>
+
+<h2 id="roles">10. Role-Based Access</h2>
+
+<table>
+    <tr><th>Action</th><th>Employee</th><th>HR</th><th>Admin</th></tr>
+    <tr><td>View Own Attendance</td><td>✅</td><td>✅</td><td>✅</td></tr>
+    <tr><td>View All Attendance</td><td>❌</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Clock In/Out (Self)</td><td>✅</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Register Face (Self)</td><td>✅</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Verify Face (Self)</td><td>✅</td><td>✅</td><td>✅</td></tr>
+    <tr><td>View Active Office Location</td><td>✅</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Manage Office Locations</td><td>❌</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Mark Attendance (Others)</td><td>❌</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Update Attendance</td><td>❌</td><td>✅</td><td>✅</td></tr>
+    <tr><td>Delete Attendance</td><td>❌</td><td>✅</td><td>✅</td></tr>
+    <tr><td>View Statistics</td><td>✅ (own)</td><td>✅ (all)</td><td>✅ (all)</td></tr>
+</table>
+
+<hr>
+
+<div style="text-align: center; margin-top: 40px; color: #666;">
+    <p><strong>HRMS Attendance Module Documentation</strong></p>
+    <p>Version 2.0 | Generated December 2025</p>
+    <p><strong>New Features:</strong> Location-Based Geofencing & Face Recognition</p>
+    <p>© HRMS System</p>
+</div>
+
+<div class="no-print" style="margin-top: 30px; padding: 20px; background: #e8f8f5; border-radius: 5px;">
+    <h3>📥 How to Save as PDF</h3>
+    <ol>
+        <li>Press <strong>Ctrl + P</strong> (or Cmd + P on Mac)</li>
+        <li>Select <strong>"Save as PDF"</strong> as the destination</li>
+        <li>Click <strong>Save</strong></li>
+    </ol>
+</div>
+
+</body>
+</html>
